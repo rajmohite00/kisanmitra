@@ -1,24 +1,32 @@
 import Link from "next/link";
-import { Leaf } from "lucide-react";
 import { BRAND } from "@frontend/lib/config/brand";
 import { cn } from "@frontend/lib/utils/cn";
+
+export function BrandLeafIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 28 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={cn("h-6 w-7 shrink-0", className)}
+    >
+      <path d="M13.5 21C13.5 13 9.5 6.8 2 4.5C2.5 12.2 6.8 18.2 13.5 21Z" />
+      <path d="M14.5 21C14.5 12.5 18.5 6.2 26 3.5C25.5 11.8 21.2 18 14.5 21Z" />
+    </svg>
+  );
+}
 
 export function BrandLogo({ className }: { className?: string }) {
   return (
     <Link
       href="/"
       className={cn(
-        "inline-flex min-h-[44px] items-center gap-2.5 rounded-xl pr-2 focus-visible:outline-primary",
+        "inline-flex min-h-[44px] items-center gap-2 rounded-xl pr-1 focus-visible:outline-primary",
         className,
       )}
     >
-      <span
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-xs"
-        aria-hidden="true"
-      >
-        <Leaf className="h-5 w-5" />
-      </span>
-      <span className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+      <BrandLeafIcon className="h-6 w-7 text-primary" />
+      <span className="font-serif text-xl font-bold tracking-tight text-heading sm:text-[23px]">
         {BRAND.name}
       </span>
     </Link>

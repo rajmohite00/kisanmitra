@@ -6,19 +6,19 @@ export type ButtonSize = "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary text-white hover:bg-primary-dark border border-transparent",
+    "bg-primary-button text-white hover:bg-primary border border-transparent shadow-[0_1px_2px_rgba(20,83,45,0.12)]",
   secondary:
-    "bg-surface text-foreground border border-border hover:bg-background",
+    "bg-surface text-heading border border-border hover:bg-card-cream",
   accent:
-    "bg-accent text-foreground border border-transparent hover:brightness-95",
+    "bg-accent text-heading border border-transparent hover:brightness-95 shadow-[0_1px_2px_rgba(20,83,45,0.08)]",
   ghost:
-    "bg-transparent text-foreground border border-transparent hover:bg-primary/10",
+    "bg-transparent text-heading border border-transparent hover:bg-card-cream",
   danger:
     "bg-danger text-white border border-transparent hover:brightness-95",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  md: "min-h-[44px] px-4 py-2.5 text-sm sm:text-base",
+  md: "min-h-[44px] px-4 py-2.5 text-[15px]",
   lg: "min-h-[48px] px-6 py-3 text-base",
 };
 
@@ -32,7 +32,7 @@ export function buttonClasses({
   className?: string;
 } = {}): string {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60",
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
     className,

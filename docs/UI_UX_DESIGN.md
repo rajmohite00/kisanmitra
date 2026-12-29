@@ -185,3 +185,16 @@ Critical: do not fetch full marketplace, 30-day chart, video iframes, map and AI
 - **Only two microphone contexts exist:**
   1. **Universal Website Voice Assistant** (single shared button in header opening the shared modal/drawer with editable transcript, live listening/processing/error states, stop/cancel controls, and manual text fallback).
   2. **Chatbot-specific Microphone** (inside `/assistant` only; automatically hides the global header microphone while active so two sessions never run simultaneously).
+
+
+---
+
+## Final Approved Design Reference (2026-12-30)
+
+Reference image saved at: `docs/design-reference.jpg`.
+
+- **Color Palette:** Primary Forest Green `#14532D`, Dark Heading Green `#10351F`, Primary Button Green `#166534`, Warm Cream Background `#FCF8EF`, Light Cream Cards `#F7F1E4`, Weather Background `#EEF1E3`, Harvest Amber `#F5B637`, Primary Text `#18251D`, Secondary Text `#52594F`, Subtle Border `#E8E3D8`, White `#FFFFFF`.
+- **Typography:** `Lora` + `Noto Serif Devanagari` for headings; `Inter` + `Noto Sans Devanagari` for body, navigation, and controls.
+- **Desktop Header:** Leaf logo + serif `KisanMitra` | `Market`, `Mandi Rates`, `Learn` dropdown, `Assistant` | Universal mic, Language selector, Harvest Amber `Sell crop` button, Account menu.
+- **Mobile Navigation:** Compact top header (logo, mic, language, hamburger menu) + fixed bottom bar (`Home`, `Market`, prominent circular green `Sell` button in center, `Learn`, `Assistant`).
+- **Homepage:** Seamless continuous hero (`Farm smarter. Sell directly.`, cream fade into right-aligned Indian farmer holding vegetable basket), compact `#EEF1E3` live Weather Advisory strip, 3 `#F7F1E4` Quick Action cards (`Mandi rates`, `Crop Doctor`, `Crop guide`), and `Fresh crops from farmers` (3-col desktop grid, compact horizontal mobile cards).

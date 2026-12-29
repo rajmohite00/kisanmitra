@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_Devanagari, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  Inter,
+  Lora,
+  Noto_Sans_Devanagari,
+  Noto_Serif_Devanagari,
+} from "next/font/google";
 import { BRAND } from "@frontend/lib/config/brand";
 import { LOCALE_META } from "@frontend/i18n/config";
 import { getServerI18n } from "@frontend/i18n/server";
@@ -11,17 +16,31 @@ import { SiteFooter } from "@frontend/components/layout/site-footer";
 import { NetworkBanner } from "@frontend/components/layout/network-banner";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-jakarta",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
   display: "swap",
 });
 
-const notoDevanagari = Noto_Sans_Devanagari({
+const lora = Lora({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-lora",
+  display: "swap",
+});
+
+const notoSansDevanagari = Noto_Sans_Devanagari({
   subsets: ["devanagari"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-devanagari",
+  variable: "--font-noto-sans-deva",
+  display: "swap",
+});
+
+const notoSerifDevanagari = Noto_Serif_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["500", "600", "700"],
+  variable: "--font-noto-serif-deva",
   display: "swap",
 });
 
@@ -34,7 +53,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: BRAND.colors.primary,
+  themeColor: "#14532D",
 };
 
 export default async function RootLayout({
@@ -47,7 +66,7 @@ export default async function RootLayout({
   return (
     <html
       lang={LOCALE_META[locale].htmlLang}
-      className={`${plusJakartaSans.variable} ${notoDevanagari.variable}`}
+      className={`${inter.variable} ${lora.variable} ${notoSansDevanagari.variable} ${notoSerifDevanagari.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-background text-foreground antialiased">
         <I18nProvider initialLocale={locale}>

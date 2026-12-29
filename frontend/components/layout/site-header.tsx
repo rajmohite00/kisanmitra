@@ -6,9 +6,16 @@ import { usePathname } from "next/navigation";
 import {
   BookOpen,
   ChevronDown,
+  LayoutDashboard,
+  Leaf,
+  ListChecks,
   Landmark,
+  Menu,
   PlayCircle,
+  Settings,
   UserCircle2,
+  Wallet,
+  X,
 } from "lucide-react";
 import { BrandLogo } from "@frontend/components/layout/brand-logo";
 import { LanguageSwitcher } from "@frontend/components/layout/language-switcher";
@@ -16,17 +23,32 @@ import { VoiceNavButton } from "@frontend/features/voice/components/voice-nav-bu
 import { useI18n } from "@frontend/i18n/provider";
 import { cn } from "@frontend/lib/utils/cn";
 
-const NAV_LABELS = {
+const LABELS = {
   learn: { en: "Learn", hi: "सीखें", mr: "शिका" },
   rates: { en: "Mandi Rates", hi: "मंडी भाव", mr: "बाजारभाव" },
-  assistant: { en: "AI Assistant", hi: "AI सहायक", mr: "AI सहायक" },
+  assistant: { en: "Assistant", hi: "सहायक", mr: "सहायक" },
+  sellCrop: { en: "Sell crop", hi: "फसल बेचें", mr: "पीक विका" },
+  guides: { en: "Farming Guides", hi: "खेती मार्गदर्शिका", mr: "शेती मार्गदर्शक" },
+  videos: { en: "Learning Videos", hi: "वीडियो शिक्षा", mr: "शिकण्याचे व्हिडिओ" },
+  schemes: { en: "Government Schemes", hi: "सरकारी योजनाएँ", mr: "सरकारी योजना" },
+  dashboard: { en: "My Dashboard", hi: "मेरा डैशबोर्ड", mr: "माझा डॅशबोर्ड" },
+  myListings: { en: "My Listings", hi: "मेरी फसलें", mr: "माझी पिके" },
+  demand: { en: "Buyer Requests", hi: "खरीदार माँग", mr: "खरेदीदार मागणी" },
+  expenses: { en: "Expenses", hi: "खर्च और आय", mr: "उत्पन्न व खर्च" },
+  settings: { en: "Settings", hi: "सेटिंग्स", mr: "सेटिंग्ज" },
+  account: { en: "Account", hi: "खाता", mr: "खाते" },
+  menu: { en: "Open menu", hi: "मेनू खोलें", mr: "मेनू उघडा" },
+  closeMenu: { en: "Close menu", hi: "मेनू बंद करें", mr: "मेनू बंद करा" },
 } as const;
 
 export function SiteHeader() {
   const pathname = usePathname();
   const { locale, dict } = useI18n();
   const [learnOpen, setLearnOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const learnRef = useRef<HTMLDivElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
 
   const isLearnActive =
     pathname.startsWith("/guide") ||
@@ -35,60 +57,63 @@ export function SiteHeader() {
 
   useEffect(() => {
     setLearnOpen(false);
+    setAccountOpen(false);
+    setMobileMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (!learnOpen) return;
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
+    const onDocClick = (e: MouseEvent) => {
+      if (learnRef.current && !learnRef.current.contains(e.target as Node)) {
         setLearnOpen(false);
       }
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
+        setAccountOpen(false);
+      }
     };
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setLearnOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLearnOpen(false);
+        setAccountOpen(false);
+        setMobileMenuOpen(false);
+      }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    window.addEventListener("keydown", handleKey);
+    document.addEventListener("mousedown", onDocClick);
+    window.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      window.removeEventListener("keydown", handleKey);
+      document.removeEventListener("mousedown", onDocClick);
+      window.removeEventListener("keydown", onKey);
     };
-  }, [learnOpen]);
+  }, []);
 
   const learnItems = [
-    {
-      href: "/guide",
-      label: dict.guide.title,
-      icon: BookOpen,
-    },
-    {
-      href: "/videos",
-      label: dict.videos.openFromGuide,
-      icon: PlayCircle,
-    },
-    {
-      href: "/schemes",
-      label: dict.guide.schemesLink,
-      icon: Landmark,
-    },
+    { href: "/guide", label: LABELS.guides[locale], icon: BookOpen },
+    { href: "/videos", label: LABELS.videos[locale], icon: PlayCircle },
+    { href: "/schemes", label: LABELS.schemes[locale], icon: Landmark },
   ];
 
-  const linkClass = (active: boolean) =>
+  const accountItems = [
+    { href: "/dashboard", label: LABELS.dashboard[locale], icon: LayoutDashboard },
+    { href: "/dashboard/listings", label: LABELS.myListings[locale], icon: ListChecks },
+    { href: "/market/demand", label: LABELS.demand[locale], icon: Leaf },
+    { href: "/dashboard/expenses", label: LABELS.expenses[locale], icon: Wallet },
+    { href: "/dashboard/settings", label: LABELS.settings[locale], icon: Settings },
+    { href: "/account", label: LABELS.account[locale], icon: UserCircle2 },
+  ];
+
+  const navLinkClass = (active: boolean) =>
     cn(
-      "inline-flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors whitespace-nowrap",
+      "inline-flex h-10 items-center whitespace-nowrap rounded-lg px-3.5 text-[15px] font-medium transition-colors",
       active
-        ? "bg-primary/10 font-semibold text-primary"
-        : "text-foreground/85 hover:bg-background hover:text-foreground",
+        ? "font-semibold text-primary"
+        : "text-foreground/90 hover:bg-card-cream hover:text-heading",
     );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/80 bg-surface/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-border/80 bg-background/95 backdrop-blur-md">
+      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
         <BrandLogo />
 
+        {/* Desktop Center Navigation */}
         <nav
           aria-label={dict.common.primaryNavigation}
           className="hidden items-center gap-1 md:flex"
@@ -96,7 +121,7 @@ export function SiteHeader() {
           <Link
             href="/market"
             aria-current={pathname.startsWith("/market") ? "page" : undefined}
-            className={linkClass(pathname.startsWith("/market"))}
+            className={navLinkClass(pathname.startsWith("/market"))}
           >
             {dict.nav.market}
           </Link>
@@ -104,23 +129,23 @@ export function SiteHeader() {
           <Link
             href="/rates"
             aria-current={pathname.startsWith("/rates") ? "page" : undefined}
-            className={linkClass(pathname.startsWith("/rates"))}
+            className={navLinkClass(pathname.startsWith("/rates"))}
           >
-            {NAV_LABELS.rates[locale]}
+            {LABELS.rates[locale]}
           </Link>
 
-          <div className="relative" ref={dropdownRef}>
+          <div className="relative" ref={learnRef}>
             <button
               type="button"
               onClick={() => setLearnOpen((prev) => !prev)}
               aria-expanded={learnOpen}
               aria-haspopup="menu"
-              className={cn(linkClass(isLearnActive), "gap-1 cursor-pointer")}
+              className={cn(navLinkClass(isLearnActive), "cursor-pointer gap-1")}
             >
-              {NAV_LABELS.learn[locale]}
+              {LABELS.learn[locale]}
               <ChevronDown
                 className={cn(
-                  "h-4 w-4 transition-transform",
+                  "h-4 w-4 text-muted transition-transform",
                   learnOpen && "rotate-180",
                 )}
                 aria-hidden="true"
@@ -130,21 +155,20 @@ export function SiteHeader() {
             {learnOpen ? (
               <div
                 role="menu"
-                className="absolute left-0 mt-2 w-56 rounded-2xl border border-border bg-surface p-2 shadow-xl"
+                className="absolute left-0 mt-2 w-56 rounded-xl border border-border bg-surface p-1.5 shadow-lg"
               >
                 {learnItems.map((item) => {
                   const Icon = item.icon;
-                  const active = pathname.startsWith(item.href);
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
                       role="menuitem"
                       className={cn(
-                        "flex min-h-[42px] items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
-                        active
-                          ? "bg-primary/10 font-semibold text-primary"
-                          : "text-foreground hover:bg-background",
+                        "flex min-h-[42px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                        pathname.startsWith(item.href)
+                          ? "bg-weather-bg font-semibold text-primary"
+                          : "text-foreground hover:bg-card-cream",
                       )}
                     >
                       <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -159,35 +183,118 @@ export function SiteHeader() {
           <Link
             href="/assistant"
             aria-current={pathname.startsWith("/assistant") ? "page" : undefined}
-            className={linkClass(pathname.startsWith("/assistant"))}
+            className={navLinkClass(pathname.startsWith("/assistant"))}
           >
-            {NAV_LABELS.assistant[locale]}
+            {LABELS.assistant[locale]}
           </Link>
         </nav>
 
+        {/* Right Controls */}
         <div className="flex items-center gap-2">
           <VoiceNavButton />
           <LanguageSwitcher />
+
+          {/* Desktop Harvest Amber Sell CTA */}
           <Link
-            href="/account"
-            aria-label={dict.nav.account}
-            title={dict.nav.account}
-            aria-current={
-              pathname.startsWith("/account") || pathname.startsWith("/dashboard")
-                ? "page"
-                : undefined
-            }
-            className={cn(
-              "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors",
-              pathname.startsWith("/account") || pathname.startsWith("/dashboard")
-                ? "border-primary bg-primary text-white"
-                : "border-border bg-surface text-foreground hover:border-primary/40 hover:bg-background",
-            )}
+            href="/sell"
+            className="hidden min-h-[42px] items-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-heading shadow-[0_1px_2px_rgba(20,83,45,0.08)] transition-colors hover:brightness-95 md:inline-flex"
           >
-            <UserCircle2 className="h-5 w-5" aria-hidden="true" />
+            <Leaf className="h-4 w-4 text-primary-dark" aria-hidden="true" />
+            {LABELS.sellCrop[locale]}
           </Link>
+
+          {/* Desktop Account Menu */}
+          <div className="relative hidden md:block" ref={accountRef}>
+            <button
+              type="button"
+              onClick={() => setAccountOpen((prev) => !prev)}
+              aria-label={LABELS.account[locale]}
+              aria-expanded={accountOpen}
+              aria-haspopup="menu"
+              className={cn(
+                "inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors cursor-pointer",
+                pathname.startsWith("/account") || pathname.startsWith("/dashboard")
+                  ? "border-primary bg-primary text-white"
+                  : "border-border bg-surface text-heading hover:bg-card-cream",
+              )}
+            >
+              <UserCircle2 className="h-5 w-5" aria-hidden="true" />
+            </button>
+
+            {accountOpen ? (
+              <div
+                role="menu"
+                className="absolute right-0 mt-2 w-52 rounded-xl border border-border bg-surface p-1.5 shadow-lg"
+              >
+                {accountItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      role="menuitem"
+                      className="flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-card-cream"
+                    >
+                      <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+
+          {/* Mobile Hamburger Menu */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? LABELS.closeMenu[locale] : LABELS.menu[locale]}
+            aria-expanded={mobileMenuOpen}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-heading hover:bg-card-cream md:hidden"
+          >
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen ? (
+        <div className="border-t border-border bg-surface px-4 py-3 shadow-lg md:hidden">
+          <div className="grid grid-cols-1 gap-1">
+            {accountItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-card-cream"
+                >
+                  <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                  {item.label}
+                </Link>
+              );
+            })}
+            <div className="my-1 border-t border-border" />
+            {learnItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-card-cream"
+                >
+                  <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
     </header>
   );
 }

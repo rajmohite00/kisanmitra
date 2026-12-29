@@ -2,19 +2,25 @@
 @source "../../frontend";
 
 @theme inline {
-  --color-primary: #1f4f32;
-  --color-primary-dark: #163a24;
-  --color-background: #faf9f5;
+  --color-primary: #14532d;
+  --color-primary-button: #166534;
+  --color-primary-dark: #10351f;
+  --color-background: #fcf8ef;
+  --color-card-cream: #f7f1e4;
+  --color-weather-bg: #eef1e3;
   --color-surface: #ffffff;
-  --color-foreground: #14241c;
-  --color-muted: #53665a;
-  --color-border: #e4e6dc;
-  --color-accent: #f2b705;
+  --color-foreground: #18251d;
+  --color-heading: #10351f;
+  --color-muted: #52594f;
+  --color-border: #e8e3d8;
+  --color-accent: #f5b637;
   --color-danger: #b42318;
   --color-info: #25636e;
 
-  --font-sans: var(--font-jakarta), var(--font-devanagari), "Nirmala UI",
-    "Kohinoor Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-inter), var(--font-noto-sans-deva), "Nirmala UI",
+    system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-lora), var(--font-noto-serif-deva), Georgia,
+    "Times New Roman", serif;
 }
 
 @layer base {
@@ -31,6 +37,14 @@
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    color: var(--color-heading);
+    letter-spacing: -0.015em;
   }
 
   :focus-visible {

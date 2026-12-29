@@ -4,12 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  BarChart3,
   BookOpen,
+  ChevronRight,
   CloudSun,
-  MapPin,
+  Leaf,
   Sprout,
   Stethoscope,
-  TrendingUp,
+  Users,
 } from "lucide-react";
 import { useI18n } from "@frontend/i18n/provider";
 import { CropVisual } from "@frontend/features/marketplace/components/crop-visual";
@@ -20,69 +22,92 @@ import {
   type PublicListing,
 } from "@backend/domain/marketplace";
 
+export interface HomeWeatherSummary {
+  district: string;
+  temperatureC: number;
+  rainChance: number;
+  humidity: number;
+}
+
 const HOME_COPY = {
   en: {
-    heroLine1: "Your harvest.",
-    heroLine2: "Your price.",
-    heroSubtitle: "Sell directly to buyers near you.",
-    sellCta: "Sell Crop",
-    browseCta: "Browse Crops",
-    heroAlt: "Indian farmer standing in a sunlit green farm field",
-    utilWeatherTitle: "Weather",
-    utilWeatherSub: "Local 7-day forecast",
-    utilRatesTitle: "Mandi Rates",
-    utilRatesSub: "Daily market prices",
-    utilDoctorTitle: "Crop Doctor",
-    utilDoctorSub: "Check crop photos",
-    utilGuidesTitle: "Crop Guides",
-    utilGuidesSub: "Practical care tips",
-    freshHeading: "Fresh from the farm",
-    freshSub: "Direct listings from farmers across India.",
-    viewMarket: "View Market",
+    heroLine1: "Farm smarter.",
+    heroLine2: "Sell directly.",
+    heroSubtitle:
+      "KisanMitra is an all-in-one agricultural marketplace for Indian farmers.",
+    sellCta: "Sell crop",
+    findBuyersCta: "Find buyers",
+    heroAlt:
+      "Smiling Indian farmer in a green field holding a basket of fresh vegetables",
+    weatherLabel: "Weather Advisory",
+    weatherFallback: "Check today’s local forecast and farming advisories.",
+    weatherRainAdvice: "Rain likely today — protect harvested produce.",
+    weatherClearAdvice: "Good window for field inspection and transport.",
+    viewAdvice: "View advice",
+    quickRatesTitle: "Mandi rates",
+    quickRatesSub: "Check latest crop prices at nearby mandis",
+    quickDoctorTitle: "Crop Doctor",
+    quickDoctorSub: "Get help for crop problems (pests, diseases)",
+    quickGuideTitle: "Crop guide",
+    quickGuideSub: "Practical, step-by-step farming guidance",
+    freshHeading: "Fresh crops from farmers",
+    viewAllCrops: "View all crops",
+    viewAllShort: "View all",
+    fromPrefix: "From",
     emptyTitle: "No active listings yet",
-    emptyBody: "Be the first to list your harvest for nearby buyers.",
+    emptyBody: "Be the first farmer to list your harvest for nearby buyers.",
     demoBadge: "DEMO",
   },
   hi: {
-    heroLine1: "आपकी फसल।",
-    heroLine2: "आपका भाव।",
-    heroSubtitle: "अपने नज़दीकी खरीदारों को सीधे बेचें।",
+    heroLine1: "समझदारी से खेती।",
+    heroLine2: "सीधी बिक्री।",
+    heroSubtitle:
+      "KisanMitra भारतीय किसानों के लिए सीधा बाज़ार और खेती सहायता मंच है।",
     sellCta: "फसल बेचें",
-    browseCta: "फसलें देखें",
-    heroAlt: "हरे-भरे खेत में धूप के बीच खड़े भारतीय किसान",
-    utilWeatherTitle: "मौसम",
-    utilWeatherSub: "7-दिन का पूर्वानुमान",
-    utilRatesTitle: "मंडी भाव",
-    utilRatesSub: "दैनिक बाज़ार भाव",
-    utilDoctorTitle: "क्रॉप डॉक्टर",
-    utilDoctorSub: "फसल फोटो जाँचें",
-    utilGuidesTitle: "फसल मार्गदर्शिका",
-    utilGuidesSub: "उपयोगी देखभाल सलाह",
-    freshHeading: "खेत से ताज़ा",
-    freshSub: "देश भर के किसानों की सीधी लिस्टिंग।",
-    viewMarket: "बाज़ार देखें",
+    findBuyersCta: "खरीदार खोजें",
+    heroAlt: "ताज़ी सब्ज़ियों की टोकरी लिए हरे खेत में मुस्कुराते भारतीय किसान",
+    weatherLabel: "मौसम सलाह",
+    weatherFallback: "आज का स्थानीय मौसम और खेती सुझाव देखें।",
+    weatherRainAdvice: "आज बारिश की संभावना — कटी हुई फसल ढँककर रखें।",
+    weatherClearAdvice: "खेत निरीक्षण और मंडी परिवहन के लिए अनुकूल मौसम।",
+    viewAdvice: "सलाह देखें",
+    quickRatesTitle: "मंडी भाव",
+    quickRatesSub: "नज़दीकी मंडियों के ताज़ा फसल भाव देखें",
+    quickDoctorTitle: "क्रॉप डॉक्टर",
+    quickDoctorSub: "कीट व रोग की समस्या के लिए सहायता पाएँ",
+    quickGuideTitle: "फसल मार्गदर्शिका",
+    quickGuideSub: "उपयोगी, चरण-दर-चरण खेती मार्गदर्शन",
+    freshHeading: "किसानों से ताज़ा फसलें",
+    viewAllCrops: "सभी फसलें देखें",
+    viewAllShort: "सभी देखें",
+    fromPrefix: "स्थान:",
     emptyTitle: "अभी कोई सक्रिय लिस्टिंग नहीं है",
     emptyBody: "नज़दीकी खरीदारों के लिए अपनी पहली फसल दर्ज करें।",
     demoBadge: "डेमो",
   },
   mr: {
-    heroLine1: "तुमचे पीक.",
-    heroLine2: "तुमचा भाव.",
-    heroSubtitle: "जवळच्या खरेदीदारांना थेट विका.",
+    heroLine1: "हुशारीने शेती.",
+    heroLine2: "थेट विक्री.",
+    heroSubtitle:
+      "KisanMitra हे भारतीय शेतकऱ्यांसाठी थेट बाजार आणि शेती मार्गदर्शन मंच आहे.",
     sellCta: "पीक विका",
-    browseCta: "पिके पाहा",
-    heroAlt: "हिरव्यागार शेतात उभे असलेले भारतीय शेतकरी",
-    utilWeatherTitle: "हवामान",
-    utilWeatherSub: "7 दिवसांचा अंदाज",
-    utilRatesTitle: "बाजारभाव",
-    utilRatesSub: "दैनंदिन मंडी दर",
-    utilDoctorTitle: "क्रॉप डॉक्टर",
-    utilDoctorSub: "पिकाचा फोटो तपासा",
-    utilGuidesTitle: "पीक मार्गदर्शक",
-    utilGuidesSub: "उपयुक्त काळजी सल्ला",
-    freshHeading: "शेतातून थेट ताजे",
-    freshSub: "शेतकऱ्यांकडून थेट खरेदीसाठी उपलब्ध पिके.",
-    viewMarket: "बाजार पाहा",
+    findBuyersCta: "खरेदीदार शोधा",
+    heroAlt: "ताज्या भाज्यांची टोपली घेऊन हिरव्या शेतात उभे भारतीय शेतकरी",
+    weatherLabel: "हवामान सल्ला",
+    weatherFallback: "आजचा स्थानिक हवामान अंदाज आणि शेती सल्ला पाहा.",
+    weatherRainAdvice: "आज पावसाची शक्यता — काढलेला माल झाकून ठेवा.",
+    weatherClearAdvice: "शेत पाहणी व बाजार वाहतुकीसाठी चांगले हवामान.",
+    viewAdvice: "सल्ला पाहा",
+    quickRatesTitle: "बाजारभाव",
+    quickRatesSub: "जवळच्या बाजार समितीचे ताजे दर तपासा",
+    quickDoctorTitle: "क्रॉप डॉक्टर",
+    quickDoctorSub: "कीड व रोगांसाठी त्वरित मदत मिळवा",
+    quickGuideTitle: "पीक मार्गदर्शक",
+    quickGuideSub: "उपयुक्त टप्प्याटप्प्याचे शेती मार्गदर्शन",
+    freshHeading: "शेतकऱ्यांकडून ताजी पिके",
+    viewAllCrops: "सर्व पिके पाहा",
+    viewAllShort: "सर्व पाहा",
+    fromPrefix: "ठिकाण:",
     emptyTitle: "अद्याप कोणत्याही सक्रिय नोंदी नाहीत",
     emptyBody: "जवळच्या खरेदीदारांसाठी तुमचे पहिले पीक नोंदवा.",
     demoBadge: "डेमो",
@@ -92,224 +117,288 @@ const HOME_COPY = {
 export function HomeView({
   listings,
   source,
+  weather,
 }: {
   listings: PublicListing[];
   source: "demo" | "supabase";
+  weather: HomeWeatherSummary | null;
 }) {
   const { locale, dict } = useI18n();
   const copy = HOME_COPY[locale];
 
-  const utilities = [
-    {
-      href: "/weather",
-      icon: CloudSun,
-      title: copy.utilWeatherTitle,
-      subtitle: copy.utilWeatherSub,
-    },
+  const weatherAdvice = weather
+    ? weather.rainChance >= 40
+      ? copy.weatherRainAdvice
+      : copy.weatherClearAdvice
+    : copy.weatherFallback;
+
+  const quickActions = [
     {
       href: "/rates",
-      icon: TrendingUp,
-      title: copy.utilRatesTitle,
-      subtitle: copy.utilRatesSub,
+      icon: BarChart3,
+      title: copy.quickRatesTitle,
+      subtitle: copy.quickRatesSub,
     },
     {
       href: "/assistant/doctor",
       icon: Stethoscope,
-      title: copy.utilDoctorTitle,
-      subtitle: copy.utilDoctorSub,
+      title: copy.quickDoctorTitle,
+      subtitle: copy.quickDoctorSub,
     },
     {
       href: "/guide",
       icon: BookOpen,
-      title: copy.utilGuidesTitle,
-      subtitle: copy.utilGuidesSub,
+      title: copy.quickGuideTitle,
+      subtitle: copy.quickGuideSub,
     },
   ];
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-10 px-4 pt-5 pb-14 sm:px-6 sm:pt-7 lg:space-y-12 lg:px-8">
-      {/* Hero Section */}
+    <div className="bg-background">
+      {/* SECTION 1: Continuous Full-Width Hero */}
       <section
         aria-labelledby="hero-heading"
-        className="relative overflow-hidden rounded-[28px] bg-primary-dark shadow-sm"
+        className="relative overflow-hidden border-b border-border/50 bg-background"
       >
-        <div className="relative min-h-[380px] w-full sm:min-h-[440px] lg:min-h-[500px]">
-          <Image
-            src="/images/hero-farmer.jpg"
-            alt={copy.heroAlt}
-            fill
-            priority
-            sizes="(max-width: 1280px) 100vw, 1280px"
-            className="object-cover object-[80%_12%] sm:object-[88%_12%]"
-          />
+        <div className="relative mx-auto min-h-[360px] max-w-[1360px] sm:min-h-[420px] lg:min-h-[470px]">
+          {/* Seamless Background Photo on Right */}
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-full sm:w-[72%] lg:w-[68%]">
+            <Image
+              src="/images/hero-farmer-basket.jpg"
+              alt={copy.heroAlt}
+              fill
+              priority
+              sizes="(max-width: 640px) 100vw, 70vw"
+              className="object-cover object-[78%_15%] sm:object-[85%_14%]"
+            />
+            {/* Seamless Left-to-Right Cream Fade */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-r from-background via-background/90 via-30% to-transparent sm:via-background/55 sm:via-28% sm:to-transparent"
+            />
+            {/* Soft Bottom Fade on Mobile for Text Clarity */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent sm:hidden"
+            />
+          </div>
 
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#0e2417]/95 via-[#0e2417]/72 to-[#0e2417]/15 sm:from-[#0e2417]/90 sm:via-[#0e2417]/50 sm:to-transparent"
-          />
-
-          <div className="relative z-10 flex min-h-[380px] max-w-xl flex-col justify-center px-6 py-10 sm:min-h-[440px] sm:px-10 lg:min-h-[500px] lg:px-14">
+          {/* Left Editorial Content */}
+          <div className="relative z-10 flex min-h-[360px] max-w-[540px] flex-col justify-center px-4 py-10 sm:min-h-[420px] sm:px-6 lg:min-h-[470px] lg:px-10">
             <h1
               id="hero-heading"
-              className="text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl"
+              className="font-serif text-[32px] font-bold leading-[1.12] tracking-tight text-heading sm:text-[46px] lg:text-[54px]"
             >
               <span className="block">{copy.heroLine1}</span>
-              <span className="block text-accent">{copy.heroLine2}</span>
+              <span className="block">{copy.heroLine2}</span>
             </h1>
 
-            <p className="mt-4 max-w-md text-base font-medium leading-relaxed text-white/90 sm:text-xl">
+            <p className="mt-4 max-w-[390px] text-[15px] leading-relaxed text-muted sm:text-[17px]">
               {copy.heroSubtitle}
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-6 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:items-center sm:gap-3">
               <Link
                 href="/sell"
-                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-accent px-7 py-3 text-base font-bold text-foreground shadow-sm transition-transform hover:brightness-95 active:scale-[0.99]"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] bg-primary-button px-6 py-2.5 text-[15px] font-semibold text-white shadow-[0_1px_3px_rgba(20,83,45,0.2)] transition-colors hover:bg-primary"
               >
+                <Leaf className="h-4 w-4" aria-hidden="true" />
                 {copy.sellCta}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
 
               <Link
-                href="/market"
-                className="inline-flex min-h-[50px] items-center justify-center rounded-xl bg-white px-7 py-3 text-base font-semibold text-foreground shadow-sm transition-colors hover:bg-background"
+                href="/market/demand"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] border border-heading/25 bg-surface/90 px-6 py-2.5 text-[15px] font-semibold text-heading transition-colors hover:bg-card-cream"
               >
-                {copy.browseCta}
+                <Users className="h-4 w-4" aria-hidden="true" />
+                {copy.findBuyersCta}
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Compact Horizontal Weather & Quick Access Bar */}
-      <section aria-label="Quick access">
-        <div className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(20,36,28,0.04)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-          {utilities.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="group flex items-center gap-3.5 px-4 py-4 transition-colors hover:bg-background/80 sm:px-5 sm:py-4.5"
-              >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/8 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-foreground sm:text-base">
-                    {item.title}
-                  </p>
-                  <p className="hidden truncate text-xs text-muted sm:block">
-                    {item.subtitle}
-                  </p>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Fresh from the Farm — Marketplace Preview */}
-      <section aria-labelledby="fresh-heading" className="space-y-5">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h2
-              id="fresh-heading"
-              className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
-            >
-              {copy.freshHeading}
-            </h2>
-            <p className="mt-1 text-sm text-muted sm:text-base">
-              {copy.freshSub}
-            </p>
-          </div>
-
+      {/* Main Content Container */}
+      <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-6 pb-12 sm:space-y-8 sm:px-6 sm:py-8 lg:px-10">
+        {/* SECTION 2: Compact Weather Advisory Strip */}
+        <section aria-label={copy.weatherLabel}>
           <Link
-            href="/market"
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary-dark sm:text-base"
+            href="/weather"
+            className="group flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-border/80 bg-weather-bg px-4 py-3.5 transition-colors hover:border-primary/30 sm:flex-nowrap sm:px-6"
           >
-            {copy.viewMarket}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-
-        {listings.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {listings.map((listing) => {
-              const cropName = getLocalizedCropName(listing, locale);
-              const price = priceFromPerKg(
-                listing.pricePerKg,
-                listing.displayUnit,
-              );
-              const unitLabel =
-                listing.displayUnit === "quintal"
-                  ? dict.market.unitQuintal
-                  : dict.market.unitKg;
-
-              return (
-                <Link
-                  key={listing.id}
-                  href={`/market/${listing.id}`}
-                  className="group overflow-hidden rounded-2xl border border-border bg-surface transition-all hover:border-primary/40 hover:shadow-md"
-                >
-                  <div className="relative">
-                    <CropVisual
-                      cropSlug={listing.cropSlug}
-                      category={listing.cropCategory}
-                      className="aspect-[4/3] w-full"
-                    />
-                    {source === "demo" || listing.isDemo ? (
-                      <span className="absolute top-3 left-3 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-foreground shadow-xs">
-                        {copy.demoBadge}
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+              <CloudSun
+                className="h-8 w-8 shrink-0 text-amber-500"
+                strokeWidth={1.7}
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-4">
+                <span className="hidden font-serif text-[16px] font-bold whitespace-nowrap text-heading sm:inline">
+                  {copy.weatherLabel}
+                </span>
+                <span className="hidden h-5 w-px bg-heading/20 sm:inline-block" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    {weather ? (
+                      <span className="text-lg font-bold text-heading">
+                        {Math.round(weather.temperatureC)}°C
                       </span>
                     ) : null}
-                  </div>
-
-                  <div className="p-4">
-                    <h3 className="truncate text-base font-bold text-foreground group-hover:text-primary">
-                      {cropName}
-                    </h3>
-
-                    <p className="mt-1 text-lg font-extrabold text-primary">
-                      {formatInr(price, locale)}
-                      <span className="text-xs font-medium text-muted">
-                        /{unitLabel}
-                      </span>
+                    <p className="truncate text-sm text-foreground/85 sm:text-[15px]">
+                      {weatherAdvice}
                     </p>
+                  </div>
+                  {weather ? (
+                    <p className="text-xs text-muted sm:hidden">
+                      {weather.district}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            </div>
 
-                    <p className="mt-2 flex items-center gap-1.5 truncate text-xs text-muted">
-                      <MapPin
-                        className="h-3.5 w-3.5 shrink-0 text-primary"
+            <span className="hidden shrink-0 items-center gap-1.5 text-sm font-semibold text-heading transition-transform group-hover:translate-x-0.5 sm:inline-flex">
+              {copy.viewAdvice}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <ChevronRight
+              className="h-5 w-5 shrink-0 text-heading sm:hidden"
+              aria-hidden="true"
+            />
+          </Link>
+        </section>
+
+        {/* SECTION 3: 3 Quick Action Cards */}
+        <section aria-label="Quick actions">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+            {quickActions.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="group flex flex-col justify-between gap-2 rounded-[14px] border border-border bg-card-cream p-3 transition-colors hover:border-primary/35 hover:bg-surface sm:flex-row sm:items-center sm:gap-4 sm:p-5"
+                >
+                  <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center text-primary sm:h-12 sm:w-12">
+                      <Icon
+                        className="h-7 w-7 sm:h-9 sm:w-9"
+                        strokeWidth={1.7}
                         aria-hidden="true"
                       />
-                      <span className="truncate">
-                        {listing.district}, {listing.state}
-                      </span>
-                    </p>
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="font-serif text-[13px] font-bold leading-snug text-heading sm:text-[18px]">
+                        {item.title}
+                      </h2>
+                      <p className="mt-0.5 hidden text-[13px] leading-snug text-muted sm:block">
+                        {item.subtitle}
+                      </p>
+                    </div>
                   </div>
+                  <ArrowRight
+                    className="hidden h-4 w-4 shrink-0 text-heading transition-transform group-hover:translate-x-0.5 sm:block"
+                    aria-hidden="true"
+                  />
                 </Link>
               );
             })}
           </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface px-6 py-12 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <Sprout className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <h3 className="mt-4 text-lg font-bold text-foreground">
-              {copy.emptyTitle}
-            </h3>
-            <p className="mt-1 max-w-md text-sm text-muted">{copy.emptyBody}</p>
-            <Link
-              href="/sell"
-              className="mt-5 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-accent px-6 text-sm font-bold text-foreground transition-colors hover:brightness-95"
+        </section>
+
+        {/* SECTION 4: Fresh crops from farmers */}
+        <section aria-labelledby="fresh-heading" className="space-y-4 sm:space-y-5">
+          <div className="flex items-end justify-between gap-3">
+            <h2
+              id="fresh-heading"
+              className="font-serif text-[22px] font-bold leading-tight text-heading sm:text-[28px]"
             >
-              {copy.sellCta}
+              {copy.freshHeading}
+            </h2>
+            <Link
+              href="/market"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-heading transition-colors hover:text-primary"
+            >
+              <span className="hidden sm:inline">{copy.viewAllCrops}</span>
+              <span className="sm:hidden">{copy.viewAllShort}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-        )}
-      </section>
+
+          {listings.length > 0 ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-5">
+              {listings.map((listing) => {
+                const cropName = getLocalizedCropName(listing, locale);
+                const price = priceFromPerKg(
+                  listing.pricePerKg,
+                  listing.displayUnit,
+                );
+                const unitLabel =
+                  listing.displayUnit === "quintal"
+                    ? dict.market.unitQuintal
+                    : dict.market.unitKg;
+
+                return (
+                  <Link
+                    key={listing.id}
+                    href={`/market/${listing.id}`}
+                    className="group flex flex-row items-center overflow-hidden rounded-[14px] border border-border bg-surface shadow-[0_1px_3px_rgba(20,53,31,0.04)] transition-all hover:border-primary/40 hover:shadow-md sm:flex-col sm:items-stretch"
+                  >
+                    <div className="relative h-20 w-24 shrink-0 sm:h-auto sm:w-full">
+                      <CropVisual
+                        cropSlug={listing.cropSlug}
+                        category={listing.cropCategory}
+                        className="h-full w-full sm:aspect-[16/10]"
+                      />
+                      {source === "demo" || listing.isDemo ? (
+                        <span className="absolute top-2 left-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-heading">
+                          {copy.demoBadge}
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <div className="flex flex-1 items-center justify-between gap-2 px-3.5 py-3 sm:px-4 sm:py-3.5">
+                      <div className="min-w-0">
+                        <h3 className="truncate font-serif text-[16px] font-bold text-heading group-hover:text-primary sm:text-[18px]">
+                          {cropName}
+                        </h3>
+                        <p className="truncate text-xs text-muted sm:text-[13px]">
+                          {copy.fromPrefix} {listing.state}
+                        </p>
+                      </div>
+
+                      <p className="shrink-0 text-right text-[18px] font-bold text-heading sm:text-[21px]">
+                        {formatInr(price, locale)}
+                        <span className="text-xs font-medium text-muted">
+                          {" "}
+                          / {unitLabel}
+                        </span>
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-border bg-card-cream px-6 py-10 text-center">
+              <Sprout className="h-8 w-8 text-primary" aria-hidden="true" />
+              <h3 className="mt-3 font-serif text-lg font-bold text-heading">
+                {copy.emptyTitle}
+              </h3>
+              <p className="mt-1 max-w-md text-sm text-muted">
+                {copy.emptyBody}
+              </p>
+              <Link
+                href="/sell"
+                className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] bg-primary-button px-5 text-sm font-semibold text-white hover:bg-primary"
+              >
+                <Leaf className="h-4 w-4" aria-hidden="true" />
+                {copy.sellCta}
+              </Link>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

@@ -14,6 +14,8 @@ const PHOTO_MAP: Record<string, { src: string; alt: string }> = {
   onion: { src: "/images/crop-onion.jpg", alt: "Freshly harvested red onions" },
   wheat: { src: "/images/crop-wheat.jpg", alt: "Golden ripe wheat grain" },
   tomato: { src: "/images/crop-tomato.jpg", alt: "Fresh ripe red tomatoes" },
+  chilli: { src: "/images/crop-chilli.jpg", alt: "Fresh green chillies" },
+  "green-chilli": { src: "/images/crop-chilli.jpg", alt: "Fresh green chillies" },
 };
 
 const VISUAL_MAP: Record<
