@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowLeft, ExternalLink, ShieldCheck } from "lucide-react";
+import { ExternalLink, ShieldCheck } from "lucide-react";
 import { buttonClasses } from "@frontend/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
+import { LearnTabs } from "@frontend/features/guide/components/learn-tabs";
 import { useI18n } from "@frontend/i18n/provider";
 import type { GovernmentScheme } from "@backend/data/schemes-catalog";
 
@@ -12,13 +12,7 @@ export function SchemesView({ schemes }: { schemes: GovernmentScheme[] }) {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <Link
-        href="/guide"
-        className={buttonClasses({ variant: "ghost", className: "-ml-2" })}
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        {dict.schemes.backToGuides}
-      </Link>
+      <LearnTabs />
 
       <div>
         <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">

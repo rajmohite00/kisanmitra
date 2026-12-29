@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, ExternalLink, Info, Search } from "lucide-react";
+import { ExternalLink, Info, Search } from "lucide-react";
 import { Badge } from "@frontend/components/ui/badge";
 import { Button, buttonClasses } from "@frontend/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
+import { LearnTabs } from "@frontend/features/guide/components/learn-tabs";
 import { useI18n } from "@frontend/i18n/provider";
 import { VideoEmbedCard } from "@frontend/features/videos/components/video-embed-card";
 import {
@@ -46,13 +46,7 @@ export function VideosHub({
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/guide"
-        className={buttonClasses({ variant: "ghost", className: "-ml-2" })}
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        {dict.videos.backToGuides}
-      </Link>
+      <LearnTabs />
 
       <div>
         <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
