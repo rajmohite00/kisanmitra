@@ -1,0 +1,208 @@
+"use client";
+
+import { useState } from "react";
+import {
+  CloudRain,
+  Droplets,
+  LocateFixed,
+  ShieldCheck,
+  Thermometer,
+  Wind,
+} from "lucide-react";
+import { Button } from "@frontend/components/ui/button";
+import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
+import { ErrorState, LoadingSkeleton } from "@frontend/components/ui/states";
+import { useI18n } from "@frontend/i18n/provider";
+import {
+  generateWeatherAdvisories,
+  INDIAN_DISTRICTS,
+  type WeatherAdvisoryKey,
+  type WeatherForecast,
+} from "@backend/domain/weather";
+
+export function WeatherDashboard({
+  initialForecast,
+  initialError,
+}: {
+  initialForecast: WeatherForecast | null;
+  initialError: string | null;
+}) {
+  const { dict } = useI18n();
+  const [districtSlug, setDistrictSlug] = useState("nashik");
+  const [forecast, setForecast] = useState<WeatherForecast | null>(initialForecast);
+  const [errorMessage, setErrorMessage] = useState<string | null>(initialError);
+  const [geoMessage, setGeoMessage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const advisoryText: Record<WeatherAdvisoryKey, string> = {
+    rain_protect_harvest: dict.weather.advisory_rain_protect_harvest,
+    high_wind_caution: dict.weather.advisory_high_wind_caution,
+    high_heat_hydration: dict.weather.advisory_high_heat_hydration,
+    good_field_window: dict.weather.advisory_good_field_window,
+  };
+
+  async function loadWeather(query: string) {
+    setLoading(true);
+    setErrorMessage(null);
+    try {
+      const res = await fetch(`/api/weather?${query}`);
+      const json = (await res.json()) as
+        | { ok: true; data: WeatherForecast }
+        | { ok: false; message: string };
+      if (!res.ok || !json.ok) {
+        setForecast(null);
+        setErrorMessage(json.ok ? dict.weather.unavailableTitle : json.message);
+      } else {
+        setForecast(json.data);
+      }
+    } catch {
+      setForecast(null);
+      setErrorMessage(dict.weather.unavailableTitle);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleDistrictChange(slug: string) {
+    setDistrictSlug(slug);
+    setGeoMessage(null);
+    void loadWeather(`district=${encodeURIComponent(slug)}`);
+  }
+
+  function handleGeolocate() {
+    setGeoMessage(null);
+    if (!("geolocation" in navigator)) {
+      setGeoMessage(dict.weather.locationDenied);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        void loadWeather(
+          `lat=${pos.coords.latitude.toFixed(3)}&lon=${pos.coords.longitude.toFixed(3)}`,
+        );
+      },
+      () => setGeoMessage(dict.weather.locationDenied),
+      { timeout: 8000 },
+    );
+  }
+
+  const advisories = forecast ? generateWeatherAdvisories(forecast) : [];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          {dict.weather.title}
+        </h1>
+        <p className="mt-1.5 text-base text-muted">{dict.weather.subtitle}</p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface p-4">
+        <label htmlFor="weather-district" className="text-sm font-medium text-foreground">
+          {dict.weather.districtLabel}
+        </label>
+        <select
+          id="weather-district"
+          value={districtSlug}
+          onChange={(e) => handleDistrictChange(e.target.value)}
+          className="min-h-[44px] rounded-xl border border-border bg-background px-4 py-2 text-sm font-medium text-foreground"
+        >
+          {INDIAN_DISTRICTS.map((d) => (
+            <option key={d.slug} value={d.slug}>
+              {d.name}, {d.state}
+            </option>
+          ))}
+        </select>
+
+        <Button variant="secondary" size="md" onClick={handleGeolocate} disabled={loading}>
+          <LocateFixed className="h-4 w-4" aria-hidden="true" />
+          {dict.weather.useLocation}
+        </Button>
+
+        {geoMessage ? <p className="w-full text-sm text-danger">{geoMessage}</p> : null}
+      </div>
+
+      {loading ? (
+        <LoadingSkeleton label={dict.common.loading} lines={4} />
+      ) : errorMessage || !forecast ? (
+        <ErrorState
+          title={dict.weather.unavailableTitle}
+          description={errorMessage ?? undefined}
+          retryLabel={dict.common.retry}
+          onRetry={() => void loadWeather(`district=${encodeURIComponent(districtSlug)}`)}
+        />
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Card>
+              <Thermometer className="h-5 w-5 text-primary" aria-hidden="true" />
+              <p className="mt-2 text-xs text-muted">{dict.weather.tempLabel}</p>
+              <p className="text-3xl font-bold text-foreground">
+                {forecast.temperatureC}°C
+              </p>
+            </Card>
+            <Card>
+              <CloudRain className="h-5 w-5 text-info" aria-hidden="true" />
+              <p className="mt-2 text-xs text-muted">{dict.weather.rainChanceLabel}</p>
+              <p className="text-3xl font-bold text-foreground">
+                {forecast.precipitationProbPct}%
+              </p>
+            </Card>
+            <Card>
+              <Droplets className="h-5 w-5 text-info" aria-hidden="true" />
+              <p className="mt-2 text-xs text-muted">{dict.weather.humidityLabel}</p>
+              <p className="text-3xl font-bold text-foreground">
+                {forecast.humidityPct}%
+              </p>
+            </Card>
+            <Card>
+              <Wind className="h-5 w-5 text-muted" aria-hidden="true" />
+              <p className="mt-2 text-xs text-muted">{dict.weather.windLabel}</p>
+              <p className="text-3xl font-bold text-foreground">
+                {forecast.windKmh} km/h
+              </p>
+            </Card>
+          </div>
+
+          <Card className="border-primary/25 bg-primary/5">
+            <div className="flex items-start gap-3">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <div className="space-y-1.5">
+                <CardTitle className="text-lg">
+                  {dict.weather.advisoriesHeading} ({forecast.locationName})
+                </CardTitle>
+                {advisories.map((key) => (
+                  <CardDescription key={key} className="text-foreground/90">
+                    {advisoryText[key]}
+                  </CardDescription>
+                ))}
+              </div>
+            </div>
+          </Card>
+
+          <Card>
+            <CardTitle className="mb-4">{dict.weather.forecastHeading}</CardTitle>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
+              {forecast.daily.map((day) => (
+                <div
+                  key={day.date}
+                  className="rounded-xl border border-border bg-background p-3 text-center"
+                >
+                  <p className="text-xs font-medium text-muted">{day.date.slice(5)}</p>
+                  <p className="mt-1 text-base font-bold text-foreground">
+                    {day.tempMaxC}° / {day.tempMinC}°
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-info">
+                    {day.precipitationProbPct}%
+                  </p>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </>
+      )}
+
+      <p className="text-xs text-muted">{dict.weather.attribution}</p>
+    </div>
+  );
+}

@@ -1,0 +1,259 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Camera,
+  ShieldCheck,
+  Trash2,
+} from "lucide-react";
+import { Button, buttonClasses } from "@frontend/components/ui/button";
+import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
+import { useI18n } from "@frontend/i18n/provider";
+import { CROP_GUIDES } from "@backend/data/guides-catalog";
+import { validateListingImageFile } from "@backend/validation/listing";
+import {
+  buildPreliminaryObservation,
+  getSymptomLabel,
+  SYMPTOM_KEYS,
+  type CropDoctorObservationResult,
+  type SymptomKey,
+} from "@backend/features/doctor/symptoms";
+
+export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean }) {
+  const { locale, dict } = useI18n();
+  const [cropSlug, setCropSlug] = useState("onion");
+  const [selectedSymptoms, setSelectedSymptoms] = useState<SymptomKey[]>([]);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [photoName, setPhotoName] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [result, setResult] = useState<CropDoctorObservationResult | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+    };
+  }, [photoUrl]);
+
+  function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
+    setPhotoError(null);
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const check = validateListingImageFile(file);
+    if (!check.ok) {
+      setPhotoError(check.message);
+      event.target.value = "";
+      return;
+    }
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    setPhotoUrl(URL.createObjectURL(file));
+    setPhotoName(file.name);
+    event.target.value = "";
+  }
+
+  function handleRemovePhoto() {
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    setPhotoUrl(null);
+    setPhotoName(null);
+  }
+
+  function toggleSymptom(key: SymptomKey) {
+    setSelectedSymptoms((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+    );
+  }
+
+  function handleAnalyze() {
+    setResult(
+      buildPreliminaryObservation({
+        cropSlug,
+        symptoms: selectedSymptoms,
+        locale,
+      }),
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <Link
+        href="/assistant"
+        className={buttonClasses({ variant: "ghost", className: "-ml-2" })}
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        {dict.doctor.backToAssistant}
+      </Link>
+
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          {dict.doctor.title}
+        </h1>
+        <p className="mt-1.5 text-base text-muted">{dict.doctor.subtitle}</p>
+      </div>
+
+      {!visionConfigured ? (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-2xl border border-accent/50 bg-accent/15 p-4 text-sm text-foreground"
+        >
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">{dict.doctor.notConfiguredTitle}</p>
+            <p className="mt-0.5 text-foreground/85">
+              {dict.doctor.notConfiguredBody}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      <Card className="space-y-5">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="doctor-crop" className="text-sm font-medium text-foreground">
+            {dict.doctor.cropLabel}
+          </label>
+          <select
+            id="doctor-crop"
+            value={cropSlug}
+            onChange={(e) => setCropSlug(e.target.value)}
+            className="min-h-[46px] max-w-xs rounded-xl border border-border bg-background px-4 py-2 text-base text-foreground"
+          >
+            {CROP_GUIDES.map((g) => (
+              <option key={g.slug} value={g.slug}>
+                {g.name[locale]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label htmlFor="doctor-photo" className="block text-sm font-medium text-foreground">
+            {dict.doctor.photoLabel}
+          </label>
+          <div className="flex flex-wrap items-center gap-3">
+            <label
+              htmlFor="doctor-photo"
+              className={buttonClasses({ variant: "secondary", size: "md" })}
+            >
+              <Camera className="h-4 w-4" aria-hidden="true" />
+              {dict.doctor.uploadButton}
+            </label>
+            <input
+              id="doctor-photo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handlePhotoChange}
+              className="sr-only"
+            />
+            {photoName ? (
+              <span className="text-sm text-muted">{photoName}</span>
+            ) : null}
+          </div>
+          {photoError ? (
+            <p role="alert" className="text-sm font-medium text-danger">
+              {photoError}
+            </p>
+          ) : null}
+          {photoUrl ? (
+            <div className="mt-2 inline-block overflow-hidden rounded-2xl border border-border bg-background">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photoUrl}
+                alt={photoName ?? "Crop preview"}
+                className="h-48 w-auto object-cover"
+              />
+              <button
+                type="button"
+                onClick={handleRemovePhoto}
+                className="flex w-full items-center justify-center gap-1.5 py-2 text-xs font-semibold text-danger hover:bg-danger/10"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                {dict.doctor.removePhoto}
+              </button>
+            </div>
+          ) : null}
+        </div>
+
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-foreground">
+            {dict.doctor.symptomsLabel}
+          </legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {SYMPTOM_KEYS.map((key) => (
+              <label
+                key={key}
+                className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-border px-3 py-2 text-sm text-foreground hover:bg-background"
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedSymptoms.includes(key)}
+                  onChange={() => toggleSymptom(key)}
+                  className="h-5 w-5 accent-primary"
+                />
+                <span>{getSymptomLabel(key, locale)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <Button type="button" size="lg" onClick={handleAnalyze}>
+          {dict.doctor.analyzeButton}
+        </Button>
+      </Card>
+
+      {result ? (
+        <Card className="space-y-4 border-primary/25 bg-primary/5">
+          <p className="text-sm font-semibold text-foreground">
+            {result.uncertaintyNote}
+          </p>
+
+          {result.observedTraits.length > 0 ? (
+            <div>
+              <CardTitle className="text-base">{dict.doctor.obsHeading}</CardTitle>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-foreground">
+                {result.observedTraits.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {result.possibleCauses.length > 0 ? (
+            <div>
+              <CardTitle className="text-base">{dict.doctor.causesHeading}</CardTitle>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-muted">
+                {result.possibleCauses.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          <div>
+            <CardTitle className="text-base">{dict.doctor.stepsHeading}</CardTitle>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-foreground">
+              {result.safeNextSteps.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+            <Link
+              href={result.guideHref}
+              className={buttonClasses({ variant: "primary", size: "md" })}
+            >
+              {dict.doctor.openGuide}
+            </Link>
+            <CardDescription className="text-xs">{dict.doctor.saveHint}</CardDescription>
+          </div>
+        </Card>
+      ) : null}
+
+      <p className="flex items-start gap-2 text-xs text-muted sm:text-sm">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+        <span>{dict.assistant.safetyNote}</span>
+      </p>
+    </div>
+  );
+}

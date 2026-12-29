@@ -1,0 +1,158 @@
+import type { SupportedLocale } from "@frontend/lib/config/brand";
+
+export type VideoTopic =
+  | "modern"
+  | "organic"
+  | "drip"
+  | "protection"
+  | "schemes";
+
+export interface VerifiedYouTubeVideo {
+  id: string;
+  youtubeVideoId: string;
+  title: string;
+  channel: string;
+  locale: SupportedLocale;
+  topic: VideoTopic;
+  cropSlug: string | null;
+  verifiedAt: string;
+}
+
+export interface VideoSearchCard {
+  id: string;
+  topic: VideoTopic;
+  cropSlug: string | null;
+  titles: Record<SupportedLocale, string>;
+  descriptions: Record<SupportedLocale, string>;
+  queries: Record<SupportedLocale, string>;
+}
+
+const YOUTUBE_ID_REGEX = /^[A-Za-z0-9_-]{11}$/;
+
+export function isValidYouTubeVideoId(videoId: string): boolean {
+  return YOUTUBE_ID_REGEX.test(videoId.trim());
+}
+
+export function buildYouTubeWatchUrl(videoId: string): string | null {
+  if (!isValidYouTubeVideoId(videoId)) return null;
+  return `https://www.youtube.com/watch?v=${encodeURIComponent(videoId.trim())}`;
+}
+
+export function buildYouTubeEmbedUrl(videoId: string): string | null {
+  if (!isValidYouTubeVideoId(videoId)) return null;
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId.trim())}?rel=0`;
+}
+
+export function buildYouTubeSearchUrl(query: string): string {
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(query.trim())}`;
+}
+
+/**
+ * Intentionally empty until the owner verifies actual live YouTube video IDs
+ * (availability, language, channel trust, and embed permissions).
+ * KisanMitra NEVER invents or fabricates YouTube video IDs.
+ */
+export const VERIFIED_YOUTUBE_VIDEOS: VerifiedYouTubeVideo[] = [];
+
+export const VIDEO_SEARCH_TOPICS: VideoSearchCard[] = [
+  {
+    id: "topic-drip-onion",
+    topic: "drip",
+    cropSlug: "onion",
+    titles: {
+      en: "Drip irrigation for onion farming",
+      hi: "प्याज़ की खेती में ड्रिप सिंचाई",
+      mr: "कांदा लागवडीसाठी ठिबक सिंचन",
+    },
+    descriptions: {
+      en: "Search practical field demonstrations on saving water and improving bulb uniformity.",
+      hi: "पानी बचाने और समान कंद विकास के लिए व्यावहारिक वीडियो खोजें।",
+      mr: "पाण्याची बचत आणि एकसमान कांदा वाढीसाठी प्रत्यक्ष व्हिडिओ शोधा.",
+    },
+    queries: {
+      en: "onion drip irrigation farming India ICAR KVK",
+      hi: "प्याज खेती ड्रिप सिंचाई ICAR KVK हिंदी",
+      mr: "कांदा ठिबक सिंचन शेती मराठी",
+    },
+  },
+  {
+    id: "topic-organic-soil",
+    topic: "organic",
+    cropSlug: null,
+    titles: {
+      en: "Organic compost & soil health practices",
+      hi: "जैविक खाद और मिट्टी स्वास्थ्य",
+      mr: "सेंद्रिय खत आणि माती आरोग्य",
+    },
+    descriptions: {
+      en: "Explore vermicompost, mulching, and soil testing guidance from agricultural educators.",
+      hi: "केंचुआ खाद, मल्चिंग और मिट्टी परीक्षण के वीडियो खोजें।",
+      mr: "गांडूळ खत, आच्छादन आणि माती परीक्षण मार्गदर्शन शोधा.",
+    },
+    queries: {
+      en: "organic farming compost soil health India KVK",
+      hi: "जैविक खेती केंचुआ खाद मिट्टी स्वास्थ्य हिंदी",
+      mr: "सेंद्रिय शेती गांडूळ खत मराठी",
+    },
+  },
+  {
+    id: "topic-modern-wheat",
+    topic: "modern",
+    cropSlug: "wheat",
+    titles: {
+      en: "Modern sowing & moisture care for wheat",
+      hi: "गेहूँ की आधुनिक बुवाई और सिंचाई",
+      mr: "गहू आधुनिक पेरणी व पाणी व्यवस्थापन",
+    },
+    descriptions: {
+      en: "Find line sowing, raised bed, and grain drying tips for wheat growers.",
+      hi: "कतार बुवाई, बेड पद्धति और अनाज सुखाने की तकनीक खोजें।",
+      mr: "ओळीतील पेरणी आणि धान्य वाळवण्याचे आधुनिक तंत्र शोधा.",
+    },
+    queries: {
+      en: "modern wheat farming India zero tillage KVK",
+      hi: "गेहूं आधुनिक खेती बुवाई सिंचाई हिंदी",
+      mr: "गहू आधुनिक शेती मराठी",
+    },
+  },
+  {
+    id: "topic-protection-tomato",
+    topic: "protection",
+    cropSlug: "tomato",
+    titles: {
+      en: "Preventive care & staking in tomato",
+      hi: "टमाटर में रोग रोकथाम और स्टेकिंग",
+      mr: "टोमॅटो मधील प्रतिबंधात्मक काळजी व आधार",
+    },
+    descriptions: {
+      en: "Watch safe preventive hygiene, airflow, and crate handling demonstrations.",
+      hi: "सुरक्षित देखभाल, हवादार स्टेकिंग और क्रेट पैकिंग के वीडियो खोजें।",
+      mr: "सुरक्षित काळजी, स्टेकिंग आणि क्रेट हाताळणीचे व्हिडिओ शोधा.",
+    },
+    queries: {
+      en: "tomato staking preventive care farming India",
+      hi: "टमाटर स्टेकिंग सुरक्षित देखभाल खेती हिंदी",
+      mr: "टोमॅटो स्टेकिंग शेती माहिती मराठी",
+    },
+  },
+  {
+    id: "topic-schemes-pmfby",
+    topic: "schemes",
+    cropSlug: null,
+    titles: {
+      en: "Understanding PM-KISAN, PMFBY & Soil Health Card",
+      hi: "PM-KISAN, PMFBY और मृदा स्वास्थ्य कार्ड की जानकारी",
+      mr: "PM-KISAN, PMFBY आणि मृदा आरोग्य पत्रिका माहिती",
+    },
+    descriptions: {
+      en: "Find official educational explainers about farmer welfare schemes.",
+      hi: "सरकारी किसान योजनाओं की आधिकारिक शैक्षणिक जानकारी खोजें।",
+      mr: "सरकारी शेतकरी योजनांची माहितीपर व्हिडिओ शोधा.",
+    },
+    queries: {
+      en: "PM KISAN PMFBY Soil Health Card official guide",
+      hi: "PM KISAN PMFBY मृदा स्वास्थ्य कार्ड जानकारी हिंदी",
+      mr: "पीएम किसान पीक विमा योजना माहिती मराठी",
+    },
+  },
+];

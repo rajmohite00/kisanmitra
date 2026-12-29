@@ -1,0 +1,166 @@
+"use client";
+
+import Link from "next/link";
+import {
+  ArrowLeft,
+  Calendar,
+  MapPin,
+  Shield,
+  TrendingUp,
+  User,
+} from "lucide-react";
+import { Badge } from "@frontend/components/ui/badge";
+import { buttonClasses } from "@frontend/components/ui/button";
+import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
+import { useI18n } from "@frontend/i18n/provider";
+import { CropVisual } from "@frontend/features/marketplace/components/crop-visual";
+import { OfferForm } from "@frontend/features/offers/components/offer-form";
+import { ReportButton } from "@frontend/features/offers/components/report-button";
+import {
+  formatInr,
+  getLocalizedCropName,
+  priceFromPerKg,
+  quantityFromKg,
+  type PublicListing,
+} from "@backend/domain/marketplace";
+
+export function ListingDetail({ listing }: { listing: PublicListing }) {
+  const { locale, dict } = useI18n();
+
+  const cropName = getLocalizedCropName(listing, locale);
+  const displayQty = quantityFromKg(listing.quantityKg, listing.displayUnit);
+  const displayPrice = priceFromPerKg(listing.pricePerKg, listing.displayUnit);
+  const altUnit = listing.displayUnit === "quintal" ? "kg" : "quintal";
+  const altQty = quantityFromKg(listing.quantityKg, altUnit);
+  const altPrice = priceFromPerKg(listing.pricePerKg, altUnit);
+
+  const unitLabel =
+    listing.displayUnit === "quintal" ? dict.market.unitQuintal : dict.market.unitKg;
+  const altUnitLabel =
+    altUnit === "quintal" ? dict.market.unitQuintal : dict.market.unitKg;
+
+  const gradeLabel =
+    listing.grade === "a"
+      ? dict.market.gradeA
+      : listing.grade === "b"
+        ? dict.market.gradeB
+        : dict.market.gradeStandard;
+
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <Link
+        href="/market"
+        className={buttonClasses({ variant: "ghost", className: "mb-5 -ml-2" })}
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        {dict.market.backToMarket}
+      </Link>
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <div className="overflow-hidden rounded-3xl border border-border bg-surface">
+            <CropVisual
+              cropSlug={listing.cropSlug}
+              category={listing.cropCategory}
+              className="h-64 w-full sm:h-80"
+              iconSize="lg"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-5 lg:col-span-7">
+          <div className="flex flex-wrap items-center gap-2">
+            {listing.isDemo ? (
+              <Badge variant="accent">{dict.market.demoBadge}</Badge>
+            ) : null}
+            <Badge variant="primary">{dict.market.statusActive}</Badge>
+            <Badge variant="neutral">{gradeLabel}</Badge>
+          </div>
+
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              {cropName}
+            </h1>
+            {listing.variety ? (
+              <p className="mt-1 text-lg text-muted">{listing.variety}</p>
+            ) : null}
+          </div>
+
+          <Card className="bg-surface">
+            <p className="text-3xl font-bold text-primary">
+              {formatInr(displayPrice, locale)}
+              <span className="text-base font-medium text-muted">/{unitLabel}</span>
+            </p>
+            <p className="mt-1 text-base font-semibold text-foreground">
+              {displayQty} {unitLabel} {dict.market.availableLabel}
+            </p>
+            <p className="mt-2 text-sm text-muted">
+              {dict.market.priceBreakdown}: {formatInr(altPrice, locale)}/{altUnitLabel} ({altQty}{" "}
+              {altUnitLabel})
+            </p>
+          </Card>
+
+          <Card className="space-y-3">
+            <p className="flex items-center gap-2.5 text-sm text-foreground sm:text-base">
+              <MapPin className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <span>
+                <strong>{dict.market.locationLabel}:</strong> {listing.district},{" "}
+                {listing.state}
+              </span>
+            </p>
+            <p className="flex items-center gap-2.5 text-sm text-foreground sm:text-base">
+              <User className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <span>
+                <strong>{dict.market.sellerLabel}:</strong> {listing.farmerDisplayName}
+              </span>
+            </p>
+            {listing.harvestDate ? (
+              <p className="flex items-center gap-2.5 text-sm text-foreground sm:text-base">
+                <Calendar className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                <span>
+                  <strong>{dict.market.harvestLabel}:</strong> {listing.harvestDate}
+                </span>
+              </p>
+            ) : null}
+          </Card>
+
+          {listing.description ? (
+            <Card>
+              <CardTitle>{dict.market.descriptionHeading}</CardTitle>
+              <CardDescription className="mt-2 text-foreground/90">
+                {listing.description}
+              </CardDescription>
+            </Card>
+          ) : null}
+
+          <Card className="border-info/25 bg-info/5">
+            <div className="flex items-start gap-3">
+              <TrendingUp className="mt-0.5 h-5 w-5 shrink-0 text-info" aria-hidden="true" />
+              <div>
+                <CardTitle className="text-base">
+                  {dict.market.referenceRateTitle}
+                </CardTitle>
+                <CardDescription className="mt-1">
+                  {dict.market.referenceRateEmpty}
+                </CardDescription>
+              </div>
+            </div>
+          </Card>
+
+          <OfferForm
+            listingId={listing.id}
+            defaultUnit={listing.displayUnit}
+            isDemo={listing.isDemo}
+          />
+
+          <p className="flex items-start gap-2 text-xs text-muted sm:text-sm">
+            <Shield className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>{dict.market.privacyNote}</span>
+          </p>
+
+          <ReportButton targetType="listing" targetId={listing.id} />
+        </div>
+      </div>
+    </div>
+  );
+}

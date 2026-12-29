@@ -1,0 +1,70 @@
+import {
+  Bean,
+  Cherry,
+  Flower2,
+  Leaf,
+  Sprout,
+  Wheat,
+} from "lucide-react";
+import { cn } from "@frontend/lib/utils/cn";
+import type { CropCategory } from "@backend/domain/marketplace";
+
+const VISUAL_MAP: Record<
+  string,
+  { bg: string; iconColor: string; Icon: typeof Leaf }
+> = {
+  onion: { bg: "from-[#F6E4E1] to-[#EED0CB]", iconColor: "text-[#8A3B32]", Icon: Flower2 },
+  tomato: { bg: "from-[#F9E2DC] to-[#F3C8BE]", iconColor: "text-[#A63228]", Icon: Cherry },
+  wheat: { bg: "from-[#F6EED5] to-[#EBDCA9]", iconColor: "text-[#8C6715]", Icon: Wheat },
+  soybean: { bg: "from-[#EFF2DC] to-[#DDE5B6]", iconColor: "text-[#4C6422]", Icon: Bean },
+  cotton: { bg: "from-[#EDF1EC] to-[#DCE4D9]", iconColor: "text-[#2D4D38]", Icon: Flower2 },
+  sugarcane: { bg: "from-[#E4EFE4] to-[#CCE1CD]", iconColor: "text-[#245C39]", Icon: Sprout },
+  rice: { bg: "from-[#F2F0E2] to-[#E3DFC5]", iconColor: "text-[#6D6524]", Icon: Wheat },
+};
+
+const CATEGORY_FALLBACK: Record<
+  CropCategory,
+  { bg: string; iconColor: string; Icon: typeof Leaf }
+> = {
+  grains: { bg: "from-[#F6EED5] to-[#EBDCA9]", iconColor: "text-[#8C6715]", Icon: Wheat },
+  pulses: { bg: "from-[#EFF2DC] to-[#DDE5B6]", iconColor: "text-[#4C6422]", Icon: Bean },
+  vegetables: { bg: "from-[#E4EFE4] to-[#CCE1CD]", iconColor: "text-[#245C39]", Icon: Sprout },
+  fruits: { bg: "from-[#F9E2DC] to-[#F3C8BE]", iconColor: "text-[#A63228]", Icon: Cherry },
+  oilseeds: { bg: "from-[#EFF2DC] to-[#DDE5B6]", iconColor: "text-[#4C6422]", Icon: Bean },
+  fibre: { bg: "from-[#EDF1EC] to-[#DCE4D9]", iconColor: "text-[#2D4D38]", Icon: Flower2 },
+  other: { bg: "from-[#E4EFE4] to-[#CCE1CD]", iconColor: "text-[#245C39]", Icon: Leaf },
+};
+
+export function CropVisual({
+  cropSlug,
+  category,
+  className,
+  iconSize = "md",
+}: {
+  cropSlug: string;
+  category: CropCategory;
+  className?: string;
+  iconSize?: "md" | "lg";
+}) {
+  const style = VISUAL_MAP[cropSlug] ?? CATEGORY_FALLBACK[category];
+  const Icon = style.Icon;
+
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-center bg-gradient-to-br",
+        style.bg,
+        className,
+      )}
+      aria-hidden="true"
+    >
+      <Icon
+        className={cn(
+          style.iconColor,
+          iconSize === "lg" ? "h-16 w-16" : "h-11 w-11",
+        )}
+        strokeWidth={1.6}
+      />
+    </div>
+  );
+}

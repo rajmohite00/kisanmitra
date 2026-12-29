@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-label="Green farm fields under warm sunlight">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6EDD4" />
+      <stop offset="100%" stop-color="#FAF7F0" />
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E9B44C" />
+      <stop offset="100%" stop-color="#D99B29" />
+    </linearGradient>
+    <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5E8B6B" />
+      <stop offset="100%" stop-color="#3E6E4E" />
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3A7550" />
+      <stop offset="100%" stop-color="#245C39" />
+    </linearGradient>
+    <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#245C39" />
+      <stop offset="100%" stop-color="#1A442A" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="560" rx="28" fill="url(#sky)" />
+
+  <circle cx="620" cy="145" r="72" fill="url(#sun)" opacity="0.92" />
+  <circle cx="620" cy="145" r="102" fill="#E9B44C" opacity="0.18" />
+
+  <path d="M0 305 Q190 220 400 280 T800 250 L800 560 L0 560 Z" fill="url(#hillBack)" />
+  <path d="M0 355 Q230 280 460 335 T800 305 L800 560 L0 560 Z" fill="url(#hillMid)" />
+
+  <g stroke="#8BB396" stroke-width="3" fill="none" opacity="0.45">
+    <path d="M-20 390 Q210 325 460 375 T820 345" />
+    <path d="M-20 415 Q210 350 460 400 T820 370" />
+  </g>
+
+  <path d="M0 430 Q260 375 540 425 T800 405 L800 560 L0 560 Z" fill="url(#hillFront)" />
+
+  <g stroke="#E9B44C" stroke-width="3.5" fill="none" opacity="0.4">
+    <path d="M-10 470 Q260 418 540 466 T810 448" />
+    <path d="M-10 502 Q260 452 540 498 T810 482" />
+    <path d="M-10 534 Q260 486 540 530 T810 516" />
+  </g>
+
+  <g transform="translate(150 262)">
+    <path d="M0 80 Q2 32 10 0" stroke="#182922" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.3" />
+  </g>
+
+  <g fill="#E9B44C" opacity="0.95">
+    <ellipse cx="146" cy="402" rx="6" ry="12" transform="rotate(-24 146 402)" />
+    <ellipse cx="164" cy="396" rx="6" ry="12" transform="rotate(24 164 396)" />
+    <ellipse cx="155" cy="382" rx="5.5" ry="11" />
+    <path d="M155 446 L155 390" stroke="#E9B44C" stroke-width="3" stroke-linecap="round" />
+  </g>
+
+  <g fill="#E9B44C" opacity="0.8">
+    <ellipse cx="198" cy="414" rx="5" ry="10" transform="rotate(-20 198 414)" />
+    <ellipse cx="212" cy="410" rx="5" ry="10" transform="rotate(20 212 410)" />
+    <path d="M205 452 L205 402" stroke="#E9B44C" stroke-width="2.5" stroke-linecap="round" />
+  </g>
+</svg>
