@@ -160,31 +160,30 @@ export function HomeView({
         aria-labelledby="hero-heading"
         className="relative overflow-hidden border-b border-border/50 bg-background"
       >
-        <div className="relative mx-auto min-h-[360px] max-w-[1360px] sm:min-h-[420px] lg:min-h-[470px]">
-          {/* Seamless Background Photo on Right */}
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-full sm:w-[72%] lg:w-[68%]">
-            <Image
-              src="/images/hero-farmer-basket.jpg"
-              alt={copy.heroAlt}
-              fill
-              priority
-              sizes="(max-width: 640px) 100vw, 70vw"
-              className="object-cover object-[78%_15%] sm:object-[85%_14%]"
-            />
-            {/* Seamless Left-to-Right Cream Fade */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-background via-background/90 via-30% to-transparent sm:via-background/55 sm:via-28% sm:to-transparent"
-            />
-            {/* Soft Bottom Fade on Mobile for Text Clarity */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent sm:hidden"
-            />
-          </div>
+        {/* Full-bleed Seamless Background Photo on Right */}
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-full sm:w-[70%] lg:w-[66%]">
+          <Image
+            src="/images/hero-farmer-basket.jpg"
+            alt={copy.heroAlt}
+            fill
+            priority
+            sizes="(max-width: 640px) 100vw, 70vw"
+            className="object-cover object-[78%_14%] sm:object-[82%_14%]"
+          />
+          {/* Seamless Left-to-Right Cream Fade */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-background via-background/95 via-45% to-background/15 sm:via-background/60 sm:via-28% sm:to-transparent"
+          />
+          {/* Soft Bottom Fade on Mobile for Text Clarity */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-background/50 via-transparent to-transparent sm:hidden"
+          />
+        </div>
 
-          {/* Left Editorial Content */}
-          <div className="relative z-10 flex min-h-[360px] max-w-[540px] flex-col justify-center px-4 py-10 sm:min-h-[420px] sm:px-6 lg:min-h-[470px] lg:px-10">
+        <div className="relative z-10 mx-auto flex min-h-[360px] max-w-[1280px] flex-col justify-center px-4 py-10 sm:min-h-[420px] sm:px-6 lg:min-h-[470px] lg:px-10">
+          <div className="max-w-[540px]">
             <h1
               id="hero-heading"
               className="font-serif text-[32px] font-bold leading-[1.12] tracking-tight text-heading sm:text-[46px] lg:text-[54px]"
@@ -193,7 +192,7 @@ export function HomeView({
               <span className="block">{copy.heroLine2}</span>
             </h1>
 
-            <p className="mt-4 max-w-[390px] text-[15px] leading-relaxed text-muted sm:text-[17px]">
+            <p className="mt-4 max-w-[260px] text-[15px] leading-relaxed text-muted sm:max-w-[390px] sm:text-[17px]">
               {copy.heroSubtitle}
             </p>
 
@@ -224,7 +223,7 @@ export function HomeView({
         <section aria-label={copy.weatherLabel}>
           <Link
             href="/weather"
-            className="group flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-border/80 bg-weather-bg px-4 py-3.5 transition-colors hover:border-primary/30 sm:flex-nowrap sm:px-6"
+            className="group flex flex-nowrap items-center justify-between gap-3 rounded-[14px] border border-border/80 bg-weather-bg px-4 py-3.5 transition-colors hover:border-primary/30 sm:px-6"
           >
             <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               <CloudSun

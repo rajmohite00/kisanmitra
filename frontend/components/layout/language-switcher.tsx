@@ -22,7 +22,7 @@ export function LanguageSwitcher() {
         value={locale}
         onChange={(e) => setLocale(e.target.value as SupportedLocale)}
         aria-label={dict.common.switchLanguage}
-        className="min-h-[40px] max-w-[96px] cursor-pointer appearance-none rounded-full border border-border bg-surface py-1.5 pr-6 pl-8 text-xs font-medium text-foreground transition-colors hover:bg-background sm:max-w-none sm:pr-7 sm:pl-9 sm:text-sm"
+        className="min-h-[40px] min-w-[100px] cursor-pointer appearance-none rounded-lg border border-border bg-surface py-1.5 pr-6 pl-8 text-xs font-medium text-foreground transition-colors hover:bg-card-cream sm:min-w-[112px] sm:pr-7 sm:pl-9 sm:text-sm"
       >
         {BRAND.supportedLocales.map((code) => (
           <option key={code} value={code}>
