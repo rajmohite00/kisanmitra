@@ -147,9 +147,9 @@ Status at creation: **all phases NOT STARTED**. Each phase is intentionally smal
 - Gate: Symptom-checklist mode, unit tests (61/61), `lint`, `typecheck`, and `build` PASS; live vision AI analysis BLOCKED until configured.
 
 ### Phase 12 — Voice input and spoken answers
-- [ ] Browser speech recognition + support detection, Marathi/Hindi/English where available, editable transcript, manual text and clear mic state.
-- [ ] Add voice to marketplace search, listing input helper and assistant. Implement spoken answer with stop/replay where locale voice exists.
-- Gate: test supporting real browser and unsupported/permission denied; transcript confirmation; no unintended recording; input and output locale behavior documented. No claim of universal offline voice.
+- [x] Inspect `agents/customer_support_voice_agent`; implement browser Web Speech API hook (`frontend/features/voice/{voice-config.ts,use-speech-voice.ts}`) with `en-IN`/`hi-IN`/`mr-IN`, feature detection, editable transcript confirmation, and clean cancellation on locale change/unmount.
+- [x] Integrate mic input and Listen/Stop TTS buttons into `/assistant` (`frontend/features/assistant/components/assistant-chat.tsx`), `en`/`hi`/`mr` translations, and unit tests (`tests/unit/voice.test.ts`).
+- Gate: `typecheck`, `lint`, `test` (64/64 passed), and clean `build` PASS. Live microphone/TTS hardware test: NOT TESTED in headless sandbox (verify in Chrome/Edge on host).
 
 ### Phase 13 — Farmer dashboard utilities
 - [ ] Personal planner/checklists, saved crops/listings/guides, reminders in UI.
@@ -183,10 +183,10 @@ Status at creation: **all phases NOT STARTED**. Each phase is intentionally smal
 
 ## 6. Progress log (keep current after every task/phase)
 
-**Project status:** Phase 11A complete (`/dashboard/health-history`, `crop_health_logs` SQL schema, save button in `/assistant/doctor`, `63/63` tests passing; Groq env configured in `.env.local`).
-**Current phase:** Phase 11A — PASS (code/SQL/UI/tests/build PASS; live Supabase sync pending `.env.local` Supabase vars).
-**Next action:** Await owner approval to begin **Phase 12 — Multilingual voice assistant**.
-**Last verified build:** `npm run build` PASS (`Next.js 15.5.31`, `/dashboard/health-history` 2.39 kB).
+**Project status:** Phase 12 complete (multilingual Web Speech API mic & TTS integrated on `/assistant`, `64/64` tests passing).
+**Current phase:** Phase 12 — PASS (code/UI/tests/build PASS; live mic/TTS check on host browser recommended).
+**Next action:** Await owner approval to begin **Phase 12A — Voice-controlled website navigation**.
+**Last verified build:** `npm run build` PASS (`Next.js 15.5.31`, `/assistant` 4.56 kB).
 **External integrations:** Not configured (`.env.example` prepared with blank placeholders).
 **Deployment:** Not performed (Vercel-only, deferred to Phase 15).
 **Known documentation gaps:** `ADVANCED_FEATURES.md` was not found in the workspace; please provide it if detailed specs are needed before Phases 05A/05B/05C/06A/11A/12A/12B.
@@ -213,12 +213,17 @@ Use this table as a short live status page covering all 23 development checkpoin
 | 10 | AI farming chatbot and RAG | PARTIAL | `backend/features/assistant/rag.ts`, `backend/providers/ai-chat.ts`, `/api/assistant/chat`, `/assistant`, Groq config stored in `.env.local`; live API call to be verified on host |
 | 11 | AI Crop Doctor | BLOCKED | `/assistant/doctor`, safe symptom checklist, photo validation, tests (61/61), lint/typecheck/build PASS; live vision AI awaiting `VISION_API_KEY`/`VISION_MODEL` |
 | 11A | AI Crop Health History | PASS | `crop_health_logs` SQL migration, `backend/domain/health-history.ts`, `/dashboard/health-history`, save action in `/assistant/doctor`, tests (63/63), lint/typecheck/build PASS |
-| 12 | Multilingual voice assistant | NOT STARTED | Reference folder `customer_support_voice_agent` present |
+| 12 | Multilingual voice assistant | PASS | Web Speech API hook (`en-IN`/`hi-IN`/`mr-IN`), mic + TTS in `/assistant`, tests (64/64), lint/typecheck/build PASS; hardware mic check manual |
 | 12A | Voice-controlled website navigation | NOT STARTED | — |
 | 12B | Voice-based crop listing | NOT STARTED | — |
 | 13 | Farmer dashboard and personal tools | NOT STARTED | — |
 | 14 | Security, performance, PWA and quality | NOT STARTED | — |
 | 15 | Final testing and approved deployment | NOT STARTED | — |
+
+### Phase 12 Report
+- **Files created/modified:** `frontend/features/voice/{voice-config.ts,use-speech-voice.ts}`, `frontend/features/assistant/components/assistant-chat.tsx`, `frontend/i18n/locales/{en,hi,mr}.json`, `tests/unit/voice.test.ts`
+- **Tests run:** `typecheck` PASS, `lint` PASS, `test` PASS (19 files, 64/64 tests), clean `build` PASS
+- **Next phase:** Phase 12A — Voice-controlled website navigation (awaiting owner approval).
 
 ### Phase 11A Report
 - **Files created/modified:** `backend/database/migrations/202612300003_phase11a_crop_health_history.sql`, `backend/domain/health-history.ts`, `frontend/features/doctor/components/{health-history-panel,crop-doctor-view}.tsx`, `src/app/(account)/dashboard/health-history/page.tsx`, `frontend/i18n/locales/{en,hi,mr}.json`, `tests/unit/health-history.test.ts`

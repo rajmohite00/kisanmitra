@@ -81,6 +81,15 @@
     "openDoctor": "Open Crop Doctor",
     "deleteButton": "Delete"
   },
+  "voice": {
+    "micStart": "Speak",
+    "micStop": "Stop mic",
+    "listening": "Listening...",
+    "listenAnswer": "Listen",
+    "stopAudio": "Stop audio",
+    "reviewTranscript": "Review or edit your spoken text before submitting.",
+    "unsupported": "Voice input is not supported in this browser — you can type normally."
+  },
   "guide": {
     "title": "Farming Guides",
     "subtitle": "Clear, stage-by-stage crop care summaries linked to trusted ICAR references.",

@@ -7,13 +7,18 @@ import {
   Camera,
   ExternalLink,
   MessageSquareText,
+  Mic,
+  MicOff,
   Send,
   ShieldCheck,
+  Square,
+  Volume2,
 } from "lucide-react";
 import { Badge } from "@frontend/components/ui/badge";
 import { Button, buttonClasses } from "@frontend/components/ui/button";
 import { Card } from "@frontend/components/ui/card";
 import { useI18n } from "@frontend/i18n/provider";
+import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
 import type { AssistantReply } from "@backend/providers/ai-chat";
 
 interface ChatEntry {
@@ -28,6 +33,8 @@ export function AssistantChat({ configured }: { configured: boolean }) {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [entries, setEntries] = useState<ChatEntry[]>([]);
+  const [transcriptNotice, setTranscriptNotice] = useState(false);
+  const voice = useSpeechVoice(locale);
 
   const starters = [
     dict.assistant.starter1,
@@ -135,16 +142,63 @@ export function AssistantChat({ configured }: { configured: boolean }) {
             id="assistant-input"
             type="text"
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => {
+              setInput(e.target.value);
+              setTranscriptNotice(false);
+            }}
             placeholder={dict.assistant.placeholder}
             maxLength={600}
             className="min-h-[48px] flex-1 rounded-xl border border-border bg-background px-4 text-base text-foreground placeholder:text-muted/80"
           />
+          {voice.sttSupported ? (
+            <Button
+              type="button"
+              variant={voice.isListening ? "danger" : "secondary"}
+              size="lg"
+              onClick={() => {
+                if (voice.isListening) {
+                  voice.stopListening();
+                } else {
+                  setTranscriptNotice(false);
+                  voice.startListening((text) => {
+                    setInput(text);
+                    setTranscriptNotice(true);
+                  });
+                }
+              }}
+            >
+              {voice.isListening ? (
+                <>
+                  <MicOff className="h-4 w-4" aria-hidden="true" />
+                  {dict.voice.micStop}
+                </>
+              ) : (
+                <>
+                  <Mic className="h-4 w-4" aria-hidden="true" />
+                  {dict.voice.micStart}
+                </>
+              )}
+            </Button>
+          ) : null}
           <Button type="submit" size="lg" disabled={loading || input.trim().length < 2}>
             <Send className="h-4 w-4" aria-hidden="true" />
             {loading ? dict.assistant.thinking : dict.assistant.askButton}
           </Button>
         </form>
+
+        {voice.isListening ? (
+          <p role="status" className="text-sm font-medium text-primary">
+            {dict.voice.listening}
+          </p>
+        ) : null}
+        {transcriptNotice ? (
+          <p className="text-xs text-muted">{dict.voice.reviewTranscript}</p>
+        ) : null}
+        {voice.voiceError ? (
+          <p role="alert" className="text-sm text-danger">
+            {voice.voiceError}
+          </p>
+        ) : null}
 
         {errorMessage ? (
           <p role="alert" className="text-sm font-medium text-danger">
@@ -173,6 +227,33 @@ export function AssistantChat({ configured }: { configured: boolean }) {
             <p className="whitespace-pre-line text-sm leading-relaxed text-foreground sm:text-base">
               {entry.reply.answer}
             </p>
+
+            {voice.ttsSupported ? (
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="md"
+                  onClick={() =>
+                    voice.isSpeaking
+                      ? voice.stopSpeaking()
+                      : voice.speak(entry.reply.answer)
+                  }
+                >
+                  {voice.isSpeaking ? (
+                    <>
+                      <Square className="h-4 w-4" aria-hidden="true" />
+                      {dict.voice.stopAudio}
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="h-4 w-4" aria-hidden="true" />
+                      {dict.voice.listenAnswer}
+                    </>
+                  )}
+                </Button>
+              </div>
+            ) : null}
 
             {entry.reply.rag.citations.length > 0 ? (
               <div className="space-y-2 border-t border-border pt-3">
