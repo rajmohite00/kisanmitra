@@ -155,51 +155,50 @@ export function HomeView({
 
   return (
     <div className="bg-background">
-      {/* SECTION 1: Continuous Full-Width Hero */}
+      {/* SECTION 1: Balanced Full-Bleed Continuous Hero */}
       <section
         aria-labelledby="hero-heading"
-        className="relative overflow-hidden border-b border-border/50 bg-background"
+        className="relative overflow-hidden border-b border-border/60 bg-background"
       >
-        {/* Full-bleed Seamless Background Photo on Right */}
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-full sm:w-[70%] lg:w-[66%]">
+        {/* Full-Width Seamless Farmer Photo with Balanced Composition */}
+        <div className="pointer-events-none absolute inset-0">
           <Image
             src="/images/hero-farmer-basket.jpg"
             alt={copy.heroAlt}
             fill
             priority
-            sizes="(max-width: 640px) 100vw, 70vw"
-            className="object-cover object-[78%_14%] sm:object-[82%_14%]"
+            sizes="100vw"
+            className="object-cover object-[76%_14%] sm:object-[68%_15%] lg:object-[60%_15%]"
           />
-          {/* Seamless Left-to-Right Cream Fade */}
+          {/* Tight cream fade on left side only — keeps right 60%+ field & farmer bright */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-background via-background/95 via-45% to-background/15 sm:via-background/60 sm:via-28% sm:to-transparent"
+            className="absolute inset-0 bg-gradient-to-r from-background via-background/88 via-32% to-transparent sm:from-background sm:via-background/72 sm:via-28% sm:to-transparent"
           />
-          {/* Soft Bottom Fade on Mobile for Text Clarity */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-background/50 via-transparent to-transparent sm:hidden"
+            className="absolute inset-0 bg-gradient-to-t from-background/45 via-transparent to-transparent sm:hidden"
           />
         </div>
 
-        <div className="relative z-10 mx-auto flex min-h-[360px] max-w-[1280px] flex-col justify-center px-4 py-10 sm:min-h-[420px] sm:px-6 lg:min-h-[470px] lg:px-10">
-          <div className="max-w-[540px]">
+        <div className="relative z-10 mx-auto flex min-h-[340px] max-w-[1280px] flex-col justify-center px-4 py-9 sm:min-h-[430px] sm:px-6 lg:min-h-[480px] lg:px-10">
+          <div className="km-animate-fade-up max-w-[270px] sm:max-w-[460px] lg:max-w-[520px]">
             <h1
               id="hero-heading"
-              className="font-serif text-[32px] font-bold leading-[1.12] tracking-tight text-heading sm:text-[46px] lg:text-[54px]"
+              className="font-serif text-[30px] font-bold leading-[1.12] tracking-tight text-heading sm:text-[46px] lg:text-[54px]"
             >
               <span className="block">{copy.heroLine1}</span>
               <span className="block">{copy.heroLine2}</span>
             </h1>
 
-            <p className="mt-4 max-w-[260px] text-[15px] leading-relaxed text-muted sm:max-w-[390px] sm:text-[17px]">
+            <p className="mt-3 text-[14px] leading-relaxed text-foreground/80 sm:mt-4 sm:max-w-[390px] sm:text-[17px] sm:text-muted">
               {copy.heroSubtitle}
             </p>
 
-            <div className="mt-6 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:items-center sm:gap-3">
+            <div className="mt-5 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:items-center sm:gap-3">
               <Link
                 href="/sell"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] bg-primary-button px-6 py-2.5 text-[15px] font-semibold text-white shadow-[0_1px_3px_rgba(20,83,45,0.2)] transition-colors hover:bg-primary"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[10px] bg-primary-button px-5 py-2.5 text-[15px] font-semibold text-white shadow-[0_1px_3px_rgba(20,83,45,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary hover:shadow-md active:scale-[0.98] sm:min-h-[48px] sm:px-6"
               >
                 <Leaf className="h-4 w-4" aria-hidden="true" />
                 {copy.sellCta}
@@ -207,7 +206,7 @@ export function HomeView({
 
               <Link
                 href="/market/demand"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] border border-heading/25 bg-surface/90 px-6 py-2.5 text-[15px] font-semibold text-heading transition-colors hover:bg-card-cream"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[10px] border border-heading/25 bg-surface/92 px-5 py-2.5 text-[15px] font-semibold text-heading transition-all duration-200 hover:-translate-y-0.5 hover:bg-card-cream hover:shadow-sm active:scale-[0.98] sm:min-h-[48px] sm:px-6"
               >
                 <Users className="h-4 w-4" aria-hidden="true" />
                 {copy.findBuyersCta}
@@ -218,12 +217,15 @@ export function HomeView({
       </section>
 
       {/* Main Content Container */}
-      <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-6 pb-12 sm:space-y-8 sm:px-6 sm:py-8 lg:px-10">
+      <div className="mx-auto max-w-[1280px] space-y-5 px-4 py-5 pb-12 sm:space-y-8 sm:px-6 sm:py-8 lg:px-10">
         {/* SECTION 2: Compact Weather Advisory Strip */}
-        <section aria-label={copy.weatherLabel}>
+        <section
+          aria-label={copy.weatherLabel}
+          className="km-animate-fade-up km-delay-1"
+        >
           <Link
             href="/weather"
-            className="group flex flex-nowrap items-center justify-between gap-3 rounded-[14px] border border-border/80 bg-weather-bg px-4 py-3.5 transition-colors hover:border-primary/30 sm:px-6"
+            className="group flex flex-nowrap items-center justify-between gap-3 rounded-[14px] border border-border/80 bg-weather-bg px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-sm sm:px-6"
           >
             <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               <CloudSun
@@ -268,7 +270,10 @@ export function HomeView({
         </section>
 
         {/* SECTION 3: 3 Quick Action Cards */}
-        <section aria-label="Quick actions">
+        <section
+          aria-label="Quick actions"
+          className="km-animate-fade-up km-delay-2"
+        >
           <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
             {quickActions.map((item) => {
               const Icon = item.icon;
@@ -276,7 +281,7 @@ export function HomeView({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="group flex flex-col justify-between gap-2 rounded-[14px] border border-border bg-card-cream p-3 transition-colors hover:border-primary/35 hover:bg-surface sm:flex-row sm:items-center sm:gap-4 sm:p-5"
+                  className="group flex flex-col justify-between gap-2 rounded-[14px] border border-border bg-card-cream p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:bg-surface hover:shadow-md active:scale-[0.98] sm:flex-row sm:items-center sm:gap-4 sm:p-5"
                 >
                   <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center text-primary sm:h-12 sm:w-12">
@@ -306,7 +311,10 @@ export function HomeView({
         </section>
 
         {/* SECTION 4: Fresh crops from farmers */}
-        <section aria-labelledby="fresh-heading" className="space-y-4 sm:space-y-5">
+        <section
+          aria-labelledby="fresh-heading"
+          className="km-animate-fade-up km-delay-3 space-y-4 sm:space-y-5"
+        >
           <div className="flex items-end justify-between gap-3">
             <h2
               id="fresh-heading"
