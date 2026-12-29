@@ -21,6 +21,11 @@ import {
   type CropDoctorObservationResult,
   type SymptomKey,
 } from "@backend/features/doctor/symptoms";
+import {
+  createHealthLogEntry,
+  HEALTH_HISTORY_STORAGE_KEY,
+  type CropHealthLogEntry,
+} from "@backend/domain/health-history";
 
 export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean }) {
   const { locale, dict } = useI18n();
@@ -30,6 +35,7 @@ export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean
   const [photoName, setPhotoName] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [result, setResult] = useState<CropDoctorObservationResult | null>(null);
+  const [savedLog, setSavedLog] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -66,6 +72,7 @@ export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean
   }
 
   function handleAnalyze() {
+    setSavedLog(false);
     setResult(
       buildPreliminaryObservation({
         cropSlug,
@@ -73,6 +80,26 @@ export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean
         locale,
       }),
     );
+  }
+
+  function handleSaveLog() {
+    if (!result) return;
+    const entry = createHealthLogEntry({
+      cropSlug: result.cropSlug,
+      symptoms: selectedSymptoms,
+      notes: result.observedTraits.join(", "),
+    });
+    try {
+      const existingRaw = window.localStorage.getItem(HEALTH_HISTORY_STORAGE_KEY);
+      const existing = existingRaw
+        ? (JSON.parse(existingRaw) as CropHealthLogEntry[])
+        : [];
+      const next = [entry, ...(Array.isArray(existing) ? existing : [])];
+      window.localStorage.setItem(HEALTH_HISTORY_STORAGE_KEY, JSON.stringify(next));
+      setSavedLog(true);
+    } catch {
+      // ignore quota error
+    }
   }
 
   return (
@@ -239,12 +266,29 @@ export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-            <Link
-              href={result.guideHref}
-              className={buttonClasses({ variant: "primary", size: "md" })}
-            >
-              {dict.doctor.openGuide}
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={result.guideHref}
+                className={buttonClasses({ variant: "primary", size: "md" })}
+              >
+                {dict.doctor.openGuide}
+              </Link>
+              <Button
+                type="button"
+                variant="secondary"
+                size="md"
+                onClick={handleSaveLog}
+                disabled={savedLog}
+              >
+                {savedLog ? dict.doctor.savedLogConfirm : dict.doctor.saveLogButton}
+              </Button>
+              <Link
+                href="/dashboard/health-history"
+                className={buttonClasses({ variant: "ghost", size: "md" })}
+              >
+                {dict.doctor.viewHistory}
+              </Link>
+            </div>
             <CardDescription className="text-xs">{dict.doctor.saveHint}</CardDescription>
           </div>
         </Card>

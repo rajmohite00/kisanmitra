@@ -183,10 +183,10 @@ Status at creation: **all phases NOT STARTED**. Each phase is intentionally smal
 
 ## 6. Progress log (keep current after every task/phase)
 
-**Project status:** Phase 11 complete (`/assistant/doctor` symptom-checklist mode & photo validation, `61/61` tests passing); live vision AI awaiting `VISION_API_KEY`/`VISION_MODEL`.
-**Current phase:** Phase 11 — BLOCKED (live vision AI unconfigured; symptom fallback, UI, validation, tests, build PASS).
-**Next action:** Await owner approval to begin **Phase 11A — AI Crop Health History**.
-**Last verified build:** `npm run build` PASS (`Next.js 15.5.31`, `/assistant/doctor` 11.1 kB).
+**Project status:** Phase 11A complete (`/dashboard/health-history`, `crop_health_logs` SQL schema, save button in `/assistant/doctor`, `63/63` tests passing; Groq env configured in `.env.local`).
+**Current phase:** Phase 11A — PASS (code/SQL/UI/tests/build PASS; live Supabase sync pending `.env.local` Supabase vars).
+**Next action:** Await owner approval to begin **Phase 12 — Multilingual voice assistant**.
+**Last verified build:** `npm run build` PASS (`Next.js 15.5.31`, `/dashboard/health-history` 2.39 kB).
 **External integrations:** Not configured (`.env.example` prepared with blank placeholders).
 **Deployment:** Not performed (Vercel-only, deferred to Phase 15).
 **Known documentation gaps:** `ADVANCED_FEATURES.md` was not found in the workspace; please provide it if detailed specs are needed before Phases 05A/05B/05C/06A/11A/12A/12B.
@@ -210,15 +210,22 @@ Use this table as a short live status page covering all 23 development checkpoin
 | 07 | Weather and farming advisories | PASS | `/weather`, `/api/weather`, Open-Meteo adapter, 14 districts, safe advisories, tests (50/50), lint/typecheck/build PASS; live fetch NOT TESTED in offline sandbox |
 | 08 | Farming guides and government schemes | PASS | `/guide`, `/guide/[crop]`, `/schemes`, 6 ICAR-sourced guides, 3 `.gov.in` scheme summaries, tests (52/52), lint/typecheck/build PASS |
 | 09 | YouTube learning hub | PASS | `/videos`, click-to-load `VideoEmbedCard`, zero fabricated IDs, encoded YouTube search cards, tests (56/56), lint/typecheck/build PASS |
-| 10 | AI farming chatbot and RAG | BLOCKED | `backend/features/assistant/rag.ts`, `backend/providers/ai-chat.ts`, `/api/assistant/chat`, `/assistant`, tests (59/59), lint/typecheck/build PASS; live LLM awaiting `AI_API_KEY`/`AI_MODEL` |
+| 10 | AI farming chatbot and RAG | PARTIAL | `backend/features/assistant/rag.ts`, `backend/providers/ai-chat.ts`, `/api/assistant/chat`, `/assistant`, Groq config stored in `.env.local`; live API call to be verified on host |
 | 11 | AI Crop Doctor | BLOCKED | `/assistant/doctor`, safe symptom checklist, photo validation, tests (61/61), lint/typecheck/build PASS; live vision AI awaiting `VISION_API_KEY`/`VISION_MODEL` |
-| 11A | AI Crop Health History | NOT STARTED | — |
+| 11A | AI Crop Health History | PASS | `crop_health_logs` SQL migration, `backend/domain/health-history.ts`, `/dashboard/health-history`, save action in `/assistant/doctor`, tests (63/63), lint/typecheck/build PASS |
 | 12 | Multilingual voice assistant | NOT STARTED | Reference folder `customer_support_voice_agent` present |
 | 12A | Voice-controlled website navigation | NOT STARTED | — |
 | 12B | Voice-based crop listing | NOT STARTED | — |
 | 13 | Farmer dashboard and personal tools | NOT STARTED | — |
 | 14 | Security, performance, PWA and quality | NOT STARTED | — |
 | 15 | Final testing and approved deployment | NOT STARTED | — |
+
+### Phase 11A Report
+- **Files created/modified:** `backend/database/migrations/202612300003_phase11a_crop_health_history.sql`, `backend/domain/health-history.ts`, `frontend/features/doctor/components/{health-history-panel,crop-doctor-view}.tsx`, `src/app/(account)/dashboard/health-history/page.tsx`, `frontend/i18n/locales/{en,hi,mr}.json`, `tests/unit/health-history.test.ts`
+- **Groq config:** Stored securely in gitignored `.env.local` (`AI_PROVIDER=groq`, `AI_MODEL=llama-3.3-70b-versatile`; key NOT committed or echoed).
+- **Route implemented:** `/dashboard/health-history`
+- **Tests run:** `typecheck` PASS, `lint` PASS, `test` PASS (18 files, 63/63 tests), clean `build` PASS
+- **Next phase:** Phase 12 — Multilingual voice assistant (awaiting owner approval).
 
 ### Phase 11 Report
 - **Files created/modified:** `backend/features/doctor/symptoms.ts`, `frontend/features/doctor/components/crop-doctor-view.tsx`, `src/app/(account)/assistant/doctor/page.tsx`, `frontend/features/assistant/components/assistant-chat.tsx`, `frontend/i18n/locales/{en,hi,mr}.json`, `tests/unit/crop-doctor.test.ts`

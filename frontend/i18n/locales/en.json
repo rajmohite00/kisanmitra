@@ -67,7 +67,19 @@
     "causesHeading": "Possible causes (uncertain)",
     "stepsHeading": "Safe next steps",
     "openGuide": "Open crop guide",
-    "saveHint": "Crop health history tracking will connect in Phase 11A."
+    "saveHint": "Crop health history tracking saves locally on this device until Supabase is connected.",
+    "saveLogButton": "Save to health log",
+    "savedLogConfirm": "Saved to your crop health history!",
+    "viewHistory": "View health history"
+  },
+  "healthHistory": {
+    "title": "Crop Health History",
+    "subtitle": "Track past crop symptom observations across dates on this device.",
+    "localNote": "Saved locally in this browser (Supabase owner-only sync ready via crop_health_logs migration).",
+    "emptyTitle": "No health records yet",
+    "emptyBody": "Open Crop Doctor to log your first observation.",
+    "openDoctor": "Open Crop Doctor",
+    "deleteButton": "Delete"
   },
   "guide": {
     "title": "Farming Guides",
