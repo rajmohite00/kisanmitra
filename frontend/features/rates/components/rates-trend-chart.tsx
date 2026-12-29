@@ -23,15 +23,24 @@ export default function RatesTrendChart({
   modalLabel: string;
   maxLabel: string;
 }) {
+  const uniqueDates = new Set(data.map((d) => d.sourceDate));
+  const useMarketOnAxis = uniqueDates.size <= 1;
+
+  const chartData = data.map((row) => ({
+    ...row,
+    axisLabel: useMarketOnAxis
+      ? row.market.replace(/APMC\s*/i, "").trim().slice(0, 12)
+      : row.sourceDate.slice(5),
+  }));
+
   return (
     <div className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+        <LineChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 8 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#DCE3D8" />
           <XAxis
-            dataKey="sourceDate"
-            tick={{ fill: "#4F6355", fontSize: 12 }}
-            tickFormatter={(v: string) => v.slice(5)}
+            dataKey="axisLabel"
+            tick={{ fill: "#4F6355", fontSize: 11 }}
           />
           <YAxis tick={{ fill: "#4F6355", fontSize: 12 }} width={56} />
           <Tooltip

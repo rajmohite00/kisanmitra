@@ -8,6 +8,7 @@ import { parseVoiceListingDraft } from "@frontend/features/voice/voice-listing";
 
 const bodySchema = z.object({
   text: z.string().trim().min(1).max(600),
+  locale: z.enum(["en", "hi", "mr"]).optional().default("en"),
 });
 
 const parsedOutputSchema = z.object({
@@ -64,6 +65,7 @@ export async function POST(request: NextRequest) {
     }
 
     const text = parsedBody.data.text;
+    const locale = parsedBody.data.locale;
     const regexFallback = parseVoiceListingDraft(text);
 
     const apiKey = process.env.AI_API_KEY?.trim();
@@ -95,7 +97,10 @@ export async function POST(request: NextRequest) {
           temperature: 0,
           max_tokens: 250,
           messages: [
-            { role: "system", content: PARSE_PROMPT },
+            {
+              role: "system",
+              content: `${PARSE_PROMPT}\n- Write "description" ONLY in language code "${locale}" (mr = Marathi, hi = Hindi, en = English).`,
+            },
             { role: "user", content: text },
           ],
         }),

@@ -10,9 +10,48 @@ export interface MandiFeedResult {
   fetchedAt: string;
 }
 
+const EXCLUDED_NON_CROP_TERMS = ["fish", "firewood", "timber", "poultry", "goat", "sheep"];
+
+const COMMODITY_TRANSLATIONS: Array<{
+  match: string[];
+  slug: string;
+  names: { en: string; hi: string; mr: string };
+}> = [
+  { match: ["onion"], slug: "onion", names: { en: "Onion", hi: "प्याज़", mr: "कांदा" } },
+  { match: ["tomato"], slug: "tomato", names: { en: "Tomato", hi: "टमाटर", mr: "टोमॅटो" } },
+  { match: ["potato"], slug: "potato", names: { en: "Potato", hi: "आलू", mr: "बटाटा" } },
+  { match: ["wheat"], slug: "wheat", names: { en: "Wheat", hi: "गेहूँ", mr: "गहू" } },
+  { match: ["soy"], slug: "soybean", names: { en: "Soybean", hi: "सोयाबीन", mr: "सोयाबीन" } },
+  { match: ["cotton"], slug: "cotton", names: { en: "Cotton", hi: "कपास", mr: "कापूस" } },
+  { match: ["paddy", "rice"], slug: "rice", names: { en: "Rice", hi: "धान / चावल", mr: "भात / तांदूळ" } },
+  { match: ["sugarcane"], slug: "sugarcane", names: { en: "Sugarcane", hi: "गन्ना", mr: "ऊस" } },
+  { match: ["pumpkin"], slug: "pumpkin", names: { en: "Pumpkin", hi: "कद्दू", mr: "भोपळा" } },
+  { match: ["cabbage"], slug: "cabbage", names: { en: "Cabbage", hi: "पत्ता गोभी", mr: "कोबी" } },
+  { match: ["cauliflower"], slug: "cauliflower", names: { en: "Cauliflower", hi: "फूल गोभी", mr: "फ्लॉवर" } },
+  { match: ["carrot"], slug: "carrot", names: { en: "Carrot", hi: "गाजर", mr: "गाजर" } },
+  { match: ["cucumb", "kheera"], slug: "cucumber", names: { en: "Cucumber", hi: "खीरा", mr: "काकडी" } },
+  { match: ["bitter gourd"], slug: "bitter-gourd", names: { en: "Bitter gourd", hi: "करेला", mr: "कारले" } },
+  { match: ["bhindi", "ladies finger"], slug: "okra", names: { en: "Okra (Bhindi)", hi: "भिंडी", mr: "भेंडी" } },
+  { match: ["brinjal", "eggplant"], slug: "brinjal", names: { en: "Brinjal", hi: "बैंगन", mr: "वांगी" } },
+  { match: ["green chilli", "green chili"], slug: "green-chilli", names: { en: "Green Chilli", hi: "हरी मिर्च", mr: "हिरवी मिरची" } },
+  { match: ["green peas", "peas"], slug: "green-peas", names: { en: "Green Peas", hi: "हरी मटर", mr: "हिरवे वाटाणे" } },
+  { match: ["ginger"], slug: "ginger", names: { en: "Ginger", hi: "अदरक", mr: "आले" } },
+  { match: ["garlic"], slug: "garlic", names: { en: "Garlic", hi: "लहसुन", mr: "लसूण" } },
+  { match: ["grapes"], slug: "grapes", names: { en: "Grapes", hi: "अंगूर", mr: "द्राक्षे" } },
+  { match: ["banana"], slug: "banana", names: { en: "Banana", hi: "केला", mr: "केळी" } },
+  { match: ["maize", "corn"], slug: "maize", names: { en: "Maize", hi: "मक्का", mr: "मका" } },
+  { match: ["apple"], slug: "apple", names: { en: "Apple", hi: "सेब", mr: "सफरचंद" } },
+  { match: ["lemon", "lime"], slug: "lemon", names: { en: "Lemon", hi: "नींबू", mr: "लिंबू" } },
+  { match: ["spinach", "palak"], slug: "spinach", names: { en: "Spinach", hi: "पालक", mr: "पालक" } },
+  { match: ["coriander"], slug: "coriander", names: { en: "Coriander", hi: "धनिया", mr: "कोथिंबीर" } },
+  { match: ["cowpea"], slug: "cowpea", names: { en: "Cowpea", hi: "लोबिया", mr: "चवळी" } },
+  { match: ["colacasia", "colocasia"], slug: "colocasia", names: { en: "Colocasia", hi: "अरबी", mr: "अळू" } },
+  { match: ["snakeguard", "snake gourd"], slug: "snake-gourd", names: { en: "Snake gourd", hi: "चिचिंडा", mr: "पडवळ" } },
+  { match: ["bottle gourd"], slug: "bottle-gourd", names: { en: "Bottle gourd", hi: "लौकी", mr: "दुधी भोपळा" } },
+];
+
 function normalizeArrivalDate(raw: string): string {
   const clean = raw.trim();
-  // DD/MM/YYYY -> YYYY-MM-DD
   const dmy = clean.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   if (dmy) {
     return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
@@ -25,26 +64,10 @@ function mapCropNames(commodity: string): {
   names: { en: string; hi: string; mr: string };
 } {
   const lower = commodity.trim().toLowerCase();
-  if (lower.includes("onion")) {
-    return { slug: "onion", names: { en: "Onion", hi: "प्याज़", mr: "कांदा" } };
-  }
-  if (lower.includes("tomato")) {
-    return { slug: "tomato", names: { en: "Tomato", hi: "टमाटर", mr: "टोमॅटो" } };
-  }
-  if (lower.includes("wheat")) {
-    return { slug: "wheat", names: { en: "Wheat", hi: "गेहूँ", mr: "गहू" } };
-  }
-  if (lower.includes("soy")) {
-    return { slug: "soybean", names: { en: "Soybean", hi: "सोयाबीन", mr: "सोयाबीन" } };
-  }
-  if (lower.includes("cotton")) {
-    return { slug: "cotton", names: { en: "Cotton", hi: "कपास", mr: "कापूस" } };
-  }
-  if (lower.includes("paddy") || lower.includes("rice")) {
-    return { slug: "rice", names: { en: "Rice", hi: "धान / चावल", mr: "भात / तांदूळ" } };
-  }
-  if (lower.includes("sugarcane")) {
-    return { slug: "sugarcane", names: { en: "Sugarcane", hi: "गन्ना", mr: "ऊस" } };
+  for (const entry of COMMODITY_TRANSLATIONS) {
+    if (entry.match.some((m) => lower.includes(m))) {
+      return { slug: entry.slug, names: entry.names };
+    }
   }
 
   const slug = lower.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "other";
@@ -82,7 +105,7 @@ export async function getMandiObservations(): Promise<MandiFeedResult> {
   const timer = setTimeout(() => controller.abort(), 8000);
 
   try {
-    const url = `https://api.data.gov.in/resource/${encodeURIComponent(resourceId)}?api-key=${encodeURIComponent(apiKey)}&format=json&limit=100`;
+    const url = `https://api.data.gov.in/resource/${encodeURIComponent(resourceId)}?api-key=${encodeURIComponent(apiKey)}&format=json&limit=120`;
     const response = await fetch(url, {
       signal: controller.signal,
       next: { revalidate: 1800 },
@@ -101,6 +124,11 @@ export async function getMandiObservations(): Promise<MandiFeedResult> {
     for (let i = 0; i < records.length; i++) {
       const rec = records[i]!;
       const commodity = readField(rec, "commodity", "Commodity");
+      const lowerComm = commodity.toLowerCase();
+      if (!commodity || EXCLUDED_NON_CROP_TERMS.some((t) => lowerComm.includes(t))) {
+        continue;
+      }
+
       const state = readField(rec, "state", "State");
       const district = readField(rec, "district", "District");
       const market = readField(rec, "market", "Market");
@@ -114,7 +142,7 @@ export async function getMandiObservations(): Promise<MandiFeedResult> {
         readField(rec, "modal_price", "Modal_Price"),
       );
 
-      if (!commodity || !state || !market) continue;
+      if (!state || !market) continue;
 
       const valid = validateMandiObservation({
         minPricePerQuintal,

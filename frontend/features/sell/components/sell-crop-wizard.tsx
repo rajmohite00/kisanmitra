@@ -103,7 +103,7 @@ export function SellCropWizard({
       const res = await fetch("/api/assistant/parse-listing", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: clean }),
+        body: JSON.stringify({ text: clean, locale }),
       });
       const json = (await res.json()) as {
         ok: boolean;

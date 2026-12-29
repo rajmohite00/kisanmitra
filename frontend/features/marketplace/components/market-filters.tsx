@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, X } from "lucide-react";
+import { Mic, MicOff, Search, X } from "lucide-react";
 import { Button } from "@frontend/components/ui/button";
 import { useI18n } from "@frontend/i18n/provider";
+import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
 import type { CropCatalogItem } from "@backend/domain/marketplace";
 
 export function MarketFilters({
@@ -24,6 +25,7 @@ export function MarketFilters({
   const [state, setState] = useState(searchParams.get("state") ?? "");
   const [grade, setGrade] = useState(searchParams.get("grade") ?? "");
   const [sort, setSort] = useState(searchParams.get("sort") ?? "newest");
+  const voice = useSpeechVoice(locale);
 
   function pushParams(overrides?: Record<string, string>) {
     const values: Record<string, string> = {
@@ -88,6 +90,36 @@ export function MarketFilters({
             className="min-h-[46px] w-full rounded-xl border border-border bg-background pr-4 pl-11 text-base text-foreground placeholder:text-muted/80"
           />
         </div>
+
+        {voice.sttSupported ? (
+          <Button
+            type="button"
+            variant={voice.isListening ? "danger" : "secondary"}
+            size="md"
+            aria-label={voice.isListening ? dict.voice.micStop : dict.voice.micStart}
+            onClick={() => {
+              if (voice.isListening) {
+                voice.stopListening();
+                return;
+              }
+              voice.startListening(
+                (text) => setQ(text),
+                {
+                  onFinal: (finalText) => {
+                    setQ(finalText);
+                    pushParams({ q: finalText });
+                  },
+                },
+              );
+            }}
+          >
+            {voice.isListening ? (
+              <MicOff className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Mic className="h-4 w-4" aria-hidden="true" />
+            )}
+          </Button>
+        ) : null}
 
         <Button type="submit" size="md">
           {dict.market.applyFilters}

@@ -42,6 +42,18 @@ function getRecognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+function scoreVoiceQuality(v: SpeechSynthesisVoice): number {
+  const n = v.name.toLowerCase();
+  let score = 0;
+  // Prefer crisp natural/neural Indian voices (Edge/Chrome ship these free!)
+  if (n.includes("natural") || n.includes("neural")) score += 50;
+  if (n.includes("aarohi") || n.includes("swara") || n.includes("neerja")) score += 40;
+  if (n.includes("google")) score += 30;
+  if (n.includes("madhur") || n.includes("manohar") || n.includes("prabhat")) score += 25;
+  if (n.includes("microsoft")) score += 15;
+  return score;
+}
+
 function pickBestVoice(
   voices: SpeechSynthesisVoice[],
   locale: SupportedLocale,
@@ -56,8 +68,10 @@ function pickBestVoice(
         : ["en-in", "en-gb", "en-us", "en"];
 
   for (const pref of preferences) {
-    const found = voices.find((v) => v.lang.toLowerCase().startsWith(pref));
-    if (found) return found;
+    const matches = voices
+      .filter((v) => v.lang.toLowerCase().startsWith(pref))
+      .sort((a, b) => scoreVoiceQuality(b) - scoreVoiceQuality(a));
+    if (matches[0]) return matches[0];
   }
 
   return voices[0] ?? null;
