@@ -183,10 +183,10 @@ Status at creation: **all phases NOT STARTED**. Each phase is intentionally smal
 
 ## 6. Progress log (keep current after every task/phase)
 
-**Project status:** Phase 12 complete (multilingual Web Speech API mic & TTS integrated on `/assistant`, `64/64` tests passing).
-**Current phase:** Phase 12 — PASS (code/UI/tests/build PASS; live mic/TTS check on host browser recommended).
-**Next action:** Await owner approval to begin **Phase 12A — Voice-controlled website navigation**.
-**Last verified build:** `npm run build` PASS (`Next.js 15.5.31`, `/assistant` 4.56 kB).
+**Project status:** Phase 12A complete (voice-controlled website navigation with explicit confirmation, `66/66` tests passing).
+**Current phase:** Phase 12A — PASS (safe read-only parser, header button, unit tests, lint, typecheck, build PASS).
+**Next action:** Await owner approval to begin **Phase 12B — Voice-based crop listing**.
+**Last verified build:** `npm run build` PASS (`Next.js 15.5.31`, 25/25 routes).
 **External integrations:** Not configured (`.env.example` prepared with blank placeholders).
 **Deployment:** Not performed (Vercel-only, deferred to Phase 15).
 **Known documentation gaps:** `ADVANCED_FEATURES.md` was not found in the workspace; please provide it if detailed specs are needed before Phases 05A/05B/05C/06A/11A/12A/12B.
@@ -214,11 +214,16 @@ Use this table as a short live status page covering all 23 development checkpoin
 | 11 | AI Crop Doctor | BLOCKED | `/assistant/doctor`, safe symptom checklist, photo validation, tests (61/61), lint/typecheck/build PASS; live vision AI awaiting `VISION_API_KEY`/`VISION_MODEL` |
 | 11A | AI Crop Health History | PASS | `crop_health_logs` SQL migration, `backend/domain/health-history.ts`, `/dashboard/health-history`, save action in `/assistant/doctor`, tests (63/63), lint/typecheck/build PASS |
 | 12 | Multilingual voice assistant | PASS | Web Speech API hook (`en-IN`/`hi-IN`/`mr-IN`), mic + TTS in `/assistant`, tests (64/64), lint/typecheck/build PASS; hardware mic check manual |
-| 12A | Voice-controlled website navigation | NOT STARTED | — |
+| 12A | Voice-controlled website navigation | PASS | `voice-nav.ts`, confirmation-gated `VoiceNavButton` in `SiteHeader`, tests (66/66), lint/typecheck/build PASS |
 | 12B | Voice-based crop listing | NOT STARTED | — |
 | 13 | Farmer dashboard and personal tools | NOT STARTED | — |
 | 14 | Security, performance, PWA and quality | NOT STARTED | — |
 | 15 | Final testing and approved deployment | NOT STARTED | — |
+
+### Phase 12A Report
+- **Files created/modified:** `frontend/features/voice/voice-nav.ts`, `frontend/features/voice/components/voice-nav-button.tsx`, `frontend/components/layout/site-header.tsx`, `tests/unit/voice-nav.test.ts`
+- **Tests run:** `typecheck` PASS, `lint` PASS, `test` PASS (20 files, 66/66 tests), clean `build` PASS
+- **Next phase:** Phase 12B — Voice-based crop listing (awaiting owner approval).
 
 ### Phase 12 Report
 - **Files created/modified:** `frontend/features/voice/{voice-config.ts,use-speech-voice.ts}`, `frontend/features/assistant/components/assistant-chat.tsx`, `frontend/i18n/locales/{en,hi,mr}.json`, `tests/unit/voice.test.ts`

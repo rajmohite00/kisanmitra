@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandLogo } from "@frontend/components/layout/brand-logo";
 import { LanguageSwitcher } from "@frontend/components/layout/language-switcher";
+import { VoiceNavButton } from "@frontend/features/voice/components/voice-nav-button";
 import { useI18n } from "@frontend/i18n/provider";
 import { cn } from "@frontend/lib/utils/cn";
 
@@ -55,6 +56,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <VoiceNavButton />
           <LanguageSwitcher />
         </div>
       </div>
