@@ -81,3 +81,31 @@ export function findDistrictBySlug(slug: string): DistrictLocation | undefined {
   const clean = slug.trim().toLowerCase();
   return INDIAN_DISTRICTS.find((d) => d.slug === clean);
 }
+
+/**
+ * Finds the closest supported Indian district using Haversine great-circle distance.
+ */
+export function findClosestDistrict(
+  latitude: number,
+  longitude: number,
+): DistrictLocation {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  let best = INDIAN_DISTRICTS[0]!;
+  let bestDistKm = Number.POSITIVE_INFINITY;
+
+  for (const d of INDIAN_DISTRICTS) {
+    const dLat = toRad(d.latitude - latitude);
+    const dLon = toRad(d.longitude - longitude);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(latitude)) *
+        Math.cos(toRad(d.latitude)) *
+        Math.sin(dLon / 2) ** 2;
+    const distKm = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    if (distKm < bestDistKm) {
+      bestDistKm = distKm;
+      best = d;
+    }
+  }
+  return best;
+}

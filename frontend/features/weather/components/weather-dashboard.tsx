@@ -14,6 +14,7 @@ import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
 import { ErrorState, LoadingSkeleton } from "@frontend/components/ui/states";
 import { useI18n } from "@frontend/i18n/provider";
 import {
+  findClosestDistrict,
   generateWeatherAdvisories,
   INDIAN_DISTRICTS,
   type WeatherAdvisoryKey,
@@ -41,7 +42,7 @@ export function WeatherDashboard({
     good_field_window: dict.weather.advisory_good_field_window,
   };
 
-  async function loadWeather(query: string) {
+  async function loadWeather(query: string, locationOverride?: string) {
     setLoading(true);
     setErrorMessage(null);
     try {
@@ -53,7 +54,11 @@ export function WeatherDashboard({
         setForecast(null);
         setErrorMessage(json.ok ? dict.weather.unavailableTitle : json.message);
       } else {
-        setForecast(json.data);
+        setForecast(
+          locationOverride
+            ? { ...json.data, locationName: locationOverride }
+            : json.data,
+        );
       }
     } catch {
       setForecast(null);
@@ -75,13 +80,21 @@ export function WeatherDashboard({
       setGeoMessage(dict.weather.locationDenied);
       return;
     }
+    setLoading(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const closest = findClosestDistrict(latitude, longitude);
+        setDistrictSlug(closest.slug);
         void loadWeather(
-          `lat=${pos.coords.latitude.toFixed(3)}&lon=${pos.coords.longitude.toFixed(3)}`,
+          `lat=${latitude.toFixed(3)}&lon=${longitude.toFixed(3)}`,
+          closest.name,
         );
       },
-      () => setGeoMessage(dict.weather.locationDenied),
+      () => {
+        setLoading(false);
+        setGeoMessage(dict.weather.locationDenied);
+      },
       { timeout: 8000 },
     );
   }
