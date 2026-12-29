@@ -30,6 +30,7 @@ export function WeatherDashboard({
 }) {
   const { dict } = useI18n();
   const [districtSlug, setDistrictSlug] = useState("nashik");
+  const [detectedLabel, setDetectedLabel] = useState<string | null>(null);
   const [forecast, setForecast] = useState<WeatherForecast | null>(initialForecast);
   const [errorMessage, setErrorMessage] = useState<string | null>(initialError);
   const [geoMessage, setGeoMessage] = useState<string | null>(null);
@@ -70,8 +71,31 @@ export function WeatherDashboard({
 
   function handleDistrictChange(slug: string) {
     setDistrictSlug(slug);
+    setDetectedLabel(null);
     setGeoMessage(null);
+    if (slug === "current") return;
     void loadWeather(`district=${encodeURIComponent(slug)}`);
+  }
+
+  async function resolvePlaceName(lat: number, lon: number): Promise<string | null> {
+    try {
+      const res = await fetch(
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&localityLanguage=en`,
+      );
+      if (!res.ok) return null;
+      const json = (await res.json()) as {
+        city?: string;
+        locality?: string;
+        principalSubdivision?: string;
+      };
+      const place = json.city || json.locality;
+      if (!place) return null;
+      return json.principalSubdivision
+        ? `${place}, ${json.principalSubdivision}`
+        : place;
+    } catch {
+      return null;
+    }
   }
 
   function handleGeolocate() {
@@ -82,14 +106,25 @@ export function WeatherDashboard({
     }
     setLoading(true);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
+      async (pos) => {
         const { latitude, longitude } = pos.coords;
         const closest = findClosestDistrict(latitude, longitude);
-        setDistrictSlug(closest.slug);
-        void loadWeather(
-          `lat=${latitude.toFixed(3)}&lon=${longitude.toFixed(3)}`,
-          closest.name,
-        );
+        const exactName = await resolvePlaceName(latitude, longitude);
+        if (exactName) {
+          setDetectedLabel(exactName);
+          setDistrictSlug("current");
+          void loadWeather(
+            `lat=${latitude.toFixed(3)}&lon=${longitude.toFixed(3)}`,
+            exactName,
+          );
+        } else {
+          setDetectedLabel(null);
+          setDistrictSlug(closest.slug);
+          void loadWeather(
+            `lat=${latitude.toFixed(3)}&lon=${longitude.toFixed(3)}`,
+            closest.name,
+          );
+        }
       },
       () => {
         setLoading(false);
@@ -120,6 +155,9 @@ export function WeatherDashboard({
           onChange={(e) => handleDistrictChange(e.target.value)}
           className="min-h-[44px] w-full rounded-xl border border-border bg-background px-4 py-2 text-sm font-medium text-foreground sm:w-auto sm:min-w-[220px]"
         >
+          {detectedLabel ? (
+            <option value="current">📍 {detectedLabel}</option>
+          ) : null}
           {INDIAN_DISTRICTS.map((d) => (
             <option key={d.slug} value={d.slug}>
               {d.name}, {d.state}
