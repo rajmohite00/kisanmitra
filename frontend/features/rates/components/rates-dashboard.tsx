@@ -103,8 +103,8 @@ export function RatesDashboard({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
           <label htmlFor="rates-crop" className="text-sm font-medium text-foreground">
             {dict.rates.cropLabel}
           </label>
@@ -112,7 +112,7 @@ export function RatesDashboard({
             id="rates-crop"
             value={selectedCrop}
             onChange={(e) => setSelectedCrop(e.target.value)}
-            className="min-h-[44px] rounded-xl border border-border bg-background px-4 py-2 text-sm font-medium text-foreground"
+            className="min-h-[44px] w-full rounded-xl border border-border bg-background px-4 py-2 text-sm font-medium text-foreground sm:w-auto sm:min-w-[180px]"
           >
             {crops.map((c) => (
               <option key={c.slug} value={c.slug}>
@@ -122,10 +122,11 @@ export function RatesDashboard({
           </select>
         </div>
 
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex">
           <Button
             variant={rangeDays === 7 ? "primary" : "secondary"}
             size="md"
+            className="w-full sm:w-auto"
             onClick={() => setRangeDays(7)}
           >
             {dict.rates.range7}
@@ -133,6 +134,7 @@ export function RatesDashboard({
           <Button
             variant={rangeDays === 30 ? "primary" : "secondary"}
             size="md"
+            className="w-full sm:w-auto"
             onClick={() => setRangeDays(30)}
           >
             {dict.rates.range30}
@@ -179,35 +181,37 @@ export function RatesDashboard({
         />
       </Card>
 
-      <Card className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-border text-xs uppercase text-muted">
-            <tr>
-              <th className="py-2 pr-3">{dict.rates.dateLabel}</th>
-              <th className="py-2 pr-3">{dict.rates.marketLabel}</th>
-              <th className="py-2 pr-3 text-right">{dict.rates.minLabel}</th>
-              <th className="py-2 pr-3 text-right">{dict.rates.modalLabel}</th>
-              <th className="py-2 text-right">{dict.rates.maxLabel}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/70">
-            {[...filtered].reverse().map((row) => (
-              <tr key={row.id}>
-                <td className="py-2.5 pr-3 text-foreground">{row.sourceDate}</td>
-                <td className="py-2.5 pr-3 text-muted">{row.market}</td>
-                <td className="py-2.5 pr-3 text-right">
-                  {formatInr(row.minPricePerQuintal, locale)}
-                </td>
-                <td className="py-2.5 pr-3 text-right font-semibold text-primary">
-                  {formatInr(row.modalPricePerQuintal, locale)}
-                </td>
-                <td className="py-2.5 text-right">
-                  {formatInr(row.maxPricePerQuintal, locale)}
-                </td>
+      <Card className="p-0 overflow-hidden">
+        <div className="overflow-x-auto px-4 py-4 sm:px-6">
+          <table className="w-full min-w-[420px] text-left text-sm">
+            <thead className="border-b border-border text-xs uppercase text-muted">
+              <tr>
+                <th className="whitespace-nowrap py-2 pr-3">{dict.rates.dateLabel}</th>
+                <th className="whitespace-nowrap py-2 pr-3">{dict.rates.marketLabel}</th>
+                <th className="whitespace-nowrap py-2 pr-3 text-right">{dict.rates.minLabel}</th>
+                <th className="whitespace-nowrap py-2 pr-3 text-right">{dict.rates.modalLabel}</th>
+                <th className="whitespace-nowrap py-2 text-right">{dict.rates.maxLabel}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-border/70">
+              {[...filtered].reverse().map((row) => (
+                <tr key={row.id}>
+                  <td className="whitespace-nowrap py-2.5 pr-3 text-foreground">{row.sourceDate}</td>
+                  <td className="py-2.5 pr-3 text-muted">{row.market}</td>
+                  <td className="whitespace-nowrap py-2.5 pr-3 text-right">
+                    {formatInr(row.minPricePerQuintal, locale)}
+                  </td>
+                  <td className="whitespace-nowrap py-2.5 pr-3 text-right font-semibold text-primary">
+                    {formatInr(row.modalPricePerQuintal, locale)}
+                  </td>
+                  <td className="whitespace-nowrap py-2.5 text-right">
+                    {formatInr(row.maxPricePerQuintal, locale)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Card>
     </div>
   );

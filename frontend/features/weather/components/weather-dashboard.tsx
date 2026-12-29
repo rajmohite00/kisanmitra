@@ -97,7 +97,7 @@ export function WeatherDashboard({
         <p className="mt-1.5 text-base text-muted">{dict.weather.subtitle}</p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface p-4">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center">
         <label htmlFor="weather-district" className="text-sm font-medium text-foreground">
           {dict.weather.districtLabel}
         </label>
@@ -105,7 +105,7 @@ export function WeatherDashboard({
           id="weather-district"
           value={districtSlug}
           onChange={(e) => handleDistrictChange(e.target.value)}
-          className="min-h-[44px] rounded-xl border border-border bg-background px-4 py-2 text-sm font-medium text-foreground"
+          className="min-h-[44px] w-full rounded-xl border border-border bg-background px-4 py-2 text-sm font-medium text-foreground sm:w-auto sm:min-w-[220px]"
         >
           {INDIAN_DISTRICTS.map((d) => (
             <option key={d.slug} value={d.slug}>
@@ -114,7 +114,13 @@ export function WeatherDashboard({
           ))}
         </select>
 
-        <Button variant="secondary" size="md" onClick={handleGeolocate} disabled={loading}>
+        <Button
+          variant="secondary"
+          size="md"
+          onClick={handleGeolocate}
+          disabled={loading}
+          className="w-full sm:w-auto"
+        >
           <LocateFixed className="h-4 w-4" aria-hidden="true" />
           {dict.weather.useLocation}
         </Button>
@@ -133,32 +139,32 @@ export function WeatherDashboard({
         />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <Card className="p-4 sm:p-6">
               <Thermometer className="h-5 w-5 text-primary" aria-hidden="true" />
               <p className="mt-2 text-xs text-muted">{dict.weather.tempLabel}</p>
-              <p className="text-3xl font-bold text-foreground">
+              <p className="text-2xl font-bold text-foreground sm:text-3xl">
                 {forecast.temperatureC}°C
               </p>
             </Card>
-            <Card>
+            <Card className="p-4 sm:p-6">
               <CloudRain className="h-5 w-5 text-info" aria-hidden="true" />
               <p className="mt-2 text-xs text-muted">{dict.weather.rainChanceLabel}</p>
-              <p className="text-3xl font-bold text-foreground">
+              <p className="text-2xl font-bold text-foreground sm:text-3xl">
                 {forecast.precipitationProbPct}%
               </p>
             </Card>
-            <Card>
+            <Card className="p-4 sm:p-6">
               <Droplets className="h-5 w-5 text-info" aria-hidden="true" />
               <p className="mt-2 text-xs text-muted">{dict.weather.humidityLabel}</p>
-              <p className="text-3xl font-bold text-foreground">
+              <p className="text-2xl font-bold text-foreground sm:text-3xl">
                 {forecast.humidityPct}%
               </p>
             </Card>
-            <Card>
+            <Card className="p-4 sm:p-6">
               <Wind className="h-5 w-5 text-muted" aria-hidden="true" />
               <p className="mt-2 text-xs text-muted">{dict.weather.windLabel}</p>
-              <p className="text-3xl font-bold text-foreground">
+              <p className="text-2xl font-bold text-foreground sm:text-3xl">
                 {forecast.windKmh} km/h
               </p>
             </Card>
@@ -182,14 +188,14 @@ export function WeatherDashboard({
 
           <Card>
             <CardTitle className="mb-4">{dict.weather.forecastHeading}</CardTitle>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
               {forecast.daily.map((day) => (
                 <div
                   key={day.date}
                   className="rounded-xl border border-border bg-background p-3 text-center"
                 >
                   <p className="text-xs font-medium text-muted">{day.date.slice(5)}</p>
-                  <p className="mt-1 text-base font-bold text-foreground">
+                  <p className="mt-1 text-sm font-bold text-foreground sm:text-base">
                     {day.tempMaxC}° / {day.tempMinC}°
                   </p>
                   <p className="mt-1 text-xs font-medium text-info">

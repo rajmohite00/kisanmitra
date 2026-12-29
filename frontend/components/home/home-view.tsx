@@ -170,10 +170,10 @@ export function HomeView({
             sizes="100vw"
             className="object-cover object-[76%_14%] sm:object-[68%_15%] lg:object-[60%_15%]"
           />
-          {/* Tight cream fade on left side only — keeps right 60%+ field & farmer bright */}
+          {/* Tight cream fade on left side only — stronger on mobile for crisp subtitle legibility */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-background via-background/88 via-32% to-transparent sm:from-background sm:via-background/72 sm:via-28% sm:to-transparent"
+            className="absolute inset-0 bg-gradient-to-r from-background via-background/96 via-48% to-background/20 sm:from-background sm:via-background/72 sm:via-28% sm:to-transparent"
           />
           <div
             aria-hidden="true"
@@ -245,7 +245,7 @@ export function HomeView({
                         {Math.round(weather.temperatureC)}°C
                       </span>
                     ) : null}
-                    <p className="truncate text-sm text-foreground/85 sm:text-[15px]">
+                    <p className="text-xs leading-snug text-foreground/85 sm:text-[15px]">
                       {weatherAdvice}
                     </p>
                   </div>

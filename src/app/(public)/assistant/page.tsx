@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AssistantChat } from "@frontend/features/assistant/components/assistant-chat";
 
 export default function AssistantPage() {
@@ -6,8 +7,10 @@ export default function AssistantPage() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <AssistantChat configured={configured} />
+    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-3 py-3 sm:px-6 sm:py-5">
+      <Suspense fallback={<div className="km-skeleton h-[70vh] rounded-2xl" />}>
+        <AssistantChat configured={configured} />
+      </Suspense>
     </div>
   );
 }

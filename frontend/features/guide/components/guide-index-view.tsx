@@ -20,20 +20,20 @@ export function GuideIndexView({ guides }: { guides: CropGuide[] }) {
           </h1>
           <p className="mt-1.5 text-base text-muted">{dict.guide.subtitle}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <Link
             href="/videos"
-            className={buttonClasses({ variant: "primary", size: "md" })}
+            className={buttonClasses({ variant: "primary", size: "md", className: "w-full sm:w-auto" })}
           >
-            <PlayCircle className="h-4 w-4" aria-hidden="true" />
-            {dict.videos.openFromGuide}
+            <PlayCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{dict.videos.openFromGuide}</span>
           </Link>
           <Link
             href="/schemes"
-            className={buttonClasses({ variant: "secondary", size: "md" })}
+            className={buttonClasses({ variant: "secondary", size: "md", className: "w-full sm:w-auto" })}
           >
-            <Landmark className="h-4 w-4" aria-hidden="true" />
-            {dict.guide.schemesLink}
+            <Landmark className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{dict.guide.schemesLink}</span>
           </Link>
         </div>
       </div>
@@ -50,7 +50,9 @@ export function GuideIndexView({ guides }: { guides: CropGuide[] }) {
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <BookOpen className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <Badge variant="neutral">{guide.stages.length} stages</Badge>
+                <Badge variant="neutral">
+                  {guide.stages.length} {guide.stages.length === 1 ? "stage" : "stages"}
+                </Badge>
               </div>
               <CardTitle className="mt-4 group-hover:text-primary">
                 {guide.name[locale]}

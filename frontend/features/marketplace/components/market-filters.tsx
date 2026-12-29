@@ -84,24 +84,19 @@ export function MarketFilters({
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={dict.market.searchPlaceholder}
+            placeholder={
+              locale === "mr"
+                ? "पीक शोधा…"
+                : locale === "hi"
+                  ? "फसल खोजें…"
+                  : "Search crops…"
+            }
             className="min-h-[46px] w-full rounded-xl border border-border bg-background pr-4 pl-11 text-base text-foreground placeholder:text-muted/80"
           />
         </div>
-
-        <Button type="submit" size="md">
-          {dict.market.applyFilters}
-        </Button>
-
-        {hasFilters ? (
-          <Button type="button" variant="secondary" size="md" onClick={handleClear}>
-            <X className="h-4 w-4" aria-hidden="true" />
-            {dict.market.clearFilters}
-          </Button>
-        ) : null}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
         <div>
           <label htmlFor="filter-category" className="sr-only">
             {dict.market.categoryLabel}
@@ -209,6 +204,19 @@ export function MarketFilters({
             <option value="quantity_desc">{dict.market.sortQtyDesc}</option>
           </select>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="submit" size="md" className="flex-1 sm:flex-none">
+          {dict.market.applyFilters}
+        </Button>
+
+        {hasFilters ? (
+          <Button type="button" variant="secondary" size="md" onClick={handleClear}>
+            <X className="h-4 w-4" aria-hidden="true" />
+            {dict.market.clearFilters}
+          </Button>
+        ) : null}
       </div>
     </form>
   );

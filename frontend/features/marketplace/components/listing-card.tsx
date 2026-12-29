@@ -41,9 +41,13 @@ export function ListingCard({ listing }: { listing: PublicListing }) {
         />
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           {listing.isDemo ? (
-            <Badge variant="accent">{dict.market.demoBadge}</Badge>
+            <Badge variant="accent" className="shadow-sm">
+              {dict.market.demoBadge}
+            </Badge>
           ) : null}
-          <Badge variant="primary">{dict.market.statusActive}</Badge>
+          <span className="inline-flex items-center rounded-full border border-primary/15 bg-surface/95 px-2.5 py-0.5 text-xs font-semibold text-primary shadow-sm backdrop-blur-xs">
+            {dict.market.statusActive}
+          </span>
         </div>
       </div>
 
