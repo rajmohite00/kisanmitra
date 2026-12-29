@@ -27,9 +27,39 @@ import {
   type CropHealthLogEntry,
 } from "@backend/domain/health-history";
 
+const CUSTOM_CROP_VALUE = "other";
+
+const DOCTOR_EXTRA = {
+  en: {
+    otherCropOption: "Other crop (type name)",
+    customCropLabel: "Enter crop name",
+    customCropPlaceholder: "e.g. Grapes, Banana, Chilli, Mango…",
+    problemLabel: "Describe other problem (optional)",
+    problemPlaceholder:
+      "Write what you see on the plant in English, Hindi, or Marathi…",
+  },
+  hi: {
+    otherCropOption: "अन्य फसल (नाम लिखें)",
+    customCropLabel: "फसल का नाम लिखें",
+    customCropPlaceholder: "जैसे: अंगूर, केला, मिर्च, आम…",
+    problemLabel: "अन्य समस्या लिखें (वैकल्पिक)",
+    problemPlaceholder: "पौधे में जो दिक्कत दिख रही है उसे लिखें…",
+  },
+  mr: {
+    otherCropOption: "इतर पीक (नाव लिहा)",
+    customCropLabel: "पिकाचे नाव लिहा",
+    customCropPlaceholder: "उदा.: द्राक्षे, केळी, मिरची, आंबा…",
+    problemLabel: "इतर समस्या लिहा (ऐच्छिक)",
+    problemPlaceholder: "रोपावर दिसणारी समस्या तुमच्या शब्दांत लिहा…",
+  },
+} as const;
+
 export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean }) {
   const { locale, dict } = useI18n();
+  const extra = DOCTOR_EXTRA[locale];
   const [cropSlug, setCropSlug] = useState("onion");
+  const [customCropName, setCustomCropName] = useState("");
+  const [problemDescription, setProblemDescription] = useState("");
   const [selectedSymptoms, setSelectedSymptoms] = useState<SymptomKey[]>([]);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -85,6 +115,12 @@ export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean
         const fd = new FormData();
         fd.set("image", photoFile);
         fd.set("cropSlug", cropSlug);
+        if (cropSlug === CUSTOM_CROP_VALUE && customCropName.trim()) {
+          fd.set("customCropName", customCropName.trim());
+        }
+        if (problemDescription.trim()) {
+          fd.set("problemDescription", problemDescription.trim());
+        }
         fd.set("locale", locale);
         fd.set("symptoms", JSON.stringify(selectedSymptoms));
 
@@ -110,13 +146,27 @@ export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean
       return;
     }
 
-    setResult(
-      buildPreliminaryObservation({
-        cropSlug,
-        symptoms: selectedSymptoms,
-        locale,
-      }),
-    );
+    const base = buildPreliminaryObservation({
+      cropSlug: cropSlug === CUSTOM_CROP_VALUE ? "onion" : cropSlug,
+      symptoms: selectedSymptoms,
+      locale,
+    });
+    const extraTraits = problemDescription.trim()
+      ? [
+          ...(cropSlug === CUSTOM_CROP_VALUE && customCropName.trim()
+            ? [customCropName.trim()]
+            : []),
+          problemDescription.trim(),
+          ...base.observedTraits,
+        ]
+      : base.observedTraits;
+
+    setResult({
+      ...base,
+      cropSlug,
+      observedTraits: extraTraits,
+      guideHref: cropSlug === CUSTOM_CROP_VALUE ? "/guide" : base.guideHref,
+    });
   }
 
   function handleSaveLog() {
@@ -180,14 +230,35 @@ export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean
             id="doctor-crop"
             value={cropSlug}
             onChange={(e) => setCropSlug(e.target.value)}
-            className="min-h-[46px] max-w-xs rounded-xl border border-border bg-background px-4 py-2 text-base text-foreground"
+            className="min-h-[46px] w-full rounded-xl border border-border bg-background px-4 py-2 text-base text-foreground sm:max-w-xs"
           >
             {CROP_GUIDES.map((g) => (
               <option key={g.slug} value={g.slug}>
                 {g.name[locale]}
               </option>
             ))}
+            <option value={CUSTOM_CROP_VALUE}>{extra.otherCropOption}</option>
           </select>
+
+          {cropSlug === CUSTOM_CROP_VALUE ? (
+            <div className="mt-2 flex flex-col gap-1.5">
+              <label
+                htmlFor="doctor-custom-crop"
+                className="text-sm font-medium text-foreground"
+              >
+                {extra.customCropLabel}
+              </label>
+              <input
+                id="doctor-custom-crop"
+                type="text"
+                value={customCropName}
+                onChange={(e) => setCustomCropName(e.target.value)}
+                placeholder={extra.customCropPlaceholder}
+                maxLength={80}
+                className="min-h-[46px] w-full rounded-xl border border-border bg-background px-4 py-2 text-base text-foreground placeholder:text-muted/80 sm:max-w-md"
+              />
+            </div>
+          ) : null}
         </div>
 
         <div className="space-y-2">
@@ -259,6 +330,24 @@ export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean
             ))}
           </div>
         </fieldset>
+
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="doctor-problem-notes"
+            className="text-sm font-medium text-foreground"
+          >
+            {extra.problemLabel}
+          </label>
+          <textarea
+            id="doctor-problem-notes"
+            rows={3}
+            value={problemDescription}
+            onChange={(e) => setProblemDescription(e.target.value)}
+            placeholder={extra.problemPlaceholder}
+            maxLength={500}
+            className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-base text-foreground placeholder:text-muted/80 focus:border-primary focus:outline-none"
+          />
+        </div>
 
         <Button
           type="button"

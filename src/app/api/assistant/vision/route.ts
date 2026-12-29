@@ -46,6 +46,15 @@ export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
     const cropSlug = String(formData.get("cropSlug") ?? "onion").slice(0, 40);
+    const customCropName = String(formData.get("customCropName") ?? "")
+      .trim()
+      .slice(0, 80);
+    const problemDescription = String(formData.get("problemDescription") ?? "")
+      .trim()
+      .slice(0, 500);
+    const effectiveCrop =
+      cropSlug === "other" && customCropName ? customCropName : cropSlug;
+    const guideHref = cropSlug === "other" ? "/guide" : `/guide/${cropSlug}`;
     const localeRaw = String(formData.get("locale") ?? "en");
     const locale: "en" | "hi" | "mr" =
       localeRaw === "hi" || localeRaw === "mr" ? localeRaw : "en";
@@ -106,7 +115,7 @@ export async function POST(request: NextRequest) {
             {
               parts: [
                 {
-                  text: `${VISION_PROMPT}\n\nLanguage: ${locale}\nCrop: ${cropSlug}\nSelected symptoms: ${parsedSymptoms.join(", ") || "none"}`,
+                  text: `${VISION_PROMPT}\n\nLanguage: ${locale}\nCrop: ${effectiveCrop}\nSelected symptoms: ${parsedSymptoms.join(", ") || "none"}\nFarmer description: ${problemDescription || "none"}`,
                 },
                 {
                   inlineData: {
@@ -181,7 +190,7 @@ export async function POST(request: NextRequest) {
           safeNextSteps: Array.isArray(parsed.safeNextSteps)
             ? parsed.safeNextSteps.slice(0, 6)
             : [],
-          guideHref: `/guide/${cropSlug}`,
+          guideHref,
         },
       });
     } finally {
