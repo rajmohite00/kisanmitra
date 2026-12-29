@@ -31,9 +31,11 @@ export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean
   const { locale, dict } = useI18n();
   const [cropSlug, setCropSlug] = useState("onion");
   const [selectedSymptoms, setSelectedSymptoms] = useState<SymptomKey[]>([]);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<CropDoctorObservationResult | null>(null);
   const [savedLog, setSavedLog] = useState(false);
 
@@ -54,6 +56,7 @@ export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean
       return;
     }
     if (photoUrl) URL.revokeObjectURL(photoUrl);
+    setPhotoFile(file);
     setPhotoUrl(URL.createObjectURL(file));
     setPhotoName(file.name);
     event.target.value = "";
@@ -61,6 +64,7 @@ export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean
 
   function handleRemovePhoto() {
     if (photoUrl) URL.revokeObjectURL(photoUrl);
+    setPhotoFile(null);
     setPhotoUrl(null);
     setPhotoName(null);
   }
@@ -71,8 +75,41 @@ export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean
     );
   }
 
-  function handleAnalyze() {
+  async function handleAnalyze() {
     setSavedLog(false);
+    setPhotoError(null);
+
+    if (visionConfigured && photoFile) {
+      setAnalyzing(true);
+      try {
+        const fd = new FormData();
+        fd.set("image", photoFile);
+        fd.set("cropSlug", cropSlug);
+        fd.set("locale", locale);
+        fd.set("symptoms", JSON.stringify(selectedSymptoms));
+
+        const res = await fetch("/api/assistant/vision", {
+          method: "POST",
+          body: fd,
+        });
+        const json = (await res.json()) as {
+          ok: boolean;
+          result?: CropDoctorObservationResult;
+          message?: string;
+        };
+        if (!res.ok || !json.ok || !json.result) {
+          setPhotoError(json.message ?? "Could not analyze photo.");
+          return;
+        }
+        setResult(json.result);
+      } catch {
+        setPhotoError("Network error while analyzing photo.");
+      } finally {
+        setAnalyzing(false);
+      }
+      return;
+    }
+
     setResult(
       buildPreliminaryObservation({
         cropSlug,
@@ -223,8 +260,13 @@ export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean
           </div>
         </fieldset>
 
-        <Button type="button" size="lg" onClick={handleAnalyze}>
-          {dict.doctor.analyzeButton}
+        <Button
+          type="button"
+          size="lg"
+          disabled={analyzing}
+          onClick={() => void handleAnalyze()}
+        >
+          {analyzing ? "Analyzing photo..." : dict.doctor.analyzeButton}
         </Button>
       </Card>
 

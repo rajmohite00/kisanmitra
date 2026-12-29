@@ -8,7 +8,7 @@ export type SymptomKey =
   | "holes_chewing";
 
 export interface CropDoctorObservationResult {
-  mode: "symptom_checklist_fallback";
+  mode: "symptom_checklist_fallback" | "vision_ai";
   cropSlug: string;
   observedTraits: string[];
   possibleCauses: string[];
