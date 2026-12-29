@@ -19,7 +19,6 @@ import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
 import { Input } from "@frontend/components/ui/input";
 import { useI18n } from "@frontend/i18n/provider";
 import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
-import { parseVoiceListingDraft } from "@frontend/features/voice/voice-listing";
 import { createListingAction } from "@backend/features/marketplace/actions";
 import {
   formatInr,
@@ -89,9 +88,96 @@ export function SellCropWizard({
   const [publishedId, setPublishedId] = useState<string | null>(null);
   const [photos, setPhotos] = useState<PhotoPreview[]>([]);
   const [photoError, setPhotoError] = useState<string | null>(null);
-  const [voiceTranscript, setVoiceTranscript] = useState<string | null>(null);
+  const [voiceInput, setVoiceInput] = useState("");
+  const [aiParsing, setAiParsing] = useState(false);
+  const [aiFillStatus, setAiFillStatus] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const voice = useSpeechVoice(locale);
+
+  async function applySmartFill(textToParse: string) {
+    const clean = textToParse.trim();
+    if (!clean) return;
+    setAiParsing(true);
+    setAiFillStatus(null);
+    try {
+      const res = await fetch("/api/assistant/parse-listing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: clean }),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        source?: "ai" | "regex";
+        draft?: Partial<{
+          cropSlug: string;
+          customCropName: string;
+          variety: string;
+          grade: ListingGrade;
+          quantity: number;
+          unit: QuantityUnit;
+          pricePerUnit: number;
+          state: string;
+          district: string;
+          description: string;
+        }>;
+      };
+      if (!res.ok || !json.ok || !json.draft) {
+        setAiFillStatus("Could not extract fields. Please fill manually.");
+        return;
+      }
+
+      const d = json.draft;
+      const filledFields: string[] = [];
+      setDraft((prev) => {
+        const next = { ...prev };
+        if (d.cropSlug) {
+          next.cropSlug = d.cropSlug;
+          filledFields.push("crop");
+        }
+        if (d.customCropName) next.customCropName = d.customCropName;
+        if (d.variety) {
+          next.variety = d.variety;
+          filledFields.push("variety");
+        }
+        if (d.grade) {
+          next.grade = d.grade;
+          filledFields.push("grade");
+        }
+        if (typeof d.quantity === "number" && d.quantity > 0) {
+          next.quantity = String(d.quantity);
+          filledFields.push(`${d.quantity}`);
+        }
+        if (d.unit) {
+          next.unit = d.unit;
+          filledFields.push(d.unit);
+        }
+        if (typeof d.pricePerUnit === "number" && d.pricePerUnit > 0) {
+          next.pricePerUnit = String(d.pricePerUnit);
+          filledFields.push(`₹${d.pricePerUnit}`);
+        }
+        if (d.state) {
+          next.state = d.state;
+          filledFields.push(d.state);
+        }
+        if (d.district) {
+          next.district = d.district;
+          filledFields.push(d.district);
+        }
+        if (d.description) next.description = d.description;
+        return next;
+      });
+
+      setAiFillStatus(
+        filledFields.length > 0
+          ? `Filled (${json.source === "ai" ? "AI" : "smart match"}): ${filledFields.join(", ")}`
+          : "No crop details recognized yet — try e.g. \"10 quintal onion 2600 rupees\".",
+      );
+    } catch {
+      setAiFillStatus("Could not parse right now. Please fill manually.");
+    } finally {
+      setAiParsing(false);
+    }
+  }
 
   // Restore non-sensitive local draft
   useEffect(() => {
@@ -392,55 +478,81 @@ export function SellCropWizard({
 
         {step === 1 ? (
           <div className="space-y-4">
-            {voice.sttSupported ? (
-              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-3">
-                <Button
-                  type="button"
-                  variant={voice.isListening ? "danger" : "secondary"}
-                  size="md"
-                  onClick={() => {
-                    if (voice.isListening) {
-                      voice.stopListening();
-                      return;
-                    }
-                    voice.startListening((transcript) => {
-                      setVoiceTranscript(transcript);
-                      const parsed = parseVoiceListingDraft(transcript);
-                      setDraft((prev) => ({
-                        ...prev,
-                        cropSlug: parsed.cropSlug ?? prev.cropSlug,
-                        quantity:
-                          parsed.quantity !== undefined
-                            ? String(parsed.quantity)
-                            : prev.quantity,
-                        unit: parsed.unit ?? prev.unit,
-                        pricePerUnit:
-                          parsed.pricePerUnit !== undefined
-                            ? String(parsed.pricePerUnit)
-                            : prev.pricePerUnit,
-                      }));
-                    });
-                  }}
-                >
-                  {voice.isListening ? (
-                    <>
-                      <MicOff className="h-4 w-4" aria-hidden="true" />
-                      {dict.voice.micStop}
-                    </>
-                  ) : (
-                    <>
-                      <Mic className="h-4 w-4" aria-hidden="true" />
-                      {dict.voice.micStart}
-                    </>
-                  )}
-                </Button>
-                <span className="text-xs text-muted">
-                  {voiceTranscript
-                    ? `"${voiceTranscript}" — ${dict.voice.reviewTranscript}`
-                    : dict.voice.reviewTranscript}
-                </span>
+            <div className="space-y-2.5 rounded-2xl border border-primary/25 bg-primary/5 p-4">
+              <p className="text-sm font-semibold text-foreground">
+                Smart Fill (Voice or Text — Marathi / Hindi / English)
+              </p>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="text"
+                  value={voiceInput}
+                  onChange={(e) => setVoiceInput(e.target.value)}
+                  placeholder='e.g. "onion 1 kg bechna hai" / "5 क्विंटल कांदा 2500 रुपये"'
+                  className="min-h-[44px] flex-1 rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground placeholder:text-muted/80"
+                />
+                <div className="flex gap-2">
+                  {voice.sttSupported ? (
+                    <Button
+                      type="button"
+                      variant={voice.isListening ? "danger" : "secondary"}
+                      size="md"
+                      onClick={() => {
+                        if (voice.isListening) {
+                          voice.stopListening();
+                          return;
+                        }
+                        setAiFillStatus(null);
+                        voice.startListening(
+                          (liveText) => setVoiceInput(liveText),
+                          {
+                            onFinal: (finalText) => {
+                              setVoiceInput(finalText);
+                              void applySmartFill(finalText);
+                            },
+                          },
+                        );
+                      }}
+                    >
+                      {voice.isListening ? (
+                        <>
+                          <MicOff className="h-4 w-4" aria-hidden="true" />
+                          {dict.voice.micStop}
+                        </>
+                      ) : (
+                        <>
+                          <Mic className="h-4 w-4" aria-hidden="true" />
+                          {dict.voice.micStart}
+                        </>
+                      )}
+                    </Button>
+                  ) : null}
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="md"
+                    disabled={aiParsing || !voiceInput.trim()}
+                    onClick={() => void applySmartFill(voiceInput)}
+                  >
+                    {aiParsing ? "Filling..." : "Smart Fill"}
+                  </Button>
+                </div>
               </div>
-            ) : null}
+              {voice.isListening ? (
+                <p role="status" className="text-xs font-medium text-primary">
+                  {dict.voice.listening}
+                </p>
+              ) : null}
+              {voice.voiceError ? (
+                <p role="alert" className="text-xs font-medium text-danger">
+                  {voice.voiceError}
+                </p>
+              ) : null}
+              {aiFillStatus ? (
+                <p role="status" className="text-xs font-semibold text-primary">
+                  {aiFillStatus}
+                </p>
+              ) : null}
+            </div>
 
             <div className="flex flex-col gap-1.5">
               <label

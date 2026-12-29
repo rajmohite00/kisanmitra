@@ -4,16 +4,23 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupportedLocale } from "@frontend/lib/config/brand";
 import { getSpeechLang } from "@frontend/features/voice/voice-config";
 
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+}
+
 interface SpeechRecognitionResultLike {
-  0: { transcript: string };
+  isFinal: boolean;
+  0: SpeechRecognitionAlternativeLike;
 }
 
 interface SpeechRecognitionEventLike {
+  resultIndex: number;
   results: ArrayLike<SpeechRecognitionResultLike>;
 }
 
 interface SpeechRecognitionLike {
   lang: string;
+  continuous: boolean;
   interimResults: boolean;
   maxAlternatives: number;
   start: () => void;
@@ -35,6 +42,27 @@ function getRecognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+function pickBestVoice(
+  voices: SpeechSynthesisVoice[],
+  locale: SupportedLocale,
+): SpeechSynthesisVoice | null {
+  if (voices.length === 0) return null;
+
+  const preferences: string[] =
+    locale === "mr"
+      ? ["mr-in", "mr", "hi-in", "hi", "en-in"]
+      : locale === "hi"
+        ? ["hi-in", "hi", "mr-in", "en-in"]
+        : ["en-in", "en-gb", "en-us", "en"];
+
+  for (const pref of preferences) {
+    const found = voices.find((v) => v.lang.toLowerCase().startsWith(pref));
+    if (found) return found;
+  }
+
+  return voices[0] ?? null;
+}
+
 export function useSpeechVoice(locale: SupportedLocale) {
   const [sttSupported, setSttSupported] = useState(false);
   const [ttsSupported, setTtsSupported] = useState(false);
@@ -42,6 +70,7 @@ export function useSpeechVoice(locale: SupportedLocale) {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const finalTranscriptRef = useRef<string>("");
 
   useEffect(() => {
     setSttSupported(getRecognitionCtor() !== null);
@@ -66,8 +95,12 @@ export function useSpeechVoice(locale: SupportedLocale) {
   }, []);
 
   const startListening = useCallback(
-    (onTranscript: (text: string) => void) => {
+    (
+      onTranscript: (text: string) => void,
+      options?: { onFinal?: (text: string) => void; langOverride?: string },
+    ) => {
       setVoiceError(null);
+      finalTranscriptRef.current = "";
       const Ctor = getRecognitionCtor();
       if (!Ctor) {
         setVoiceError("Voice input is not supported in this browser.");
@@ -76,20 +109,40 @@ export function useSpeechVoice(locale: SupportedLocale) {
 
       recognitionRef.current?.abort();
       const recognition = new Ctor();
-      recognition.lang = getSpeechLang(locale);
-      recognition.interimResults = false;
+      recognition.lang = options?.langOverride ?? getSpeechLang(locale);
+      recognition.continuous = false;
+      recognition.interimResults = true;
       recognition.maxAlternatives = 1;
 
       recognition.onresult = (event) => {
-        const transcript = event.results[0]?.[0]?.transcript?.trim();
-        if (transcript) {
-          onTranscript(transcript);
+        let finalText = "";
+        let interimText = "";
+
+        for (let i = 0; i < event.results.length; i++) {
+          const result = event.results[i];
+          const text = result?.[0]?.transcript ?? "";
+          if (result?.isFinal) {
+            finalText += `${text} `;
+          } else {
+            interimText += `${text} `;
+          }
+        }
+
+        const combined = `${finalText}${interimText}`.replace(/\s+/g, " ").trim();
+        if (finalText.trim()) {
+          finalTranscriptRef.current = finalText.replace(/\s+/g, " ").trim();
+        }
+        if (combined) {
+          onTranscript(combined);
+          finalTranscriptRef.current = combined;
         }
       };
 
       recognition.onerror = (event) => {
         if (event.error === "not-allowed") {
-          setVoiceError("Microphone permission denied. You can type instead.");
+          setVoiceError("Microphone permission denied. Please allow mic access or type.");
+        } else if (event.error === "no-speech") {
+          setVoiceError("No speech detected. Please speak clearly near the microphone.");
         } else if (event.error !== "aborted") {
           setVoiceError("Could not capture speech. Please try again or type.");
         }
@@ -98,6 +151,10 @@ export function useSpeechVoice(locale: SupportedLocale) {
 
       recognition.onend = () => {
         setIsListening(false);
+        const captured = finalTranscriptRef.current.trim();
+        if (captured && options?.onFinal) {
+          options.onFinal(captured);
+        }
       };
 
       recognitionRef.current = recognition;
@@ -124,13 +181,28 @@ export function useSpeechVoice(locale: SupportedLocale) {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) {
         return;
       }
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = getSpeechLang(locale);
+      const synth = window.speechSynthesis;
+      synth.cancel();
+
+      const cleaned = text
+        .replace(/[*_`#•]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const utterance = new SpeechSynthesisUtterance(cleaned);
+      const voices = synth.getVoices();
+      const chosen = pickBestVoice(voices, locale);
+      if (chosen) {
+        utterance.voice = chosen;
+        utterance.lang = chosen.lang;
+      } else {
+        utterance.lang = getSpeechLang(locale);
+      }
+      utterance.rate = 0.95;
       utterance.onend = () => setIsSpeaking(false);
       utterance.onerror = () => setIsSpeaking(false);
       setIsSpeaking(true);
-      window.speechSynthesis.speak(utterance);
+      synth.speak(utterance);
     },
     [locale],
   );
