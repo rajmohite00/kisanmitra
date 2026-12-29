@@ -144,7 +144,7 @@
     "title": "Video Learning Hub",
     "subtitle": "Practical farming video topics in English, Hindi, and Marathi — zero iframes loaded until you click Play.",
     "honestyBannerTitle": "Curated Video IDs Pending Owner Verification",
-    "honestyBannerBody": "KisanMitra never invents YouTube video IDs. Until verified video IDs are added to backend/data/videos-catalog.ts, every card opens a clearly labelled YouTube search link in a new tab.",
+    "honestyBannerBody": "KisanMitra never invents YouTube video IDs. Until verified videos are added, every card opens a clearly labelled YouTube search link in a new tab.",
     "topicAll": "All topics",
     "topicModern": "Modern techniques",
     "topicOrganic": "Organic farming",
