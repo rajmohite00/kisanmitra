@@ -9,14 +9,18 @@ export const dynamic = "force-dynamic";
 
 async function loadHomeWeather(): Promise<HomeWeatherSummary | null> {
   try {
-    const res = await fetchOpenMeteoForecast(19.9975, 73.7898);
+    const res = await fetchOpenMeteoForecast({
+      latitude: 19.9975,
+      longitude: 73.7898,
+      locationName: "Nashik",
+      stateName: "Maharashtra",
+    });
     if (!res.ok) return null;
-    const todayRain = res.data.daily[0]?.rainChancePercent ?? 0;
     return {
-      district: "Nashik",
-      temperatureC: res.data.current.temperatureC,
-      rainChance: todayRain,
-      humidity: res.data.current.humidityPercent,
+      district: res.data.locationName,
+      temperatureC: res.data.temperatureC,
+      rainChance: res.data.precipitationProbPct,
+      humidity: res.data.humidityPct,
     };
   } catch {
     return null;
