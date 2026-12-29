@@ -16,10 +16,10 @@ import { VoiceNavButton } from "@frontend/features/voice/components/voice-nav-bu
 import { useI18n } from "@frontend/i18n/provider";
 import { cn } from "@frontend/lib/utils/cn";
 
-const LEARN_LABELS = {
-  en: "Learn",
-  hi: "सीखें",
-  mr: "शिका",
+const NAV_LABELS = {
+  learn: { en: "Learn", hi: "सीखें", mr: "शिका" },
+  rates: { en: "Mandi Rates", hi: "मंडी भाव", mr: "बाजारभाव" },
+  assistant: { en: "AI Assistant", hi: "AI सहायक", mr: "AI सहायक" },
 } as const;
 
 export function SiteHeader() {
@@ -106,7 +106,7 @@ export function SiteHeader() {
             aria-current={pathname.startsWith("/rates") ? "page" : undefined}
             className={linkClass(pathname.startsWith("/rates"))}
           >
-            {dict.nav.rates}
+            {NAV_LABELS.rates[locale]}
           </Link>
 
           <div className="relative" ref={dropdownRef}>
@@ -117,7 +117,7 @@ export function SiteHeader() {
               aria-haspopup="menu"
               className={cn(linkClass(isLearnActive), "gap-1 cursor-pointer")}
             >
-              {LEARN_LABELS[locale]}
+              {NAV_LABELS.learn[locale]}
               <ChevronDown
                 className={cn(
                   "h-4 w-4 transition-transform",
@@ -161,7 +161,7 @@ export function SiteHeader() {
             aria-current={pathname.startsWith("/assistant") ? "page" : undefined}
             className={linkClass(pathname.startsWith("/assistant"))}
           >
-            {dict.nav.assistant}
+            {NAV_LABELS.assistant[locale]}
           </Link>
         </nav>
 

@@ -12,10 +12,9 @@ import {
 import { useI18n } from "@frontend/i18n/provider";
 import { cn } from "@frontend/lib/utils/cn";
 
-const LEARN_LABELS = {
-  en: "Learn",
-  hi: "सीखें",
-  mr: "शिका",
+const SHORT_LABELS = {
+  learn: { en: "Learn", hi: "सीखें", mr: "शिका" },
+  sell: { en: "Sell", hi: "बेचें", mr: "विका" },
 } as const;
 
 export function MobileNav() {
@@ -32,13 +31,13 @@ export function MobileNav() {
     },
     {
       href: "/sell",
-      label: dict.nav.sell,
+      label: SHORT_LABELS.sell[locale],
       icon: PlusCircle,
       match: (p: string) => p.startsWith("/sell"),
     },
     {
       href: "/guide",
-      label: LEARN_LABELS[locale],
+      label: SHORT_LABELS.learn[locale],
       icon: BookOpen,
       match: (p: string) =>
         p.startsWith("/guide") ||

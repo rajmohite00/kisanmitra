@@ -140,12 +140,12 @@ export function HomeView({
             fill
             priority
             sizes="(max-width: 1280px) 100vw, 1280px"
-            className="object-cover object-[75%_25%] sm:object-right"
+            className="object-cover object-[80%_12%] sm:object-[88%_12%]"
           />
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#0e2417]/90 via-[#0e2417]/65 to-[#0e2417]/15 sm:via-[#0e2417]/50 sm:to-transparent"
+            className="absolute inset-0 bg-gradient-to-r from-[#0e2417]/95 via-[#0e2417]/72 to-[#0e2417]/15 sm:from-[#0e2417]/90 sm:via-[#0e2417]/50 sm:to-transparent"
           />
 
           <div className="relative z-10 flex min-h-[380px] max-w-xl flex-col justify-center px-6 py-10 sm:min-h-[440px] sm:px-10 lg:min-h-[500px] lg:px-14">
@@ -199,7 +199,9 @@ export function HomeView({
                   <p className="truncate text-sm font-bold text-foreground sm:text-base">
                     {item.title}
                   </p>
-                  <p className="truncate text-xs text-muted">{item.subtitle}</p>
+                  <p className="hidden truncate text-xs text-muted sm:block">
+                    {item.subtitle}
+                  </p>
                 </div>
               </Link>
             );

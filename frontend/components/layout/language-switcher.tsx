@@ -11,7 +11,7 @@ export function LanguageSwitcher() {
   return (
     <div className="relative inline-flex items-center">
       <Globe
-        className="pointer-events-none absolute left-3 h-4 w-4 text-primary"
+        className="pointer-events-none absolute left-2.5 h-4 w-4 text-primary sm:left-3"
         aria-hidden="true"
       />
       <label htmlFor="language-switcher" className="sr-only">
@@ -22,7 +22,7 @@ export function LanguageSwitcher() {
         value={locale}
         onChange={(e) => setLocale(e.target.value as SupportedLocale)}
         aria-label={dict.common.switchLanguage}
-        className="min-h-[44px] cursor-pointer appearance-none rounded-xl border border-border bg-surface py-2 pr-7 pl-9 text-sm font-medium text-foreground transition-colors hover:bg-background"
+        className="min-h-[40px] max-w-[96px] cursor-pointer appearance-none rounded-full border border-border bg-surface py-1.5 pr-6 pl-8 text-xs font-medium text-foreground transition-colors hover:bg-background sm:max-w-none sm:pr-7 sm:pl-9 sm:text-sm"
       >
         {BRAND.supportedLocales.map((code) => (
           <option key={code} value={code}>
