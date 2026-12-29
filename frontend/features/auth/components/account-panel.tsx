@@ -56,6 +56,12 @@ export function AccountPanel({ session }: { session: AuthSessionSummary }) {
           >
             {dict.sell.manageListings}
           </Link>
+          <Link
+            href="/dashboard/settings"
+            className={buttonClasses({ variant: "secondary" })}
+          >
+            Security settings
+          </Link>
         </div>
       </Card>
     );

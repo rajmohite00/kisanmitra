@@ -6,6 +6,7 @@ import { I18nProvider } from "@frontend/i18n/provider";
 import { SiteHeader } from "@frontend/components/layout/site-header";
 import { MobileNav } from "@frontend/components/layout/mobile-nav";
 import { SiteFooter } from "@frontend/components/layout/site-footer";
+import { NetworkBanner } from "@frontend/components/layout/network-banner";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -37,6 +38,7 @@ export default async function RootLayout({
           >
             {dict.common.skipToMain}
           </a>
+          <NetworkBanner />
           <SiteHeader />
           <main id="main-content" className="flex-1">
             {children}

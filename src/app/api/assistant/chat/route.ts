@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { generateFarmingAssistantReply } from "@backend/providers/ai-chat";
+import {
+  checkRateLimit,
+  getClientKeyFromHeaders,
+} from "@backend/security/rate-limit";
 
 const chatSchema = z.object({
   question: z
@@ -12,6 +16,22 @@ const chatSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  const rl = checkRateLimit({
+    key: getClientKeyFromHeaders(request.headers, "assistant-chat"),
+    limit: 20,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "RATE_LIMITED",
+        message: "Too many requests. Please wait a moment and try again.",
+      },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } },
+    );
+  }
+
   try {
     const body: unknown = await request.json();
     const parsed = chatSchema.safeParse(body);

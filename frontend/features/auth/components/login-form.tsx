@@ -80,6 +80,15 @@ export function LoginForm({ configured }: { configured: boolean }) {
           disabled={!configured || isPending}
         />
 
+        <div className="text-right">
+          <Link
+            href="/forgot-password"
+            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
+
         <Button
           type="submit"
           size="lg"
