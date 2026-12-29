@@ -8,6 +8,8 @@ import {
   ArrowRight,
   CheckCircle2,
   ImagePlus,
+  Mic,
+  MicOff,
   Trash2,
   TrendingUp,
 } from "lucide-react";
@@ -16,6 +18,8 @@ import { Button, buttonClasses } from "@frontend/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
 import { Input } from "@frontend/components/ui/input";
 import { useI18n } from "@frontend/i18n/provider";
+import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
+import { parseVoiceListingDraft } from "@frontend/features/voice/voice-listing";
 import { createListingAction } from "@backend/features/marketplace/actions";
 import {
   formatInr,
@@ -85,7 +89,9 @@ export function SellCropWizard({
   const [publishedId, setPublishedId] = useState<string | null>(null);
   const [photos, setPhotos] = useState<PhotoPreview[]>([]);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [voiceTranscript, setVoiceTranscript] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const voice = useSpeechVoice(locale);
 
   // Restore non-sensitive local draft
   useEffect(() => {
@@ -386,6 +392,56 @@ export function SellCropWizard({
 
         {step === 1 ? (
           <div className="space-y-4">
+            {voice.sttSupported ? (
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-3">
+                <Button
+                  type="button"
+                  variant={voice.isListening ? "danger" : "secondary"}
+                  size="md"
+                  onClick={() => {
+                    if (voice.isListening) {
+                      voice.stopListening();
+                      return;
+                    }
+                    voice.startListening((transcript) => {
+                      setVoiceTranscript(transcript);
+                      const parsed = parseVoiceListingDraft(transcript);
+                      setDraft((prev) => ({
+                        ...prev,
+                        cropSlug: parsed.cropSlug ?? prev.cropSlug,
+                        quantity:
+                          parsed.quantity !== undefined
+                            ? String(parsed.quantity)
+                            : prev.quantity,
+                        unit: parsed.unit ?? prev.unit,
+                        pricePerUnit:
+                          parsed.pricePerUnit !== undefined
+                            ? String(parsed.pricePerUnit)
+                            : prev.pricePerUnit,
+                      }));
+                    });
+                  }}
+                >
+                  {voice.isListening ? (
+                    <>
+                      <MicOff className="h-4 w-4" aria-hidden="true" />
+                      {dict.voice.micStop}
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="h-4 w-4" aria-hidden="true" />
+                      {dict.voice.micStart}
+                    </>
+                  )}
+                </Button>
+                <span className="text-xs text-muted">
+                  {voiceTranscript
+                    ? `"${voiceTranscript}" — ${dict.voice.reviewTranscript}`
+                    : dict.voice.reviewTranscript}
+                </span>
+              </div>
+            ) : null}
+
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="sell-crop"

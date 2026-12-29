@@ -183,10 +183,10 @@ Status at creation: **all phases NOT STARTED**. Each phase is intentionally smal
 
 ## 6. Progress log (keep current after every task/phase)
 
-**Project status:** Phase 12A complete (voice-controlled website navigation with explicit confirmation, `66/66` tests passing).
-**Current phase:** Phase 12A — PASS (safe read-only parser, header button, unit tests, lint, typecheck, build PASS).
-**Next action:** Await owner approval to begin **Phase 12B — Voice-based crop listing**.
-**Last verified build:** `npm run build` PASS (`Next.js 15.5.31`, 25/25 routes).
+**Project status:** Phase 12B complete (voice-based crop listing draft prefill in `/sell`, `69/69` tests passing).
+**Current phase:** Phase 12B — PASS (spoken-draft parser, `/sell` mic prefill, unit tests, lint, typecheck, build PASS).
+**Next action:** Await owner approval to begin **Phase 13 — Farmer dashboard and personal tools**.
+**Last verified build:** `npm run build` PASS (`Next.js 15.5.31`, `/sell` 8.17 kB, 25/25 routes).
 **External integrations:** Not configured (`.env.example` prepared with blank placeholders).
 **Deployment:** Not performed (Vercel-only, deferred to Phase 15).
 **Known documentation gaps:** `ADVANCED_FEATURES.md` was not found in the workspace; please provide it if detailed specs are needed before Phases 05A/05B/05C/06A/11A/12A/12B.
@@ -215,10 +215,15 @@ Use this table as a short live status page covering all 23 development checkpoin
 | 11A | AI Crop Health History | PASS | `crop_health_logs` SQL migration, `backend/domain/health-history.ts`, `/dashboard/health-history`, save action in `/assistant/doctor`, tests (63/63), lint/typecheck/build PASS |
 | 12 | Multilingual voice assistant | PASS | Web Speech API hook (`en-IN`/`hi-IN`/`mr-IN`), mic + TTS in `/assistant`, tests (64/64), lint/typecheck/build PASS; hardware mic check manual |
 | 12A | Voice-controlled website navigation | PASS | `voice-nav.ts`, confirmation-gated `VoiceNavButton` in `SiteHeader`, tests (66/66), lint/typecheck/build PASS |
-| 12B | Voice-based crop listing | NOT STARTED | — |
+| 12B | Voice-based crop listing | PASS | `voice-listing.ts`, prefill-only mic button in `/sell`, unit tests (69/69), lint/typecheck/build PASS |
 | 13 | Farmer dashboard and personal tools | NOT STARTED | — |
 | 14 | Security, performance, PWA and quality | NOT STARTED | — |
 | 15 | Final testing and approved deployment | NOT STARTED | — |
+
+### Phase 12B Report
+- **Files created/modified:** `frontend/features/voice/voice-listing.ts`, `frontend/features/sell/components/sell-crop-wizard.tsx`, `tests/unit/voice-listing.test.ts`
+- **Tests run:** `typecheck` PASS, `lint` PASS, `test` PASS (21 files, 69/69 tests), clean `build` PASS
+- **Next phase:** Phase 13 — Farmer dashboard and personal tools (awaiting owner approval).
 
 ### Phase 12A Report
 - **Files created/modified:** `frontend/features/voice/voice-nav.ts`, `frontend/features/voice/components/voice-nav-button.tsx`, `frontend/components/layout/site-header.tsx`, `tests/unit/voice-nav.test.ts`
