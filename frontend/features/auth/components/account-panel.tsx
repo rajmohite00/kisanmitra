@@ -45,6 +45,12 @@ export function AccountPanel({ session }: { session: AuthSessionSummary }) {
             {dict.auth.goToSignUp}
           </Link>
           <Link
+            href="/dashboard"
+            className={buttonClasses({ variant: "secondary" })}
+          >
+            {dict.dashboard.openButton}
+          </Link>
+          <Link
             href="/dashboard/listings"
             className={buttonClasses({ variant: "secondary" })}
           >
