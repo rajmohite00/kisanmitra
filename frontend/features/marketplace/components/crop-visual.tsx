@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   Bean,
   Cherry,
@@ -8,6 +9,12 @@ import {
 } from "lucide-react";
 import { cn } from "@frontend/lib/utils/cn";
 import type { CropCategory } from "@backend/domain/marketplace";
+
+const PHOTO_MAP: Record<string, { src: string; alt: string }> = {
+  onion: { src: "/images/crop-onion.jpg", alt: "Freshly harvested red onions" },
+  wheat: { src: "/images/crop-wheat.jpg", alt: "Golden ripe wheat grain" },
+  tomato: { src: "/images/crop-tomato.jpg", alt: "Fresh ripe red tomatoes" },
+};
 
 const VISUAL_MAP: Record<
   string,
@@ -46,6 +53,22 @@ export function CropVisual({
   className?: string;
   iconSize?: "md" | "lg";
 }) {
+  const photo = PHOTO_MAP[cropSlug];
+
+  if (photo) {
+    return (
+      <div className={cn("relative overflow-hidden bg-background", className)}>
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        />
+      </div>
+    );
+  }
+
   const style = VISUAL_MAP[cropSlug] ?? CATEGORY_FALLBACK[category];
   const Icon = style.Icon;
 

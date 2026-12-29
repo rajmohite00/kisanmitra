@@ -8,8 +8,6 @@ import {
   ArrowRight,
   CheckCircle2,
   ImagePlus,
-  Mic,
-  MicOff,
   Trash2,
   TrendingUp,
 } from "lucide-react";
@@ -18,7 +16,6 @@ import { Button, buttonClasses } from "@frontend/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
 import { Input } from "@frontend/components/ui/input";
 import { useI18n } from "@frontend/i18n/provider";
-import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
 import { createListingAction } from "@backend/features/marketplace/actions";
 import {
   formatInr,
@@ -92,7 +89,6 @@ export function SellCropWizard({
   const [aiParsing, setAiParsing] = useState(false);
   const [aiFillStatus, setAiFillStatus] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  const voice = useSpeechVoice(locale);
 
   async function applySmartFill(textToParse: string) {
     const clean = textToParse.trim();
@@ -491,41 +487,6 @@ export function SellCropWizard({
                   className="min-h-[44px] flex-1 rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground placeholder:text-muted/80"
                 />
                 <div className="flex gap-2">
-                  {voice.sttSupported ? (
-                    <Button
-                      type="button"
-                      variant={voice.isListening ? "danger" : "secondary"}
-                      size="md"
-                      onClick={() => {
-                        if (voice.isListening) {
-                          voice.stopListening();
-                          return;
-                        }
-                        setAiFillStatus(null);
-                        voice.startListening(
-                          (liveText) => setVoiceInput(liveText),
-                          {
-                            onFinal: (finalText) => {
-                              setVoiceInput(finalText);
-                              void applySmartFill(finalText);
-                            },
-                          },
-                        );
-                      }}
-                    >
-                      {voice.isListening ? (
-                        <>
-                          <MicOff className="h-4 w-4" aria-hidden="true" />
-                          {dict.voice.micStop}
-                        </>
-                      ) : (
-                        <>
-                          <Mic className="h-4 w-4" aria-hidden="true" />
-                          {dict.voice.micStart}
-                        </>
-                      )}
-                    </Button>
-                  ) : null}
                   <Button
                     type="button"
                     variant="primary"
@@ -537,16 +498,6 @@ export function SellCropWizard({
                   </Button>
                 </div>
               </div>
-              {voice.isListening ? (
-                <p role="status" className="text-xs font-medium text-primary">
-                  {dict.voice.listening}
-                </p>
-              ) : null}
-              {voice.voiceError ? (
-                <p role="alert" className="text-xs font-medium text-danger">
-                  {voice.voiceError}
-                </p>
-              ) : null}
               {aiFillStatus ? (
                 <p role="status" className="text-xs font-semibold text-primary">
                   {aiFillStatus}

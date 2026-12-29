@@ -127,3 +127,18 @@ Three short steps, no advanced jargon:
 - **Final enhancements after stable core:** Full P11 farm tools, PWA/offline, notifications, admin content tools and rating system. Ratings only after a legitimate completed interaction and reversible moderation; do not fake them.
 - **Not now:** payments, logistics booking, real-time chat at scale, government application submission, autonomous AI treatment, full model training, unlimited free commercial hosting, large microservice architecture.
 - Any new feature must have a specific user problem, route, data ownership, fallback, tests and approved phase. Never add unrelated dashboard widgets.
+
+
+---
+
+## Product Update (2026-12-30) — Intelligent Universal AI Voice Assistant
+
+- Voice interactions are **NOT** restricted to a fixed list of hardcoded keywords.
+- Users may speak naturally in **Hindi, Marathi, English, or mixed languages** (including regional agricultural terms, incomplete sentences, and spelling variations).
+- Progressive roadmap for natural-language intelligence:
+  - **Phase 10:** NLU, multi-turn conversation context, and structured validated function calling.
+  - **Phase 11:** Image understanding and crop assistance.
+  - **Phase 12:** Speech recognition and natural spoken responses.
+  - **Phase 12A:** Intelligent universal website navigation and natural language queries across all implemented modules.
+  - **Phase 12B:** Context-aware form filling, corrections, multi-step conversations, and explicitly confirmed actions.
+- **Safety rule:** Sensitive actions (publishing listings, accepting offers, deleting records, modifying important data) always require explicit user confirmation before execution.

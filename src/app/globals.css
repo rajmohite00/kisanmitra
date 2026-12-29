@@ -2,20 +2,19 @@
 @source "../../frontend";
 
 @theme inline {
-  --color-primary: #245c39;
-  --color-primary-dark: #1a442a;
-  --color-background: #f8f5ec;
+  --color-primary: #1f4f32;
+  --color-primary-dark: #163a24;
+  --color-background: #faf9f5;
   --color-surface: #ffffff;
-  --color-foreground: #182922;
-  --color-muted: #4f6355;
-  --color-border: #dce3d8;
-  --color-accent: #e9b44c;
+  --color-foreground: #14241c;
+  --color-muted: #53665a;
+  --color-border: #e4e6dc;
+  --color-accent: #f2b705;
   --color-danger: #b42318;
-  --color-info: #2b6170;
+  --color-info: #25636e;
 
-  --font-sans: "Inter", "Noto Sans Devanagari", "Nirmala UI",
-    "Kohinoor Devanagari", "Mangal", system-ui, -apple-system, "Segoe UI",
-    Roboto, sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-devanagari), "Nirmala UI",
+    "Kohinoor Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 @layer base {

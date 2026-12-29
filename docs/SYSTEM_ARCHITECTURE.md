@@ -278,3 +278,15 @@ Checked while preparing this specification, 29 Dec 2026; verify current docs aga
 - PM-KISAN: https://www.pmkisan.gov.in/
 - PMFBY: https://www.pmfby.gov.in/
 - Soil Health Card: https://soilhealth.dac.gov.in/
+
+
+---
+
+## Architecture Update (2026-12-30) — Shared Voice Provider & LLM Function Calling
+
+- **Single Global Voice State:** `frontend/features/voice/voice-context.tsx` (`VoiceProvider` / `useVoiceContext`) manages panel visibility, microphone ownership (`chatbotMicActive`), transcript editing, and mutual exclusion between the universal header mic and the `/assistant` chatbot mic.
+- **Security & Tool Execution Boundary:**
+  - All LLM-selected actions must map to explicitly registered, Zod-validated website functions.
+  - No arbitrary SQL, JavaScript, shell commands, or unrestricted URLs are ever executed from model output.
+  - Server-side authorization and Supabase RLS remain mandatory for every data read/write.
+  - Live data (mandi rates, weather, listings, buyer demand, user records) must always come from authorized APIs/databases — never fabricated by the LLM.

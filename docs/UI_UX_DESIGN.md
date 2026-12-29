@@ -160,3 +160,28 @@ Critical: do not fetch full marketplace, 30-day chart, video iframes, map and AI
 - [ ] Images optimized and appropriate; video iframe appears only after click.
 - [ ] Reusable UI components tested with real long labels and screen reader names.
 - [ ] Review screenshots on actual page at mobile/desktop; fix overlap, clipping and contrast before phase pass.
+
+
+---
+
+## Redesign Update (2026-12-30) — Homepage, Navigation & Universal Voice Architecture
+
+### Visual System
+- **Typography:** `Plus Jakarta Sans` (Latin) paired with `Noto Sans Devanagari` (Hindi/Marathi) via `next/font/google`.
+- **Tokens:** Primary Forest Green `#1F4F32` (dark `#163A24`), Warm White `#FAF9F5`, Surface `#FFFFFF`, Harvest Yellow `#F2B705`, Ink `#14241C`.
+- **Photography:** Realistic Indian farm hero (`public/images/hero-farmer.jpg`, farmer right-aligned with dark left-to-right gradient scrim for contrast) and real crop photos (`crop-onion.jpg`, `crop-wheat.jpg`, `crop-tomato.jpg`). No cartoon illustrations or development phase badges on user-facing pages.
+
+### Navigation Structure
+- **Desktop Sticky Header:** KisanMitra logo + leaf icon | `Market` | `Mandi Rates` | `Learn` dropdown (`Crop Guides`, `Video Hub`, `Government Schemes`) | `AI Assistant` | Single Universal Voice Assistant mic button | Language selector (`EN` / `हिन्दी` / `मराठी`) | Profile icon (`/account`).
+- **Mobile Bottom Navigation (5 items):** `Home` | `Market` | `Sell` | `Learn` | `Assistant`.
+
+### Homepage Layout
+1. **Hero:** `"Your harvest. Your price."` / `"Sell directly to buyers near you."` with Harvest Yellow primary CTA (`Sell Crop`) and White secondary CTA (`Browse Crops`).
+2. **Compact Utility Strip:** `Weather` (`/weather`), `Mandi Rates` (`/rates`), `Crop Doctor` (`/assistant/doctor`), `Crop Guides` (`/guide`) with Lucide icons and subtle dividers.
+3. **Fresh from the Farm:** Responsive 4-column real marketplace preview (`getPublicListings({ pageSize: 4 })`) with crop photos, price/unit, district/state, and `View Market` link. Shows honest empty state if no active listings exist (zero fabricated listings/prices).
+
+### Universal Voice Assistant UI Rule
+- **Removed** all individual microphone buttons from search bars, listing forms, cards, and subpages.
+- **Only two microphone contexts exist:**
+  1. **Universal Website Voice Assistant** (single shared button in header opening the shared modal/drawer with editable transcript, live listening/processing/error states, stop/cancel controls, and manual text fallback).
+  2. **Chatbot-specific Microphone** (inside `/assistant` only; automatically hides the global header microphone while active so two sessions never run simultaneously).

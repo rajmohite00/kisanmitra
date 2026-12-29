@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -19,6 +19,7 @@ import { Button, buttonClasses } from "@frontend/components/ui/button";
 import { Card } from "@frontend/components/ui/card";
 import { useI18n } from "@frontend/i18n/provider";
 import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
+import { useVoiceContext } from "@frontend/features/voice/voice-context";
 import type { AssistantReply } from "@backend/providers/ai-chat";
 
 interface ChatEntry {
@@ -35,6 +36,12 @@ export function AssistantChat({ configured }: { configured: boolean }) {
   const [entries, setEntries] = useState<ChatEntry[]>([]);
   const [transcriptNotice, setTranscriptNotice] = useState(false);
   const voice = useSpeechVoice(locale);
+  const { setChatbotMicActive } = useVoiceContext();
+
+  useEffect(() => {
+    setChatbotMicActive(voice.isListening);
+    return () => setChatbotMicActive(false);
+  }, [voice.isListening, setChatbotMicActive]);
 
   const starters = [
     dict.assistant.starter1,
