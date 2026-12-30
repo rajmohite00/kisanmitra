@@ -26,7 +26,7 @@ export function VoiceNavButton({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={openPanel}
+      onClick={()=>openPanel()}
       aria-label={label}
       title={label}
       className={cn(

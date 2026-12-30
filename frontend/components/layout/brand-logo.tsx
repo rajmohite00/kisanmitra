@@ -25,8 +25,12 @@ export function BrandLogo({ className }: { className?: string }) {
         className,
       )}
     >
-      <BrandLeafIcon className="h-6 w-7 text-primary" />
-      <span className="font-serif text-xl max-[359px]:text-base font-bold tracking-tight text-heading sm:text-[23px]">
+      <svg viewBox="0 0 48 44" className="size-10 max-[350px]:size-8" aria-hidden>
+       <circle cx="24" cy="16" r="12" fill="#ffb32b"/>
+       <path d="M2 16Q23 17 38 34L30 40Q19 23 2 21M4 25Q16 27 25 42Q7 42 4 25" fill="#16764f"/>
+       <path d="M24 23Q33 15 46 16L45 22Q36 22 31 28M34 30Q41 25 45 26Q44 31 40 34" fill="#08523b"/>
+      </svg>
+      <span className="text-xl max-[359px]:text-base font-bold tracking-[-0.045em] text-heading sm:text-[23px]">
         {BRAND.name}
       </span>
     </Link>

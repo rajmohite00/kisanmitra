@@ -183,12 +183,10 @@ Status at creation: **all phases NOT STARTED**. Each phase is intentionally smal
 
 ## 6. Progress log (keep current after every task/phase)
 
-**Project status:** Phase 12B complete (voice-based crop listing draft prefill in `/sell`, `69/69` tests passing).
-**Current phase:** Phase 12B — PASS (spoken-draft parser, `/sell` mic prefill, unit tests, lint, typecheck, build PASS).
-**Next action:** Await owner approval to begin **Phase 13 — Farmer dashboard and personal tools**.
-**Last verified build:** `npm run build` PASS (`Next.js 15.5.31`, `/sell` 8.17 kB, 25/25 routes).
-**External integrations:** Not configured (`.env.example` prepared with blank placeholders).
-**Deployment:** Not performed (Vercel-only, deferred to Phase 15).
+**Project status** — Phase 13 partially implemented. The crop dashboard, checklists and saved prices work in the current browser.
+**Last verified build** — `npm run build` passed (Next.js 15.5.31, 33/33 static pages). All 87 unit tests passed.
+**Deployment** — The earlier usability pass at `a2b1637` was deployed. The dashboard revision is available for private review.
+**Next action** — Review the dashboard, then verify provider data and device behavior before deployment.
 **Known documentation gaps:** `ADVANCED_FEATURES.md` was not found in the workspace; please provide it if detailed specs are needed before Phases 05A/05B/05C/06A/11A/12A/12B.
 **Known owner decisions pending:** Supabase account setup (Phase 02); AGMARKNET data/API access or approved CSV (Phase 06); exact chatbot provider/model and vision support (Phases 10–11A); reviewed agricultural sources/video catalog (Phases 08–09). Ask only when relevant phase needs it.
 
@@ -216,9 +214,17 @@ Use this table as a short live status page covering all 23 development checkpoin
 | 12 | Multilingual voice assistant | PASS | Web Speech API hook (`en-IN`/`hi-IN`/`mr-IN`), mic + TTS in `/assistant`, tests (64/64), lint/typecheck/build PASS; hardware mic check manual |
 | 12A | Voice-controlled website navigation | PASS | `voice-nav.ts`, confirmation-gated `VoiceNavButton` in `SiteHeader`, tests (66/66), lint/typecheck/build PASS |
 | 12B | Voice-based crop listing | PASS | `voice-listing.ts`, prefill-only mic button in `/sell`, unit tests (69/69), lint/typecheck/build PASS |
-| 13 | Farmer dashboard and personal tools | NOT STARTED | — |
+| 13 | Farmer dashboard and personal tools | PARTIAL | Crop checks, planned dates and saved mandi series work locally. Account sync, expenses and CSV export remain open. |
 | 14 | Security, performance, PWA and quality | NOT STARTED | — |
 | 15 | Final testing and approved deployment | NOT STARTED | — |
+
+### Crop dashboard review
+
+- See [the comparison of eight services](docs/FARM_DASHBOARD.md) for sources, product decisions and data limitations. Home prioritizes voice and camera, district weather, dated prices and the selected crop. Guest browsing stays open.
+- The crop plan links to guides, filtered demand, price history and Crop Doctor. Progress and a planned task date per crop persist in browser storage. No phone notifications or account sync.
+- Local setup is unchanged. Use `npm ci`, `npm test`, `npm run build`, then `npm start` at http://localhost:3000. The production build passed including lint and type checks. Vitest passed 87 tests across 26 suites.
+- Production Chromium checks covered Hindi, Marathi and English at widths of 320–1366 px, unit switching, saving a market and reopening its chart, checklist and date persistence, guide updates, district selection, preselected doctor crop and buyer filters. No horizontal overflow in those checks.
+- Live mandi, AI, vision, Supabase transactions, physical microphone and field usability were not tested for this revision. Sample data is labelled. No schema changes.
 
 ### Farmer usability pass on 2026-12-30
 

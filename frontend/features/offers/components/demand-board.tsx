@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
+import { indiaDay } from "@backend/domain/farm";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Calendar, MapPin, Plus, User, X } from "lucide-react";
 import { Badge } from "@frontend/components/ui/badge";
@@ -20,12 +22,14 @@ import type { BuyerDemandRequest } from "@backend/domain/offers";
 
 export function DemandBoard({
   items,
+  initialFilter,
   source,
   configured,
   authenticated,
   crops,
 }: {
   items: BuyerDemandRequest[];
+  initialFilter?: string;
   source: "demo" | "supabase";
   configured: boolean;
   authenticated: boolean;
@@ -33,6 +37,29 @@ export function DemandBoard({
 }) {
   const router = useRouter();
   const { locale, dict } = useI18n();
+  const [filter, setFilter] = useState(initialFilter ?? "");
+  const [region, setRegion] = useState("");
+  const today = indiaDay(new Date());
+  const active = items.filter(
+    (req) => req.isDemo || !req.dueDate || req.dueDate >= today,
+  );
+  const available = active.filter(
+    (req) => !filter || (req.cropSlug ?? "other") === filter,
+  );
+  const districts = [
+    ...new Set(available.map((req) => req.district + ", " + req.state)),
+  ].sort();
+  const results = available.filter(
+    (req) => !region || req.district + ", " + req.state === region,
+  );
+  const labels = {
+    en: [
+      "All districts",
+      "No matching requests. Try another crop or district.",
+    ],
+    hi: ["सभी ज़िले", "ऐसी माँग नहीं मिली। दूसरी फसल या ज़िला चुनें।"],
+    mr: ["सर्व जिल्हे", "मागणी आढळली नाही. दुसरे पीक किंवा जिल्हा निवडा."],
+  }[locale];
   const [showForm, setShowForm] = useState(false);
   const [cropSlug, setCropSlug] = useState("onion");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -90,10 +117,15 @@ export function DemandBoard({
           role="status"
           className="flex items-start gap-3 rounded-2xl border border-accent/50 bg-accent/15 p-4 text-sm text-foreground"
         >
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <AlertTriangle
+            className="mt-0.5 h-5 w-5 shrink-0"
+            aria-hidden="true"
+          />
           <div>
             <p className="font-semibold">{dict.demand.demoBannerTitle}</p>
-            <p className="mt-0.5 text-foreground/85">{dict.demand.demoBannerBody}</p>
+            <p className="mt-0.5 text-foreground/85">
+              {dict.demand.demoBannerBody}
+            </p>
           </div>
         </div>
       ) : null}
@@ -121,7 +153,10 @@ export function DemandBoard({
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="demand-crop" className="text-sm font-medium text-foreground">
+                <label
+                  htmlFor="demand-crop"
+                  className="text-sm font-medium text-foreground"
+                >
                   {dict.demand.cropLabel}
                 </label>
                 <select
@@ -160,7 +195,10 @@ export function DemandBoard({
                 label={dict.demand.quantityLabel}
               />
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="demand-unit" className="text-sm font-medium text-foreground">
+                <label
+                  htmlFor="demand-unit"
+                  className="text-sm font-medium text-foreground"
+                >
                   {dict.sell.unitLabel}
                 </label>
                 <select
@@ -184,13 +222,31 @@ export function DemandBoard({
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
-              <Input id="demand-state" name="state" required label={dict.sell.stateLabel} />
-              <Input id="demand-district" name="district" required label={dict.sell.districtLabel} />
-              <Input id="demand-due" name="dueDate" type="date" label={dict.demand.dueDateLabel} />
+              <Input
+                id="demand-state"
+                name="state"
+                required
+                label={dict.sell.stateLabel}
+              />
+              <Input
+                id="demand-district"
+                name="district"
+                required
+                label={dict.sell.districtLabel}
+              />
+              <Input
+                id="demand-due"
+                name="dueDate"
+                type="date"
+                label={dict.demand.dueDateLabel}
+              />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="demand-notes" className="text-sm font-medium text-foreground">
+              <label
+                htmlFor="demand-notes"
+                className="text-sm font-medium text-foreground"
+              >
                 {dict.demand.notesLabel}
               </label>
               <textarea
@@ -202,18 +258,73 @@ export function DemandBoard({
               />
             </div>
 
-            <Button type="submit" size="lg" disabled={!configured || !authenticated || isPending}>
+            <Button
+              type="submit"
+              size="lg"
+              disabled={!configured || !authenticated || isPending}
+            >
               {isPending ? dict.demand.submitting : dict.demand.submitButton}
             </Button>
           </form>
         </Card>
       ) : null}
 
-      {items.length === 0 ? (
-        <EmptyState title={dict.demand.emptyTitle} description={dict.demand.emptyBody} />
+      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-white p-4">
+        <label className="grid min-w-0 grow gap-2 font-semibold">
+          {dict.market.cropLabel}
+          <select
+            id="buyer-crop"
+            className="min-h-12 min-w-0 rounded-xl border border-border bg-background p-2"
+            value={filter}
+            onChange={(e) => {
+              setFilter(e.target.value);
+              setRegion("");
+            }}
+          >
+            <option value="">{dict.market.allCrops}</option>
+            {crops.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.names[locale]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="grid min-w-0 grow gap-2 font-semibold">
+          {dict.sell.districtLabel}
+          <select
+            id="buyer-district"
+            className="min-h-12 min-w-0 rounded-xl border border-border bg-background p-2"
+            value={region}
+            onChange={(e) => setRegion(e.target.value)}
+          >
+            <option value="">{labels[0]}</option>
+            {districts.map((d) => (
+              <option value={d} key={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          className="min-h-12 px-3 font-semibold text-primary"
+          onClick={() => {
+            setFilter("");
+            setRegion("");
+          }}
+        >
+          {dict.market.clearFilters}
+        </button>
+      </div>
+      {!results.length && (filter || region) ? (
+        <p role="status">{labels[1]}</p>
+      ) : !results.length ? (
+        <EmptyState
+          title={dict.demand.emptyTitle}
+          description={dict.demand.emptyBody}
+        />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {items.map((req) => {
+          {results.map((req) => {
             const unitLabel =
               req.displayUnit === "quintal"
                 ? dict.market.unitQuintal
@@ -223,29 +334,44 @@ export function DemandBoard({
               req.targetPricePerKg !== null
                 ? priceFromPerKg(req.targetPricePerKg, req.displayUnit)
                 : null;
-            const title = req.customCropName ?? req.cropNames[locale] ?? req.cropNames.en;
+            const title =
+              req.customCropName ?? req.cropNames[locale] ?? req.cropNames.en;
 
             return (
-              <Card key={req.id} className="flex flex-col justify-between space-y-4">
+              <Card
+                key={req.id}
+                className="flex flex-col justify-between space-y-4"
+              >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    {req.isDemo ? <Badge variant="accent">{dict.market.demoBadge}</Badge> : null}
-                    <Badge variant="info">{qty} {unitLabel}</Badge>
+                    {req.isDemo ? (
+                      <Badge variant="accent">{dict.market.demoBadge}</Badge>
+                    ) : null}
+                    <Badge variant="info">
+                      {qty} {unitLabel}
+                    </Badge>
                   </div>
-                  <h2 className="mt-3 text-xl font-bold text-foreground">{title}</h2>
+                  <h2 className="mt-3 text-xl font-bold text-foreground">
+                    {title}
+                  </h2>
                   <p className="mt-1 text-base font-semibold text-primary">
                     {target !== null
                       ? `${dict.demand.targetPrice}: ${formatInr(target, locale)}/${unitLabel}`
                       : dict.demand.openToQuotes}
                   </p>
                   {req.notes ? (
-                    <CardDescription className="mt-2">{req.notes}</CardDescription>
+                    <CardDescription className="mt-2">
+                      {req.notes}
+                    </CardDescription>
                   ) : null}
                 </div>
 
                 <div className="space-y-1.5 border-t border-border/70 pt-3 text-sm text-muted">
                   <p className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <MapPin
+                      className="h-4 w-4 text-primary"
+                      aria-hidden="true"
+                    />
                     <span>
                       {req.district}, {req.state}
                     </span>
@@ -263,6 +389,20 @@ export function DemandBoard({
                     </p>
                   ) : null}
                 </div>
+                {req.cropSlug && req.cropSlug !== "other" && (
+                  <div className="plan-links">
+                    <Link
+                      href={"/rates?crop=" + encodeURIComponent(req.cropSlug)}
+                    >
+                      {dict.nav.rates}
+                    </Link>
+                    <Link
+                      href={"/market?crop=" + encodeURIComponent(req.cropSlug)}
+                    >
+                      {dict.nav.market}
+                    </Link>
+                  </div>
+                )}
               </Card>
             );
           })}

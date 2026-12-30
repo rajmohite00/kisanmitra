@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen,
+  ChartNoAxesCombined,Plus,
   Home,
   MessageCircle,
   Store,
 } from "lucide-react";
-import { BrandLeafIcon } from "@frontend/components/layout/brand-logo";
+
 import { useI18n } from "@frontend/i18n/provider";
 import { cn } from "@frontend/lib/utils/cn";
 
@@ -26,7 +26,7 @@ export function MobileNav() {
 
   const tabClass = (active: boolean) =>
     cn(
-      "flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium transition-colors",
+      "flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium transition-colors",
       active ? "font-semibold text-primary" : "text-muted",
     );
 
@@ -41,7 +41,7 @@ export function MobileNav() {
           aria-current={pathname === "/" ? "page" : undefined}
           className={tabClass(pathname === "/")}
         >
-          <Home className="h-5 w-5" aria-hidden="true" />
+          <Home className="h-[22px] w-[22px]" aria-hidden="true" />
           <span className="truncate leading-tight">{dict.nav.home}</span>
         </Link>
 
@@ -50,7 +50,7 @@ export function MobileNav() {
           aria-current={pathname.startsWith("/market") ? "page" : undefined}
           className={tabClass(pathname.startsWith("/market"))}
         >
-          <Store className="h-5 w-5" aria-hidden="true" />
+          <Store className="h-[22px] w-[22px]" aria-hidden="true" />
           <span className="truncate leading-tight">{dict.nav.market}</span>
         </Link>
 
@@ -66,38 +66,21 @@ export function MobileNav() {
               isActive((p) => p.startsWith("/sell")) && "bg-primary-dark",
             )}
           >
-            <BrandLeafIcon className="h-5 w-6 text-white" />
+            <Plus className="h-5 w-6 text-white" />
           </span>
-          <span className="mt-0.5 text-[11px] font-semibold leading-tight text-heading">
+          <span className="mt-0.5 text-xs font-semibold leading-tight text-heading">
             {SHORT_LABELS.sell[locale]}
           </span>
         </Link>
 
-        <Link
-          href="/guide"
-          aria-current={
-            pathname.startsWith("/guide") ||
-            pathname.startsWith("/videos") ||
-            pathname.startsWith("/schemes")
-              ? "page"
-              : undefined
-          }
-          className={tabClass(
-            pathname.startsWith("/guide") ||
-              pathname.startsWith("/videos") ||
-              pathname.startsWith("/schemes"),
-          )}
-        >
-          <BookOpen className="h-5 w-5" aria-hidden="true" />
-          <span className="truncate leading-tight">{SHORT_LABELS.learn[locale]}</span>
-        </Link>
+        <Link href="/rates" aria-current={pathname.startsWith("/rates")?"page":undefined} className={tabClass(pathname.startsWith("/rates"))}><ChartNoAxesCombined className="size-[22px]" aria-hidden/><span className="truncate leading-tight">{dict.nav.rates}</span></Link>
 
         <Link
           href="/assistant"
           aria-current={pathname.startsWith("/assistant") ? "page" : undefined}
           className={tabClass(pathname.startsWith("/assistant"))}
         >
-          <MessageCircle className="h-5 w-5" aria-hidden="true" />
+          <MessageCircle className="h-[22px] w-[22px]" aria-hidden="true" />
           <span className="truncate leading-tight">
             {SHORT_LABELS.assistant[locale]}
           </span>

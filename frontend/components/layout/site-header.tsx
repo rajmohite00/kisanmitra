@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen, BarChart3, CloudSun, Store, MessageCircle,
+  Plus,BookOpen, BarChart3, CloudSun, Store, MessageCircle,
   ChevronDown,
   LayoutDashboard,
   Leaf,
@@ -128,22 +128,23 @@ export function SiteHeader() {
 
   const navLinkClass = (active: boolean) =>
     cn(
-      "inline-flex h-10 items-center whitespace-nowrap rounded-lg px-3.5 text-[15px] font-medium transition-colors",
+      "inline-flex h-10 items-center whitespace-nowrap rounded-full px-2 xl:px-3.5 text-[14px] font-medium transition-colors",
       active
-        ? "font-semibold text-primary"
+        ? "font-semibold bg-weather-bg text-primary"
         : "text-foreground/90 hover:bg-card-cream hover:text-heading",
     );
 
   return (
     <header className="sticky top-0 z-30 border-b border-border/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-[62px] sm:h-[72px] max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto flex h-[62px] sm:h-[72px] max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6 xl:px-10">
         <BrandLogo />
 
         {/* Desktop Center Navigation */}
         <nav
           aria-label={dict.common.primaryNavigation}
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-0 xl:gap-1 lg:flex"
         >
+          <Link className={navLinkClass(pathname==="/")} aria-current={pathname==="/"?"page":undefined} href="/">{dict.nav.home}</Link>
           <Link
             href="/market"
             aria-current={pathname.startsWith("/market") ? "page" : undefined}
@@ -217,15 +218,15 @@ export function SiteHeader() {
 
         {/* Right Controls */}
         <div className="flex items-center gap-2">
-          <VoiceNavButton className="max-[390px]:hidden" />
+          {pathname!=="/"&&<VoiceNavButton className="max-[390px]:hidden lg:max-xl:hidden" />}
           <LanguageSwitcher />
 
           {/* Desktop Harvest Amber Sell CTA */}
           <Link
             href="/sell"
-            className="hidden min-h-[42px] items-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-heading shadow-[0_1px_2px_rgba(20,83,45,0.08)] transition-colors hover:brightness-95 lg:inline-flex"
+            className="hidden min-h-[42px] items-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(20,83,45,0.08)] transition-colors hover:brightness-95 lg:inline-flex"
           >
-            <Leaf className="h-4 w-4 text-primary-dark" aria-hidden="true" />
+            <Plus className="h-4 w-4 text-white" aria-hidden="true" />
             {LABELS.sellCrop[locale]}
           </Link>
 

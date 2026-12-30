@@ -30,7 +30,7 @@ export interface VoiceContextValue {
   question: string;
   clearQuestion: () => void;
   isPanelOpen: boolean;
-  openPanel: () => void;
+  openPanel: (listen?:boolean) => void;
   closePanel: () => void;
   chatbotMicActive: boolean;
   setChatbotMicActive: (active: boolean) => void;
@@ -130,13 +130,6 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     setNoMatch(false);
   }, [voice]);
 
-  const openPanel = useCallback(() => {
-    if (chatbotMicActive) return;
-    setIsPanelOpen(true);
-    setPendingMatch(null);
-    setNoMatch(false);
-  }, [chatbotMicActive]);
-
   // Close panel automatically if chatbot activates its microphone
   useEffect(() => {
     if (chatbotMicActive && isPanelOpen) {
@@ -157,7 +150,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isPanelOpen, closePanel]);
 
-  function evaluateText(raw: string) {
+  const evaluateText = useCallback((raw: string) => {
     const clean = raw.trim();
     if (!clean) return;
     setNoMatch(false);
@@ -168,26 +161,32 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       setPendingMatch(null);
       setNoMatch(true);
     }
-  }
+  },[locale]);
+
+  const {startListening}=voice;
+  const start=useCallback(()=>{
+    setPendingMatch(null);
+    setNoMatch(false);
+    startListening(setTranscript,{onFinal: (finalText)=>{
+      setTranscript(finalText);
+      evaluateText(finalText);
+    }});
+  },[startListening,evaluateText]);
+
+  const openPanel = useCallback((listen=false)=>{
+    if(chatbotMicActive)return;
+    setIsPanelOpen(true);
+    setPendingMatch(null);
+    setNoMatch(false);
+    if(listen)start();
+  },[chatbotMicActive,start]);
 
   function handleStartOrStop() {
     if (voice.isListening) {
       voice.stopListening();
       return;
     }
-    setPendingMatch(null);
-    setNoMatch(false);
-    voice.startListening(
-      (liveText) => {
-        setTranscript(liveText);
-      },
-      {
-        onFinal: (finalText) => {
-          setTranscript(finalText);
-          evaluateText(finalText);
-        },
-      },
-    );
+    start();
   }
 
   function handleConfirmNavigate() {

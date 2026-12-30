@@ -11,6 +11,7 @@ import { cn } from "@frontend/lib/utils/cn";
 import type { CropCategory } from "@backend/domain/marketplace";
 
 const PHOTO_MAP: Record<string, { src: string; alt: string }> = {
+  cotton: {src:"/images/cotton.webp",alt:"Cotton"},
   soybean: { src: "/images/soybean.webp", alt: "Ripe soybean pods" },
   potato: { src: "/images/potato.webp", alt: "Potatoes" },
   rice: { src: "/images/rice.webp", alt: "Rice" },
@@ -68,7 +69,7 @@ export function CropVisual({
           alt={photo.alt}
           fill
           loading="lazy"
-          sizes="(max-width: 640px) 120px, (max-width: 1024px) 50vw, 33vw"
+          sizes={className?.match(/price-image|crop-disc|size-14/) ? "80px" : "(max-width: 640px) 120px, (max-width: 1024px) 50vw, 33vw"}
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
       </div>

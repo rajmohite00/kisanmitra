@@ -54,10 +54,10 @@ const DOCTOR_EXTRA = {
   },
 } as const;
 
-export function CropDoctorView({ visionConfigured }: { visionConfigured: boolean }) {
+export function CropDoctorView({ visionConfigured,initialCrop }: { visionConfigured: boolean;initialCrop?:string }) {
   const { locale, dict } = useI18n();
   const extra = DOCTOR_EXTRA[locale];
-  const [cropSlug, setCropSlug] = useState("onion");
+  const [cropSlug, setCropSlug] = useState(initialCrop??"onion");
   const [customCropName, setCustomCropName] = useState("");
   const [problemDescription, setProblemDescription] = useState("");
   const [selectedSymptoms, setSelectedSymptoms] = useState<SymptomKey[]>([]);

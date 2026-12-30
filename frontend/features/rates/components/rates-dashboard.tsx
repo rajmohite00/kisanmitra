@@ -1,7 +1,8 @@
 "use client";
 
 import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
-import { Volume2 } from "lucide-react";
+import { useMarkets, storageError } from "@frontend/features/farm/use-farm";
+import { Volume2, Star } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -30,9 +31,11 @@ const LazyRatesTrendChart = dynamic(
 export function RatesDashboard({
   observations,
   requestedCrop,
+  requestedSeries,
   source,
 }: {
   requestedCrop?: string;
+  requestedSeries?: string;
   observations: MandiObservation[];
   source: "demo" | "agmarknet";
 }) {
@@ -53,7 +56,8 @@ export function RatesDashboard({
   );
   const [rangeDays, setRangeDays] = useState<7 | 30>(30);
 
-  const [series, setSeries] = useState("");
+  const { pinned, toggle, failed } = useMarkets();
+  const [series, setSeries] = useState(requestedSeries ?? "");
   const options = useMemo(() => {
     const byMarket = new Map<string, MandiObservation>();
     for (const row of observations) {
@@ -66,7 +70,10 @@ export function RatesDashboard({
       b.sourceDate.localeCompare(a.sourceDate),
     );
   }, [observations, selectedCrop]);
-  const active = series || options[0]?.[0] || "";
+  const stale = !!series && !options.some(([key]) => key === series);
+  const active = stale ? "" : series || options[0]?.[0] || "";
+  const saved = pinned.includes(active);
+  const full = !saved && pinned.length >= 4;
   const filtered = useMemo(
     () => mandiHistory(observations, active, rangeDays),
     [observations, active, rangeDays],
@@ -189,6 +196,11 @@ export function RatesDashboard({
               setSeries(e.target.value);
             }}
           >
+            {stale && (
+              <option disabled value="">
+                {dict.common.notAvailable}
+              </option>
+            )}
             {options.map(([key, row]) => (
               <option key={key} value={key}>
                 {row.market}, {row.district}, {row.state} · {row.variety}
@@ -226,6 +238,46 @@ export function RatesDashboard({
             }[locale]
           }
         </p>
+      )}
+      {stale && selectedCrop && (
+        <p role="status">
+          {
+            {
+              en: "That market is unavailable. Choose another market above.",
+              hi: "इस मंडी का भाव नहीं मिला। ऊपर दूसरी मंडी चुनें।",
+              mr: "या बाजाराचा भाव मिळाला नाही. वर दुसरा बाजार निवडा.",
+            }[locale]
+          }
+        </p>
+      )}
+      {latest && (
+        <div className="plan-links">
+          <button
+            disabled={full}
+            aria-pressed={saved}
+            onClick={() => toggle(active)}
+          >
+            <Star size={18} fill={saved ? "currentColor" : "none"} />
+            {full
+              ? {
+                  en: "Four markets saved. Remove one on Home.",
+                  hi: "चार मंडियाँ सेव हैं। होम पर एक हटाएँ।",
+                  mr: "चार बाजार जतन केले. मुख्यपृष्ठावर एक काढा.",
+                }[locale]
+              : saved
+                ? {
+                    en: "Saved on Home · Remove",
+                    hi: "होम पर सेव है · हटाएँ",
+                    mr: "मुख्यपृष्ठावर जतन केले · काढा",
+                  }[locale]
+                : {
+                    en: "Save this market on Home",
+                    hi: "मंडी होम पर सेव करें",
+                    mr: "मुख्यपृष्ठावर बाजार जतन करा",
+                  }[locale]}
+          </button>
+          {failed && <p role="alert">{storageError[locale]}</p>}
+        </div>
       )}
       {latest ? (
         <div className="grid gap-4 sm:grid-cols-2">
