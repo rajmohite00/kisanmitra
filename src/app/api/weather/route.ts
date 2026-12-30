@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { findDistrictBySlug, INDIAN_DISTRICTS } from "@backend/domain/weather";
+import { findDistrictBySlug } from "@backend/domain/weather";
 import { fetchOpenMeteoForecast } from "@backend/providers/weather";
 import {
   checkRateLimit,
@@ -50,9 +50,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(result, { status: result.ok ? 200 : 503 });
   }
 
-  const district =
-    (districtSlug ? findDistrictBySlug(districtSlug) : undefined) ??
-    INDIAN_DISTRICTS[0]!;
+  const district = findDistrictBySlug(districtSlug ?? "");
+  if (!district) {
+    return NextResponse.json({ ok: false, code: "INVALID_DISTRICT" }, { status: 400 });
+  }
 
   const result = await fetchOpenMeteoForecast({
     latitude: district.latitude,

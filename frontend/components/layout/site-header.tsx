@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen,
+  BookOpen, BarChart3, CloudSun, Store, MessageCircle,
   ChevronDown,
   LayoutDashboard,
   Leaf,
@@ -135,14 +135,14 @@ export function SiteHeader() {
     );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/80 bg-background/95 backdrop-blur-md">
-      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+    <header className="sticky top-0 z-30 border-b border-border/80 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-[62px] sm:h-[72px] max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
         <BrandLogo />
 
         {/* Desktop Center Navigation */}
         <nav
           aria-label={dict.common.primaryNavigation}
-          className="hidden items-center gap-1 md:flex"
+          className="hidden items-center gap-1 lg:flex"
         >
           <Link
             href="/market"
@@ -217,13 +217,13 @@ export function SiteHeader() {
 
         {/* Right Controls */}
         <div className="flex items-center gap-2">
-          <VoiceNavButton />
+          <VoiceNavButton className="max-[390px]:hidden" />
           <LanguageSwitcher />
 
           {/* Desktop Harvest Amber Sell CTA */}
           <Link
             href="/sell"
-            className="hidden min-h-[42px] items-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-heading shadow-[0_1px_2px_rgba(20,83,45,0.08)] transition-colors hover:brightness-95 md:inline-flex"
+            className="hidden min-h-[42px] items-center gap-2 whitespace-nowrap rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-heading shadow-[0_1px_2px_rgba(20,83,45,0.08)] transition-colors hover:brightness-95 lg:inline-flex"
           >
             <Leaf className="h-4 w-4 text-primary-dark" aria-hidden="true" />
             {LABELS.sellCrop[locale]}
@@ -233,13 +233,13 @@ export function SiteHeader() {
           {isSignedIn === false ? (
             <Link
               href="/login"
-              className="hidden min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-primary/30 bg-surface px-3.5 py-2 text-sm font-semibold text-primary transition-colors hover:bg-weather-bg md:inline-flex"
+              className="hidden min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-primary/30 bg-surface px-3.5 py-2 text-sm font-semibold text-primary transition-colors hover:bg-weather-bg lg:inline-flex"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               {LABELS.login[locale]}
             </Link>
           ) : (
-            <div className="relative hidden md:block" ref={accountRef}>
+            <div className="relative hidden lg:block" ref={accountRef}>
               <button
                 type="button"
                 onClick={() => setAccountOpen((prev) => !prev)}
@@ -286,7 +286,7 @@ export function SiteHeader() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? LABELS.closeMenu[locale] : LABELS.menu[locale]}
             aria-expanded={mobileMenuOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-heading hover:bg-card-cream md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-heading hover:bg-card-cream lg:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -297,32 +297,9 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {/* Slim Mobile Login Bar — shown only when signed out */}
-      {isSignedIn === false &&
-      !pathname.startsWith("/login") &&
-      !pathname.startsWith("/signup") &&
-      !mobileMenuOpen ? (
-        <div className="flex items-center justify-between gap-2 border-t border-border/70 bg-weather-bg/85 px-4 py-1.5 text-xs md:hidden">
-          <span className="truncate font-medium text-heading">
-            {locale === "mr"
-              ? "पीक विकण्यासाठी व खाते वापरण्यासाठी"
-              : locale === "hi"
-                ? "फसल बेचने और ऑर्डर देखने के लिए"
-                : "Sign in to sell crops & manage orders"}
-          </span>
-          <Link
-            href="/login"
-            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-primary-button px-2.5 py-1 font-semibold text-white"
-          >
-            <LogIn className="h-3 w-3" aria-hidden="true" />
-            {LABELS.login[locale]}
-          </Link>
-        </div>
-      ) : null}
-
       {/* Mobile Drawer */}
       {mobileMenuOpen ? (
-        <div className="border-t border-border bg-surface px-4 py-3 shadow-lg md:hidden">
+        <div className="max-h-[75dvh] overflow-y-auto border-t border-border bg-surface px-4 py-3 shadow-lg lg:hidden">
           {isSignedIn === false ? (
             <div className="mb-3 grid grid-cols-2 gap-2 border-b border-border pb-3">
               <Link
@@ -341,7 +318,14 @@ export function SiteHeader() {
             </div>
           ) : null}
           <div className="grid grid-cols-1 gap-1">
-            {accountItems.map((item) => {
+            {[
+              { href: "/rates", label: LABELS.rates[locale], icon: BarChart3 },
+              { href: "/weather", label: dict.nav.weather, icon: CloudSun },
+              { href: "/market", label: dict.nav.market, icon: Store },
+              { href: "/assistant", label: LABELS.assistant[locale], icon: MessageCircle },
+              { href: "/sell", label: LABELS.sellCrop[locale], icon: Leaf },
+              ...accountItems,
+            ].map((item) => {
               const Icon = item.icon;
               return (
                 <Link

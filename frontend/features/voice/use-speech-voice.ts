@@ -47,9 +47,11 @@ function scoreVoiceQuality(v: SpeechSynthesisVoice): number {
   let score = 0;
   // Prefer crisp natural/neural Indian voices (Edge/Chrome ship these free!)
   if (n.includes("natural") || n.includes("neural")) score += 50;
-  if (n.includes("aarohi") || n.includes("swara") || n.includes("neerja")) score += 40;
+  if (n.includes("aarohi") || n.includes("swara") || n.includes("neerja"))
+    score += 40;
   if (n.includes("google")) score += 30;
-  if (n.includes("madhur") || n.includes("manohar") || n.includes("prabhat")) score += 25;
+  if (n.includes("madhur") || n.includes("manohar") || n.includes("prabhat"))
+    score += 25;
   if (n.includes("microsoft")) score += 15;
   return score;
 }
@@ -62,9 +64,9 @@ function pickBestVoice(
 
   const preferences: string[] =
     locale === "mr"
-      ? ["mr-in", "mr", "hi-in", "hi", "en-in"]
+      ? ["mr-in", "mr"]
       : locale === "hi"
-        ? ["hi-in", "hi", "mr-in", "en-in"]
+        ? ["hi-in", "hi"]
         : ["en-in", "en-gb", "en-us", "en"];
 
   for (const pref of preferences) {
@@ -74,7 +76,7 @@ function pickBestVoice(
     if (matches[0]) return matches[0];
   }
 
-  return voices[0] ?? null;
+  return null;
 }
 
 export function useSpeechVoice(locale: SupportedLocale) {
@@ -117,7 +119,13 @@ export function useSpeechVoice(locale: SupportedLocale) {
       finalTranscriptRef.current = "";
       const Ctor = getRecognitionCtor();
       if (!Ctor) {
-        setVoiceError("Voice input is not supported in this browser.");
+        setVoiceError(
+          {
+            en: "Voice input is not supported in this browser.",
+            hi: "यहाँ माइक उपलब्ध नहीं है। लिखकर पूछें।",
+            mr: "इथे माईक उपलब्ध नाही. लिहून विचारा.",
+          }[locale],
+        );
         return;
       }
 
@@ -142,7 +150,9 @@ export function useSpeechVoice(locale: SupportedLocale) {
           }
         }
 
-        const combined = `${finalText}${interimText}`.replace(/\s+/g, " ").trim();
+        const combined = `${finalText}${interimText}`
+          .replace(/\s+/g, " ")
+          .trim();
         if (finalText.trim()) {
           finalTranscriptRef.current = finalText.replace(/\s+/g, " ").trim();
         }
@@ -154,11 +164,29 @@ export function useSpeechVoice(locale: SupportedLocale) {
 
       recognition.onerror = (event) => {
         if (event.error === "not-allowed") {
-          setVoiceError("Microphone permission denied. Please allow mic access or type.");
+          setVoiceError(
+            {
+              en: "Microphone permission denied. Please allow mic access or type.",
+              hi: "माइक की अनुमति दें या लिखकर पूछें।",
+              mr: "माईकला परवानगी द्या किंवा लिहून विचारा.",
+            }[locale],
+          );
         } else if (event.error === "no-speech") {
-          setVoiceError("No speech detected. Please speak clearly near the microphone.");
+          setVoiceError(
+            {
+              en: "No speech detected. Please speak clearly near the microphone.",
+              hi: "आवाज़ नहीं आई। माइक के पास बोलें।",
+              mr: "आवाज आला नाही. माईकजवळ बोला.",
+            }[locale],
+          );
         } else if (event.error !== "aborted") {
-          setVoiceError("Could not capture speech. Please try again or type.");
+          setVoiceError(
+            {
+              en: "Could not capture speech. Please try again or type.",
+              hi: "आवाज़ समझ नहीं आई। फिर बोलें या लिखें।",
+              mr: "आवाज समजला नाही. पुन्हा बोला किंवा लिहा.",
+            }[locale],
+          );
         }
         setIsListening(false);
       };
@@ -176,7 +204,13 @@ export function useSpeechVoice(locale: SupportedLocale) {
         recognition.start();
         setIsListening(true);
       } catch {
-        setVoiceError("Could not start microphone.");
+        setVoiceError(
+          {
+            en: "Could not start microphone.",
+            hi: "माइक चालू नहीं हुआ। लिखकर पूछें।",
+            mr: "माईक सुरू झाला नाही. लिहून विचारा.",
+          }[locale],
+        );
         setIsListening(false);
       }
     },

@@ -3,7 +3,7 @@ import { AssistantChat } from "@frontend/features/assistant/components/assistant
 
 export default function AssistantPage() {
   const configured = Boolean(
-    process.env.AI_API_KEY?.trim() && process.env.AI_MODEL?.trim(),
+    process.env.AI_API_KEY?.trim(),
   );
 
   return (

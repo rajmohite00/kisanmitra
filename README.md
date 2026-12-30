@@ -220,6 +220,16 @@ Use this table as a short live status page covering all 23 development checkpoin
 | 14 | Security, performance, PWA and quality | NOT STARTED | — |
 | 15 | Final testing and approved deployment | NOT STARTED | — |
 
+### Farmer usability pass on 2026-12-30
+
+See [the usability review](docs/FARMER_EXPERIENCE.md) for the findings, product references, photography sources and remaining rollout checks.
+
+- Updated home, rates, weather, voice navigation, assistant follow-ups and the return to Sell after sign-in. Preserved guest access and existing database permissions.
+- Starting revision `219b568`. Production build passed including type checking and lint. Vitest passed 82 tests across 25 suites. Reproduce with `npm ci`, `npm test` and `npm run build`.
+- Chromium checks covered English, Hindi and Marathi home layouts at widths from 320 to 1366 px during development. Final production checks covered switching to Hindi, typed voice-panel requests, tomato rates, changing the crop, a missing crop, a two-turn onion conversation with local fallback, persisted district with fixture weather, and the signup link from login.
+- Live Open-Meteo responses succeeded for Pune and Nashik through the production API. On this managed network the initial weather call returned 503. Starting Node 24 with `NODE_USE_ENV_PROXY=1` used the configured environment proxy and resolved the connection.
+- Live Supabase sessions, sales, AI and vision providers, live AGMARKNET, physical microphone capture and device audio remain unverified. No production deployment or database changes.
+
 ### Phase 12B Report
 - **Files created/modified:** `frontend/features/voice/voice-listing.ts`, `frontend/features/sell/components/sell-crop-wizard.tsx`, `tests/unit/voice-listing.test.ts`
 - **Tests run:** `typecheck` PASS, `lint` PASS, `test` PASS (21 files, 69/69 tests), clean `build` PASS

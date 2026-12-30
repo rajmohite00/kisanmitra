@@ -11,9 +11,12 @@ import { cn } from "@frontend/lib/utils/cn";
 import type { CropCategory } from "@backend/domain/marketplace";
 
 const PHOTO_MAP: Record<string, { src: string; alt: string }> = {
-  onion: { src: "/images/crop-onion.jpg", alt: "Freshly harvested red onions" },
-  wheat: { src: "/images/crop-wheat.jpg", alt: "Golden ripe wheat grain" },
-  tomato: { src: "/images/crop-tomato.jpg", alt: "Fresh ripe red tomatoes" },
+  soybean: { src: "/images/soybean.webp", alt: "Ripe soybean pods" },
+  potato: { src: "/images/potato.webp", alt: "Potatoes" },
+  rice: { src: "/images/rice.webp", alt: "Rice" },
+  onion: { src: "/images/onion.webp", alt: "Freshly harvested red onions" },
+  wheat: { src: "/images/wheat.webp", alt: "Golden ripe wheat grain" },
+  tomato: { src: "/images/tomato.webp", alt: "Fresh ripe red tomatoes" },
   chilli: { src: "/images/crop-chilli.jpg", alt: "Fresh green chillies" },
   "green-chilli": { src: "/images/crop-chilli.jpg", alt: "Fresh green chillies" },
 };

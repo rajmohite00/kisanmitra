@@ -5,7 +5,7 @@
   --color-primary: #14532d;
   --color-primary-button: #166534;
   --color-primary-dark: #10351f;
-  --color-background: #fcf8ef;
+  --color-background: #fafaf5;
   --color-card-cream: #f7f1e4;
   --color-weather-bg: #eef1e3;
   --color-surface: #ffffff;
@@ -102,7 +102,7 @@
 }
 
 .km-page-transition {
-  animation: km-page-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: km-page-in 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Warm-cream X-ray shimmer skeleton loader */

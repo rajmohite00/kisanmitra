@@ -425,7 +425,7 @@ export function SellCropWizard({
             <p className="font-semibold">{dict.sell.signInRequiredTitle}</p>
             <p className="mt-0.5 text-muted">{dict.sell.signInRequiredBody}</p>
             <Link
-              href="/login"
+              href="/login?from=sell"
               className="mt-2 inline-block font-semibold text-primary underline underline-offset-4"
             >
               {dict.auth.goToSignIn}

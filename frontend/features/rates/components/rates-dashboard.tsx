@@ -1,5 +1,7 @@
 "use client";
 
+import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
+import { Volume2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -12,6 +14,8 @@ import { useI18n } from "@frontend/i18n/provider";
 import { formatInr } from "@backend/domain/marketplace";
 import {
   computePriorObservedChange,
+  mandiHistory,
+  mandiSeriesKey,
   type MandiObservation,
 } from "@backend/domain/mandi";
 
@@ -25,8 +29,10 @@ const LazyRatesTrendChart = dynamic(
 
 export function RatesDashboard({
   observations,
+  requestedCrop,
   source,
 }: {
+  requestedCrop?: string;
   observations: MandiObservation[];
   source: "demo" | "agmarknet";
 }) {
@@ -40,22 +46,55 @@ export function RatesDashboard({
     return Array.from(map.entries()).map(([slug, names]) => ({ slug, names }));
   }, [observations]);
 
-  const [selectedCrop, setSelectedCrop] = useState(crops[0]?.slug ?? "onion");
+  const [selectedCrop, setSelectedCrop] = useState(
+    requestedCrop
+      ? (crops.find((c) => c.slug === requestedCrop)?.slug ?? "")
+      : (crops[0]?.slug ?? ""),
+  );
   const [rangeDays, setRangeDays] = useState<7 | 30>(30);
 
-  const filtered = useMemo(() => {
-    const byCrop = observations
-      .filter((o) => o.cropSlug === selectedCrop)
-      .sort((a, b) => a.sourceDate.localeCompare(b.sourceDate));
-
-    if (rangeDays === 7 && byCrop.length > 0) {
-      const latest = new Date(`${byCrop[byCrop.length - 1]!.sourceDate}T00:00:00Z`).getTime();
-      return byCrop.filter(
-        (o) => latest - new Date(`${o.sourceDate}T00:00:00Z`).getTime() <= 7 * 86_400_000,
-      );
+  const [series, setSeries] = useState("");
+  const options = useMemo(() => {
+    const byMarket = new Map<string, MandiObservation>();
+    for (const row of observations) {
+      if (row.cropSlug !== selectedCrop) continue;
+      const key = mandiSeriesKey(row);
+      if ((byMarket.get(key)?.sourceDate ?? "") < row.sourceDate)
+        byMarket.set(key, row);
     }
-    return byCrop;
-  }, [observations, selectedCrop, rangeDays]);
+    return [...byMarket].sort(([, a], [, b]) =>
+      b.sourceDate.localeCompare(a.sourceDate),
+    );
+  }, [observations, selectedCrop]);
+  const active = series || options[0]?.[0] || "";
+  const filtered = useMemo(
+    () => mandiHistory(observations, active, rangeDays),
+    [observations, active, rangeDays],
+  );
+  const voice = useSpeechVoice(locale);
+  const labels = {
+    en: [
+      "Market and variety",
+      "Listen",
+      "Stop",
+      "Sample price only",
+      "per kilogram",
+    ],
+    hi: [
+      "मंडी और किस्म",
+      "भाव सुनें",
+      "रोकें",
+      "यह सिर्फ़ नमूना है",
+      "प्रति किलो",
+    ],
+    mr: [
+      "बाजार आणि वाण",
+      "भाव ऐका",
+      "थांबा",
+      "हा फक्त नमुना आहे",
+      "प्रति किलो",
+    ],
+  }[locale];
 
   const latest = filtered[filtered.length - 1] ?? null;
   const priorChange = computePriorObservedChange(filtered);
@@ -95,25 +134,42 @@ export function RatesDashboard({
           role="status"
           className="flex items-start gap-3 rounded-2xl border border-accent/50 bg-accent/15 p-4 text-sm text-foreground"
         >
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <AlertTriangle
+            className="mt-0.5 h-5 w-5 shrink-0"
+            aria-hidden="true"
+          />
           <div>
             <p className="font-semibold">{dict.rates.demoBannerTitle}</p>
-            <p className="mt-0.5 text-foreground/85">{dict.rates.demoBannerBody}</p>
+            <p className="mt-0.5 text-foreground/85">
+              {dict.rates.demoBannerBody}
+            </p>
           </div>
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-          <label htmlFor="rates-crop" className="text-sm font-medium text-foreground">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="rates-crop"
+            className="text-sm font-medium text-foreground"
+          >
             {dict.rates.cropLabel}
           </label>
           <select
             id="rates-crop"
             value={selectedCrop}
-            onChange={(e) => setSelectedCrop(e.target.value)}
+            onChange={(e) => {
+              voice.stopSpeaking();
+              setSeries("");
+              setSelectedCrop(e.target.value);
+            }}
             className="min-h-[44px] w-full rounded-xl border border-border bg-background px-4 py-2 text-sm font-medium text-foreground sm:w-auto sm:min-w-[180px]"
           >
+            {!selectedCrop && (
+              <option disabled value="">
+                {dict.rates.cropLabel}
+              </option>
+            )}
             {crops.map((c) => (
               <option key={c.slug} value={c.slug}>
                 {c.names[locale]}
@@ -122,6 +178,24 @@ export function RatesDashboard({
           </select>
         </div>
 
+        <label className="grid min-w-0 flex-1 gap-1.5 text-sm font-medium">
+          {labels[0]}
+          <select
+            id="rates-market"
+            className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3"
+            value={active}
+            onChange={(e) => {
+              voice.stopSpeaking();
+              setSeries(e.target.value);
+            }}
+          >
+            {options.map(([key, row]) => (
+              <option key={key} value={key}>
+                {row.market}, {row.district}, {row.state} · {row.variety}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="grid grid-cols-2 gap-2 sm:flex">
           <Button
             variant={rangeDays === 7 ? "primary" : "secondary"}
@@ -142,6 +216,17 @@ export function RatesDashboard({
         </div>
       </div>
 
+      {!selectedCrop && (
+        <p role="status" className="rounded-2xl bg-weather-bg p-4 font-medium">
+          {
+            {
+              en: "No prices for that crop in this feed. Choose another crop or check eNAM.",
+              hi: "इस फसल के भाव नहीं मिले। दूसरी फसल चुनें या eNAM पर देखें।",
+              mr: "या पिकाचे भाव मिळाले नाहीत. दुसरे पीक निवडा किंवा eNAM वर पाहा.",
+            }[locale]
+          }
+        </p>
+      )}
       {latest ? (
         <div className="grid gap-4 sm:grid-cols-2">
           <Card>
@@ -152,8 +237,44 @@ export function RatesDashboard({
               <p className="text-3xl font-bold text-primary">
                 {formatInr(latest.modalPricePerQuintal, locale)}
               </p>
-              <span className="text-sm text-muted">/{dict.market.unitQuintal}</span>
-              {latest.isDemo ? <Badge variant="accent">{dict.market.demoBadge}</Badge> : null}
+              <span className="text-sm text-muted">
+                /{dict.market.unitQuintal}
+              </span>
+              {latest.isDemo ? (
+                <Badge variant="accent">{dict.market.demoBadge}</Badge>
+              ) : null}
+            </div>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <strong>
+                {formatInr(latest.modalPricePerQuintal / 100, locale)}{" "}
+                {labels[4]}
+              </strong>
+              {voice.ttsSupported && (
+                <button
+                  className="flex min-h-11 items-center gap-2 rounded-xl bg-weather-bg px-4 font-semibold text-primary"
+                  onClick={() =>
+                    voice.isSpeaking
+                      ? voice.stopSpeaking()
+                      : voice.speak(
+                          [
+                            latest.isDemo ? labels[3] : "",
+                            latest.cropNames[locale],
+                            latest.market,
+                            latest.variety,
+                            latest.sourceDate,
+                            formatInr(
+                              latest.modalPricePerQuintal / 100,
+                              locale,
+                            ),
+                            labels[4],
+                          ].join(" "),
+                        )
+                  }
+                >
+                  <Volume2 size={18} />
+                  {voice.isSpeaking ? labels[2] : labels[1]}
+                </button>
+              )}
             </div>
           </Card>
 
@@ -171,48 +292,64 @@ export function RatesDashboard({
         </div>
       ) : null}
 
-      <Card className="space-y-4">
-        <CardTitle>{dict.rates.title}</CardTitle>
-        <LazyRatesTrendChart
-          data={filtered}
-          minLabel={dict.rates.minLabel}
-          modalLabel={dict.rates.modalLabel}
-          maxLabel={dict.rates.maxLabel}
-        />
-      </Card>
+      {filtered.length > 1 && (
+        <Card className="space-y-4">
+          <CardTitle>{dict.rates.title}</CardTitle>
+          <LazyRatesTrendChart
+            data={filtered}
+            minLabel={dict.rates.minLabel}
+            modalLabel={dict.rates.modalLabel}
+            maxLabel={dict.rates.maxLabel}
+          />
+        </Card>
+      )}
 
-      <Card className="p-0 overflow-hidden">
-        <div className="overflow-x-auto px-4 py-4 sm:px-6">
-          <table className="w-full min-w-[420px] text-left text-sm">
-            <thead className="border-b border-border text-xs uppercase text-muted">
-              <tr>
-                <th className="whitespace-nowrap py-2 pr-3">{dict.rates.dateLabel}</th>
-                <th className="whitespace-nowrap py-2 pr-3">{dict.rates.marketLabel}</th>
-                <th className="whitespace-nowrap py-2 pr-3 text-right">{dict.rates.minLabel}</th>
-                <th className="whitespace-nowrap py-2 pr-3 text-right">{dict.rates.modalLabel}</th>
-                <th className="whitespace-nowrap py-2 text-right">{dict.rates.maxLabel}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/70">
-              {[...filtered].reverse().map((row) => (
-                <tr key={row.id}>
-                  <td className="whitespace-nowrap py-2.5 pr-3 text-foreground">{row.sourceDate}</td>
-                  <td className="py-2.5 pr-3 text-muted">{row.market}</td>
-                  <td className="whitespace-nowrap py-2.5 pr-3 text-right">
-                    {formatInr(row.minPricePerQuintal, locale)}
-                  </td>
-                  <td className="whitespace-nowrap py-2.5 pr-3 text-right font-semibold text-primary">
-                    {formatInr(row.modalPricePerQuintal, locale)}
-                  </td>
-                  <td className="whitespace-nowrap py-2.5 text-right">
-                    {formatInr(row.maxPricePerQuintal, locale)}
-                  </td>
+      {latest && (
+        <Card className="p-0 overflow-hidden">
+          <div className="overflow-x-auto px-4 py-4 sm:px-6">
+            <table className="w-full min-w-[420px] text-left text-sm">
+              <thead className="border-b border-border text-xs uppercase text-muted">
+                <tr>
+                  <th className="whitespace-nowrap py-2 pr-3">
+                    {dict.rates.dateLabel}
+                  </th>
+                  <th className="whitespace-nowrap py-2 pr-3">
+                    {dict.rates.marketLabel}
+                  </th>
+                  <th className="whitespace-nowrap py-2 pr-3 text-right">
+                    {dict.rates.minLabel}
+                  </th>
+                  <th className="whitespace-nowrap py-2 pr-3 text-right">
+                    {dict.rates.modalLabel}
+                  </th>
+                  <th className="whitespace-nowrap py-2 text-right">
+                    {dict.rates.maxLabel}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+              </thead>
+              <tbody className="divide-y divide-border/70">
+                {[...filtered].reverse().map((row) => (
+                  <tr key={row.id}>
+                    <td className="whitespace-nowrap py-2.5 pr-3 text-foreground">
+                      {row.sourceDate}
+                    </td>
+                    <td className="py-2.5 pr-3 text-muted">{row.market}</td>
+                    <td className="whitespace-nowrap py-2.5 pr-3 text-right">
+                      {formatInr(row.minPricePerQuintal, locale)}
+                    </td>
+                    <td className="whitespace-nowrap py-2.5 pr-3 text-right font-semibold text-primary">
+                      {formatInr(row.modalPricePerQuintal, locale)}
+                    </td>
+                    <td className="whitespace-nowrap py-2.5 text-right">
+                      {formatInr(row.maxPricePerQuintal, locale)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

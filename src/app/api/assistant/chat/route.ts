@@ -12,6 +12,7 @@ const chatSchema = z.object({
     .trim()
     .min(2, "Please enter a question.")
     .max(600, "Question is too long (max 600 characters)."),
+  previousQuestions: z.array(z.string().trim().min(2).max(600)).max(3).optional(),
   locale: z.enum(["en", "hi", "mr"]).default("en"),
 });
 

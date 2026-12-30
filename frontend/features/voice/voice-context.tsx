@@ -27,6 +27,8 @@ import {
 import { cn } from "@frontend/lib/utils/cn";
 
 export interface VoiceContextValue {
+  question: string;
+  clearQuestion: () => void;
   isPanelOpen: boolean;
   openPanel: () => void;
   closePanel: () => void;
@@ -61,7 +63,7 @@ const PANEL_COPY = {
     confirmOpen: "Open page",
     openAction: "Open",
     noMatch:
-      "Couldn’t match a page yet. Full natural-language AI commands will be enabled progressively.",
+      "Ask the farming assistant about this question.",
     askAi: "Ask AI Assistant instead",
     unsupported:
       "Microphone input is not supported in this browser. Type your request below.",
@@ -113,6 +115,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
 
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [chatbotMicActive, setChatbotMicActive] = useState(false);
+  const [question, setQuestion] = useState("");
   const [transcript, setTranscript] = useState("");
   const [pendingMatch, setPendingMatch] = useState<VoiceNavMatch | null>(null);
   const [noMatch, setNoMatch] = useState(false);
@@ -122,6 +125,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   const closePanel = useCallback(() => {
     voice.stopListening();
     setIsPanelOpen(false);
+    setTranscript("");
     setPendingMatch(null);
     setNoMatch(false);
   }, [voice]);
@@ -157,7 +161,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     const clean = raw.trim();
     if (!clean) return;
     setNoMatch(false);
-    const match = parseVoiceNavCommand(clean);
+    const match = parseVoiceNavCommand(clean, locale);
     if (match) {
       setPendingMatch(match);
     } else {
@@ -196,11 +200,14 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   function handleAskAssistant() {
     const q = transcript.trim();
     closePanel();
-    router.push(q ? `/assistant?q=${encodeURIComponent(q)}` : "/assistant");
+    setQuestion(q);
+    router.push("/assistant");
   }
 
   const value = useMemo<VoiceContextValue>(
     () => ({
+      question,
+      clearQuestion: () => setQuestion(""),
       isPanelOpen,
       openPanel,
       closePanel,
@@ -210,6 +217,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       sttSupported: voice.sttSupported,
     }),
     [
+      question,
       isPanelOpen,
       openPanel,
       closePanel,
@@ -233,7 +241,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
             if (e.target === e.currentTarget) closePanel();
           }}
         >
-          <div className="w-full max-w-lg rounded-3xl border border-border bg-surface p-5 shadow-2xl sm:p-6">
+          <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-border bg-surface p-5 shadow-2xl sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span
@@ -309,6 +317,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
                 </label>
                 <textarea
                   id="universal-voice-input"
+                  maxLength={600}
                   rows={2}
                   value={transcript}
                   onChange={(e) => {
@@ -383,13 +392,14 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
                 </div>
               ) : null}
 
-              {noMatch ? (
+              {noMatch || pendingMatch ? (
                 <div className="rounded-2xl border border-border bg-background p-3.5 text-sm text-muted">
-                  <p>{copy.noMatch}</p>
+                  {noMatch && <p>{copy.noMatch}</p>}
                   <button
                     type="button"
+                    disabled={transcript.trim().length < 2 || transcript.length > 600}
                     onClick={handleAskAssistant}
-                    className="mt-2 inline-flex min-h-[38px] items-center gap-1.5 font-semibold text-primary hover:underline"
+                    className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-primary hover:underline"
                   >
                     {copy.askAi}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -71,11 +71,17 @@ export async function fetchOpenMeteoForecast(params: {
     const maxs = daily?.temperature_2m_max ?? [];
     const probs = daily?.precipitation_probability_max ?? [];
 
+    if (!times.length || times.slice(0, 7).some((_, i) =>
+      !Number.isFinite(mins[i]) || !Number.isFinite(maxs[i]) || !Number.isFinite(probs[i])
+    )) {
+      return { ok: false, code: "WEATHER_UNAVAILABLE", message: "Incomplete daily forecast." };
+    }
+
     const forecastDays = times.slice(0, 7).map((date, idx) => ({
       date,
-      tempMinC: typeof mins[idx] === "number" ? Math.round(mins[idx]!) : Math.round(current.temperature_2m!),
-      tempMaxC: typeof maxs[idx] === "number" ? Math.round(maxs[idx]!) : Math.round(current.temperature_2m!),
-      precipitationProbPct: typeof probs[idx] === "number" ? Math.round(probs[idx]!) : 0,
+      tempMinC: Math.round(mins[idx]!),
+      tempMaxC: Math.round(maxs[idx]!),
+      precipitationProbPct: Math.round(probs[idx]!),
     }));
 
     return {
@@ -87,7 +93,7 @@ export async function fetchOpenMeteoForecast(params: {
         humidityPct: Math.round(current.relative_humidity_2m),
         windKmh: Math.round(current.wind_speed_10m),
         precipitationProbPct: Math.round(
-          current.precipitation_probability ?? forecastDays[0]?.precipitationProbPct ?? 0,
+          current.precipitation_probability ?? forecastDays[0]!.precipitationProbPct,
         ),
         fetchedAt: new Date().toISOString(),
         daily: forecastDays,

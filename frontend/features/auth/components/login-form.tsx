@@ -10,7 +10,7 @@ import { signInAction } from "@backend/features/auth/actions";
 import { SupabaseNotConfiguredNotice } from "@frontend/features/auth/components/auth-notice";
 import { useI18n } from "@frontend/i18n/provider";
 
-export function LoginForm({ configured }: { configured: boolean }) {
+export function LoginForm({ configured, fromSell }: { configured: boolean; fromSell: boolean }) {
   const router = useRouter();
   const { dict } = useI18n();
   const [isPending, startTransition] = useTransition();
@@ -30,7 +30,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
         if (result.fieldErrors) setFieldErrors(result.fieldErrors);
         return;
       }
-      router.push("/account");
+      router.replace(fromSell ? "/sell" : "/account");
       router.refresh();
     });
   }
@@ -102,7 +102,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
       <p className="text-center text-sm text-muted">
         {dict.auth.noAccountPrompt}{" "}
         <Link
-          href="/signup"
+          href={fromSell ? "/signup?from=sell" : "/signup"}
           className="font-semibold text-primary underline-offset-4 hover:underline"
         >
           {dict.auth.goToSignUp}

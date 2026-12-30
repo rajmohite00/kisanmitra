@@ -73,7 +73,7 @@ export function AssistantChat({ configured }: { configured: boolean }) {
   const autoAskedRef = useRef(false);
 
   const voice = useSpeechVoice(locale);
-  const { setChatbotMicActive } = useVoiceContext();
+  const { setChatbotMicActive, question, clearQuestion } = useVoiceContext();
 
   useEffect(() => {
     setChatbotMicActive(voice.isListening);
@@ -81,13 +81,13 @@ export function AssistantChat({ configured }: { configured: boolean }) {
   }, [voice.isListening, setChatbotMicActive]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (entries.length || loading) endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [entries.length, loading]);
 
   const askQuestion = useCallback(
     async (questionText: string) => {
       const trimmed = questionText.trim();
-      if (!trimmed || loading) return;
+      if (trimmed.length < 2 || loading) return;
 
       setLoading(true);
       setPendingQuestion(trimmed);
@@ -99,13 +99,14 @@ export function AssistantChat({ configured }: { configured: boolean }) {
         const res = await fetch("/api/assistant/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: trimmed, locale }),
+          body: JSON.stringify({ question: trimmed, locale, previousQuestions: entries.slice(-3).map(e => e.question) }),
         });
         const json = (await res.json()) as
           | AssistantReply
           | { ok: false; message: string };
 
         if (!res.ok || !json.ok) {
+          setInput(value => value || trimmed);
           setErrorMessage(json.ok ? dict.common.errorTitle : json.message);
           return;
         }
@@ -120,16 +121,26 @@ export function AssistantChat({ configured }: { configured: boolean }) {
           },
         ]);
       } catch {
+        setInput(value => value || trimmed);
         setErrorMessage(dict.common.errorDescription);
       } finally {
         setLoading(false);
         setPendingQuestion(null);
       }
     },
-    [dict.common.errorDescription, dict.common.errorTitle, loading, locale],
+    [dict.common.errorDescription, dict.common.errorTitle, entries, loading, locale],
   );
 
-  // If routed from the Universal Voice Panel with ?q=..., ask it once cleanly
+  // Keep spoken questions out of URLs, browser history and access logs.
+  useEffect(() => {
+    if (question && !loading && !autoAskedRef.current) {
+      autoAskedRef.current = true;
+      clearQuestion();
+      void askQuestion(question);
+    }
+  }, [question, clearQuestion, loading, askQuestion]);
+
+  // Preserve existing deep links.
   useEffect(() => {
     if (initialQuery && !autoAskedRef.current) {
       autoAskedRef.current = true;
@@ -181,7 +192,7 @@ export function AssistantChat({ configured }: { configured: boolean }) {
           {entries.length > 0 ? (
             <button
               type="button"
-              onClick={handleReset}
+              aria-label={copy.newChat} disabled={loading} onClick={handleReset}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-heading transition-colors hover:bg-background sm:text-sm"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -200,7 +211,7 @@ export function AssistantChat({ configured }: { configured: boolean }) {
       </div>
 
       {/* Scrollable Conversation Area */}
-      <div className="flex-1 overflow-y-auto bg-background/60 px-4 py-5 sm:px-6">
+      <div className="flex-1 overflow-y-auto [overflow-wrap:anywhere] bg-background/60 px-4 py-5 sm:px-6">
         {!configured ? (
           <div
             role="status"
@@ -215,7 +226,7 @@ export function AssistantChat({ configured }: { configured: boolean }) {
         ) : null}
 
         {entries.length === 0 && !loading ? (
-          <div className="mx-auto flex h-full max-w-lg flex-col items-center justify-center py-6 text-center">
+          <div className="mx-auto flex min-h-full max-w-lg flex-col items-center justify-center py-6 text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-weather-bg text-primary">
               <BrandLeafIcon className="h-7 w-8 text-primary" />
             </span>
@@ -271,7 +282,7 @@ export function AssistantChat({ configured }: { configured: boolean }) {
                               ? voice.stopSpeaking()
                               : voice.speak(entry.reply.answer)
                           }
-                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-border bg-card-cream px-3 text-xs font-semibold text-heading transition-colors hover:border-primary/40 hover:bg-weather-bg"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-card-cream px-3 text-xs font-semibold text-heading transition-colors hover:border-primary/40 hover:bg-weather-bg"
                         >
                           {voice.isSpeaking ? (
                             <>
@@ -304,7 +315,7 @@ export function AssistantChat({ configured }: { configured: boolean }) {
                           <Link
                             key={c.id}
                             href={c.href}
-                            className="inline-flex min-h-[32px] items-center rounded-lg border border-primary/20 bg-weather-bg px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/10"
+                            className="inline-flex min-h-[44px] items-center rounded-lg border border-primary/20 bg-weather-bg px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/10"
                           >
                             {c.title}
                           </Link>

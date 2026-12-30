@@ -21,12 +21,12 @@ export function BrandLogo({ className }: { className?: string }) {
     <Link
       href="/"
       className={cn(
-        "inline-flex min-h-[44px] items-center gap-2 rounded-xl pr-1 focus-visible:outline-primary",
+        "inline-flex min-h-[44px] items-center gap-1 rounded-xl pr-1 focus-visible:outline-primary",
         className,
       )}
     >
       <BrandLeafIcon className="h-6 w-7 text-primary" />
-      <span className="font-serif text-xl font-bold tracking-tight text-heading sm:text-[23px]">
+      <span className="font-serif text-xl max-[359px]:text-base font-bold tracking-tight text-heading sm:text-[23px]">
         {BRAND.name}
       </span>
     </Link>

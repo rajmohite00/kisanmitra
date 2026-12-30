@@ -113,3 +113,20 @@ export function computePriorObservedChange(
     priorDate: previous.sourceDate,
   };
 }
+
+// Only compare the same crop, market, variety and data source.
+export function mandiSeriesKey(row: MandiObservation) {
+  return JSON.stringify([row.cropSlug, row.state, row.district, row.market, row.variety, row.isDemo]);
+}
+
+export function mandiHistory(rows: MandiObservation[], key: string, days: 7 | 30) {
+  const byDate = new Map<string, MandiObservation>();
+  for (const row of rows) {
+    if (mandiSeriesKey(row) === key) byDate.set(row.sourceDate, row);
+  }
+  const sorted = [...byDate.values()].sort((a, b) => a.sourceDate.localeCompare(b.sourceDate));
+  const latest = sorted.at(-1);
+  if (!latest) return [];
+  const cutoff = Date.parse(latest.sourceDate) - (days - 1) * 86400000;
+  return sorted.filter(row => Date.parse(row.sourceDate) >= cutoff);
+}

@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "en-IN",
     icons: [
       {
-        src: "/images/hero-fields.svg",
+        src: "/icon.svg",
         sizes: "any",
         type: "image/svg+xml",
       },

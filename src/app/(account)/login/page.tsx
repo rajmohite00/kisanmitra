@@ -1,10 +1,15 @@
 import { isSupabaseConfigured } from "@backend/supabase/config";
 import { LoginForm } from "@frontend/features/auth/components/login-form";
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string }>;
+}) {
+  const fromSell = (await searchParams).from === "sell";
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <LoginForm configured={isSupabaseConfigured()} />
+      <LoginForm fromSell={fromSell} configured={isSupabaseConfigured()} />
     </div>
   );
 }

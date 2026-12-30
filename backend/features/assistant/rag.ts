@@ -1,3 +1,4 @@
+import { detectCropSlug, mentions } from "@backend/domain/crop-query";
 import type { SupportedLocale } from "@frontend/lib/config/brand";
 import { CROP_GUIDES } from "@backend/data/guides-catalog";
 import { GOVERNMENT_SCHEMES } from "@backend/data/schemes-catalog";
@@ -24,15 +25,6 @@ export interface RagResult {
   suggestedVideoSearch: { title: string; url: string } | null;
 }
 
-const CROP_SYNONYMS: Record<string, string[]> = {
-  onion: ["onion", "kanda", "pyaz", "pyaaz", "प्याज", "प्याज़", "कांदा"],
-  wheat: ["wheat", "gehu", "gahu", "gehun", "गेहूं", "गेहूँ", "गहू"],
-  soybean: ["soybean", "soya", "soyabean", "सोयाबीन"],
-  tomato: ["tomato", "tamatar", "टमाटर", "टोमॅटो"],
-  cotton: ["cotton", "kapas", "kapus", "कपास", "कापूस"],
-  rice: ["rice", "paddy", "dhan", "chawal", "bhat", "tandul", "धान", "चावल", "भात", "तांदूळ"],
-};
-
 const SCHEME_KEYWORDS = [
   "scheme",
   "yojana",
@@ -46,13 +38,24 @@ const SCHEME_KEYWORDS = [
   "बीमा",
   "विमा",
   "पीएम",
-  "किसान",
+  "पीएम किसान",
+  "pm kisan",
 ];
 
 const RATE_KEYWORDS = [
   "mandi",
   "rate",
+  "rates",
+  "daam",
+  "दाम",
+  "क़ीमत",
+  "कीमत",
+  "मंडीभाव",
+  "भावाचा",
+  "किंमत",
   "price",
+  "prices",
+  "bhaav",
   "bhav",
   "bazaar",
   "market",
@@ -62,39 +65,55 @@ const RATE_KEYWORDS = [
   "बाजारभाव",
 ];
 
+const stageTopics = [
+  {
+    match:
+      /harvest|curing|cure|storag|drying|sukh|katai|काढणी|कटाई|सुखा|भंडार|साठव|सुकव|कापणी|तोड़|तोडणी/,
+    ids: ["harvest", "pick", "crate", "care"],
+  },
+  {
+    match: /irrigat|water|paani|pani|sinchai|पानी|पाणी|सिंच|नमी|ओलावा/,
+    ids: ["water", "care"],
+  },
+  {
+    match: /seed|sow|soil|planting|माती|मिट्टी|बुवाई|पेरणी|बीज|रोप/,
+    ids: ["soil", "sow", "prep", "nursery"],
+  },
+  { match: /flower|pod|फूल|फुलोरा|शेंग/, ids: ["pod"] },
+];
+
 export function routeFarmingQuery(query: string): KnowledgeRoute {
   const q = query.trim().toLowerCase();
-  if (SCHEME_KEYWORDS.some((kw) => q.includes(kw))) return "schemes";
-  if (RATE_KEYWORDS.some((kw) => q.includes(kw))) return "rates";
-  for (const synonyms of Object.values(CROP_SYNONYMS)) {
-    if (synonyms.some((syn) => q.includes(syn))) return "guides";
-  }
-  return "general";
-}
-
-function detectCropSlug(query: string): string | null {
-  const q = query.trim().toLowerCase();
-  for (const [slug, synonyms] of Object.entries(CROP_SYNONYMS)) {
-    if (synonyms.some((syn) => q.includes(syn))) return slug;
-  }
-  return null;
+  if (SCHEME_KEYWORDS.some((kw) => mentions(q, kw))) return "schemes";
+  if (RATE_KEYWORDS.some((kw) => mentions(q, kw))) return "rates";
+  return detectCropSlug(q) ? "guides" : "general";
 }
 
 export function retrieveRelevantKnowledge(
   query: string,
   locale: SupportedLocale,
+  previousQuestions: string[] = [],
 ): RagResult {
   const q = query.trim().toLowerCase();
-  const route = routeFarmingQuery(q);
-  const cropSlug = detectCropSlug(q);
+  const intent = routeFarmingQuery(q);
+  const topic = stageTopics.find((t) => t.match.test(q));
+  const cropSlug =
+    detectCropSlug(q) ??
+    (topic && intent === "general"
+      ? previousQuestions.slice(-3).reverse().map(detectCropSlug).find(Boolean)
+      : null);
+  const route = cropSlug && intent === "general" ? "guides" : intent;
   const citations: RetrievedCitation[] = [];
 
   if (route === "schemes" || q.includes("card")) {
     for (const scheme of GOVERNMENT_SCHEMES) {
       let score = 0.4;
-      if (q.includes(scheme.slug) || q.includes(scheme.title.en.toLowerCase())) {
+      if (
+        q.includes(scheme.slug) ||
+        q.includes(scheme.title.en.toLowerCase())
+      ) {
         score = 0.95;
-      } else if (SCHEME_KEYWORDS.some((kw) => q.includes(kw))) {
+      } else if (SCHEME_KEYWORDS.some((kw) => mentions(q, kw))) {
         score = 0.72;
       }
       citations.push({
@@ -108,21 +127,41 @@ export function retrieveRelevantKnowledge(
     }
   }
 
-  if (route === "guides" || cropSlug) {
+  if (route === "guides") {
     for (const guide of CROP_GUIDES) {
       if (cropSlug && guide.slug !== cropSlug) continue;
-      const firstStage = guide.stages[0];
+      const stage = guide.stages.find((s) => topic?.ids.includes(s.id));
       citations.push({
         id: `guide-${guide.slug}`,
         title: guide.name[locale],
-        snippet: firstStage
-          ? `${firstStage.title[locale]}: ${firstStage.summary[locale]}`
+        snippet: stage
+          ? `${stage.title[locale]}: ${stage.summary[locale]}`
           : guide.overview[locale],
         href: `/guide/${guide.slug}`,
         sourceName: guide.sourceName,
         score: cropSlug === guide.slug ? 0.92 : 0.65,
       });
     }
+  }
+
+  if (
+    route === "general" &&
+    /\b(weather|rain|mausam|barish|baarish|paus)\b|मौसम|हवामान|पाऊस|बारिश|वर्षा/u.test(
+      q,
+    )
+  ) {
+    citations.push({
+      id: "weather",
+      href: "/weather",
+      sourceName: "Open-Meteo",
+      score: 0.9,
+      title: { en: "Weather", hi: "मौसम", mr: "हवामान" }[locale],
+      snippet: {
+        en: "Choose a district on the weather page to check rain chances for the next seven days.",
+        hi: "अगले सात दिन बारिश की संभावना देखने के लिए मौसम पेज पर अपना ज़िला चुनें।",
+        mr: "पुढील सात दिवस पावसाची शक्यता पाहण्यासाठी हवामान पानावर जिल्हा निवडा.",
+      }[locale],
+    });
   }
 
   if (route === "rates") {
@@ -140,7 +179,7 @@ export function retrieveRelevantKnowledge(
           : locale === "mr"
             ? "KisanMitra बाजारभाव पानावर किमान, मॉडेल आणि कमाल संदर्भ दर पाहा."
             : "Check min, modal, and max reference rates on the KisanMitra Mandi Rates page.",
-      href: "/rates",
+      href: cropSlug ? `/rates?crop=${cropSlug}` : "/rates",
       sourceName: "KisanMitra /rates",
       score: 0.85,
     });
@@ -152,7 +191,9 @@ export function retrieveRelevantKnowledge(
     topScore >= 0.8 ? "high" : topScore >= 0.6 ? "medium" : "low";
 
   const matchedVideo =
-    VIDEO_SEARCH_TOPICS.find((v) => cropSlug && v.cropSlug === cropSlug) ??
+    VIDEO_SEARCH_TOPICS.find(
+      (v) => route === "guides" && cropSlug && v.cropSlug === cropSlug,
+    ) ??
     (route === "schemes"
       ? VIDEO_SEARCH_TOPICS.find((v) => v.topic === "schemes")
       : undefined);
