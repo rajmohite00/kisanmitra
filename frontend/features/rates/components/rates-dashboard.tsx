@@ -60,13 +60,23 @@ export function RatesDashboard({
       : (crops[0]?.slug ?? ""),
   );
   const [rangeDays, setRangeDays] = useState<7 | 30>(30);
+  const [selectedState, setSelectedState] = useState("");
 
   const { pinned, toggle, failed } = useMarkets();
   const [series, setSeries] = useState(requestedSeries ?? "");
+  const availableStates = useMemo(() => {
+    const set = new Set<string>();
+    for (const row of observations) {
+      if (row.cropSlug === selectedCrop && row.state) set.add(row.state);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [observations, selectedCrop]);
+
   const options = useMemo(() => {
     const byMarket = new Map<string, MandiObservation>();
     for (const row of observations) {
       if (row.cropSlug !== selectedCrop) continue;
+      if (selectedState && row.state !== selectedState) continue;
       const key = mandiSeriesKey(row);
       if ((byMarket.get(key)?.sourceDate ?? "") < row.sourceDate)
         byMarket.set(key, row);
@@ -74,7 +84,7 @@ export function RatesDashboard({
     return [...byMarket].sort(([, a], [, b]) =>
       b.sourceDate.localeCompare(a.sourceDate),
     );
-  }, [observations, selectedCrop]);
+  }, [observations, selectedCrop, selectedState]);
   const stale = !!series && !options.some(([key]) => key === series);
   const active = stale ? "" : series || options[0]?.[0] || "";
   const saved = pinned.includes(active);
@@ -173,6 +183,7 @@ export function RatesDashboard({
             onChange={(e) => {
               voice.stopSpeaking();
               setSeries("");
+              setSelectedState("");
               setSelectedCrop(e.target.value);
             }}
             className="min-h-[44px] w-full rounded-xl border border-border bg-background px-4 py-2 text-sm font-medium text-foreground sm:w-auto sm:min-w-[180px]"
@@ -185,6 +196,32 @@ export function RatesDashboard({
             {crops.map((c) => (
               <option key={c.slug} value={c.slug}>
                 {c.names[locale]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="rates-state"
+            className="text-sm font-medium text-foreground"
+          >
+            {dict.market.stateLabel}
+          </label>
+          <select
+            id="rates-state"
+            value={selectedState}
+            onChange={(e) => {
+              voice.stopSpeaking();
+              setSeries("");
+              setSelectedState(e.target.value);
+            }}
+            className="min-h-[44px] w-full rounded-xl border border-border bg-background px-4 py-2 text-sm font-medium text-foreground sm:w-auto sm:min-w-[160px]"
+          >
+            <option value="">{dict.market.allStates}</option>
+            {availableStates.map((st) => (
+              <option key={st} value={st}>
+                {localizeState(st, locale)}
               </option>
             ))}
           </select>

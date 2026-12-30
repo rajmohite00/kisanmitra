@@ -105,20 +105,45 @@ export async function getMandiObservations(): Promise<MandiFeedResult> {
   const timer = setTimeout(() => controller.abort(), 8000);
 
   try {
-    const url = `https://api.data.gov.in/resource/${encodeURIComponent(resourceId)}?api-key=${encodeURIComponent(apiKey)}&format=json&limit=120`;
-    const response = await fetch(url, {
-      signal: controller.signal,
-      next: { revalidate: 1800 },
-    });
+    const baseUrl = `https://api.data.gov.in/resource/${encodeURIComponent(resourceId)}?api-key=${encodeURIComponent(apiKey)}&format=json`;
+    const [allRes, mhRes] = await Promise.all([
+      fetch(`${baseUrl}&limit=300`, {
+        signal: controller.signal,
+        next: { revalidate: 1800 },
+      }),
+      fetch(`${baseUrl}&filters%5Bstate%5D=Maharashtra&limit=200`, {
+        signal: controller.signal,
+        next: { revalidate: 1800 },
+      }).catch(() => null),
+    ]);
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+    if (!allRes.ok) {
+      throw new Error(`HTTP ${allRes.status}`);
     }
 
-    const payload = (await response.json()) as {
+    const allPayload = (await allRes.json()) as {
       records?: Array<Record<string, unknown>>;
     };
-    const records = payload.records ?? [];
+    const mhPayload =
+      mhRes && mhRes.ok
+        ? ((await mhRes.json()) as { records?: Array<Record<string, unknown>> })
+        : { records: [] };
+
+    const seenKeys = new Set<string>();
+    const records: Array<Record<string, unknown>> = [];
+    for (const rec of [...(mhPayload.records ?? []), ...(allPayload.records ?? [])]) {
+      const k = [
+        readField(rec, "commodity", "Commodity").toLowerCase(),
+        readField(rec, "state", "State").toLowerCase(),
+        readField(rec, "district", "District").toLowerCase(),
+        readField(rec, "market", "Market").toLowerCase(),
+        readField(rec, "variety", "Variety").toLowerCase(),
+        readField(rec, "arrival_date", "Arrival_Date"),
+      ].join("|");
+      if (seenKeys.has(k)) continue;
+      seenKeys.add(k);
+      records.push(rec);
+    }
     const parsed: MandiObservation[] = [];
 
     for (let i = 0; i < records.length; i++) {

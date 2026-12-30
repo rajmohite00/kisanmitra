@@ -61,6 +61,23 @@ const PLACE_MAP: Record<string, { hi: string; mr: string }> = {
   kolkata: { hi: "कोलकाता", mr: "कोलकाता" },
   delhi: { hi: "दिल्ली", mr: "दिल्ली" },
   azadpur: { hi: "आज़ादपुर", mr: "आझादपूर" },
+  prakasam: { hi: "प्रकाशम", mr: "प्रकाशम" },
+  krishna: { hi: "कृष्णा", mr: "कृष्णा" },
+  hanumangarh: { hi: "हनुमानगढ़", mr: "हनुमानगड" },
+  baramati: { hi: "बारामती", mr: "बारामती" },
+  karad: { hi: "कराड", mr: "कराड" },
+  malegaon: { hi: "मालेगाँव", mr: "मालेगाव" },
+  yeola: { hi: "येवला", mr: "येवला" },
+  niphad: { hi: "निफाड", mr: "निफाड" },
+  sinnar: { hi: "सिन्नर", mr: "सिन्नर" },
+  sangamner: { hi: "संगमनेर", mr: "संगमनेर" },
+  rahuri: { hi: "राहुरी", mr: "राहुरी" },
+  shrirampur: { hi: "श्रीरामपुर", mr: "श्रीरामपूर" },
+  jalna: { hi: "जालना", mr: "जालना" },
+  latur: { hi: "लातूर", mr: "लातूर" },
+  nanded: { hi: "नांदेड़", mr: "नांदेड" },
+  dhule: { hi: "धुले", mr: "धुळे" },
+  pandharpur: { hi: "पंढरपुर", mr: "पंढरपूर" },
 };
 
 const VARIETY_MAP: Record<string, { hi: string; mr: string }> = {
@@ -77,6 +94,11 @@ const VARIETY_MAP: Record<string, { hi: string; mr: string }> = {
   small: { hi: "छोटा", mr: "लहान" },
   nasik: { hi: "नासिक", mr: "नाशिक" },
   nashik: { hi: "नासिक", mr: "नाशिक" },
+  basmati: { hi: "बासमती", mr: "बासमती" },
+  faq: { hi: "सामान्य", mr: "साधारण" },
+  sona: { hi: "सोना", mr: "सोना" },
+  pole: { hi: "पोल", mr: "पोल" },
+  summer: { hi: "गर्मी", mr: "उन्हाळी" },
 };
 
 export function localizeState(name: string, locale: SupportedLocale): string {
@@ -87,15 +109,24 @@ export function localizeState(name: string, locale: SupportedLocale): string {
 
 export function localizePlace(name: string, locale: SupportedLocale): string {
   if (locale === "en" || !name) return name;
-  const key = name.trim().toLowerCase();
-  if (PLACE_MAP[key]) return PLACE_MAP[key]![locale];
-  // Handle common suffixes like "Pune APMC" or "Lasalgaon(Niphad)"
-  for (const [k, val] of Object.entries(PLACE_MAP)) {
-    if (key.startsWith(`${k} `) || key.startsWith(`${k}(`)) {
-      return name.replace(new RegExp(`^${k}`, "i"), val[locale]);
+  let out = name.trim();
+  const key = out.toLowerCase();
+  if (PLACE_MAP[key]) {
+    out = PLACE_MAP[key]![locale];
+  } else {
+    for (const [k, val] of Object.entries(PLACE_MAP)) {
+      if (key.startsWith(`${k} `) || key.startsWith(`${k}(`)) {
+        out = out.replace(new RegExp(`^${k}`, "i"), val[locale]);
+        break;
+      }
     }
   }
-  return name;
+  if (locale === "mr") {
+    out = out.replace(/\bAPMC\b/gi, "बाजार समिती");
+  } else if (locale === "hi") {
+    out = out.replace(/\bAPMC\b/gi, "मंडी");
+  }
+  return out;
 }
 
 export function localizeVariety(name: string, locale: SupportedLocale): string {
