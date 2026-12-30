@@ -8,6 +8,8 @@ import {
   ArrowRight,
   CheckCircle2,
   ImagePlus,
+  Mic,
+  MicOff,
   Trash2,
   TrendingUp,
 } from "lucide-react";
@@ -16,6 +18,8 @@ import { Button, buttonClasses } from "@frontend/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
 import { Input } from "@frontend/components/ui/input";
 import { useI18n } from "@frontend/i18n/provider";
+import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
+import { useVoiceContext } from "@frontend/features/voice/voice-context";
 import { createListingAction } from "@backend/features/marketplace/actions";
 import {
   formatInr,
@@ -89,6 +93,13 @@ export function SellCropWizard({
   const [aiParsing, setAiParsing] = useState(false);
   const [aiFillStatus, setAiFillStatus] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const voice = useSpeechVoice(locale);
+  const { setChatbotMicActive } = useVoiceContext();
+
+  useEffect(() => {
+    setChatbotMicActive(voice.isListening);
+    return () => setChatbotMicActive(false);
+  }, [voice.isListening, setChatbotMicActive]);
 
   async function applySmartFill(textToParse: string) {
     const clean = textToParse.trim();
@@ -476,17 +487,62 @@ export function SellCropWizard({
           <div className="space-y-4">
             <div className="space-y-2.5 rounded-2xl border border-primary/25 bg-primary/5 p-4">
               <p className="text-sm font-semibold text-foreground">
-                Smart Fill (Voice or Text — Marathi / Hindi / English)
+                {locale === "mr"
+                  ? "बोलून किंवा लिहून भरा (मराठी / हिंदी / English)"
+                  : locale === "hi"
+                    ? "बोलकर या लिखकर ऑटो-भरें (हिंदी / मराठी / English)"
+                    : "Smart Fill (Voice or Text — Marathi / Hindi / English)"}
               </p>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                   type="text"
                   value={voiceInput}
                   onChange={(e) => setVoiceInput(e.target.value)}
-                  placeholder='e.g. "onion 1 kg bechna hai" / "5 क्विंटल कांदा 2500 रुपये"'
+                  placeholder={
+                    locale === "mr"
+                      ? 'उदा. "मला 10 किलो कांदा विकायचा आहे"'
+                      : locale === "hi"
+                        ? 'जैसे "मुझे 10 किलो कांदा बेचना है"'
+                        : 'e.g. "sell 10 kg onion at 25 rupees"'
+                  }
                   className="min-h-[44px] flex-1 rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground placeholder:text-muted/80"
                 />
                 <div className="flex gap-2">
+                  {voice.sttSupported ? (
+                    <Button
+                      type="button"
+                      variant={voice.isListening ? "danger" : "secondary"}
+                      size="md"
+                      onClick={() => {
+                        if (voice.isListening) {
+                          voice.stopListening();
+                          return;
+                        }
+                        setAiFillStatus(null);
+                        voice.startListening(
+                          (liveText) => setVoiceInput(liveText),
+                          {
+                            onFinal: (finalText) => {
+                              setVoiceInput(finalText);
+                              void applySmartFill(finalText);
+                            },
+                          },
+                        );
+                      }}
+                    >
+                      {voice.isListening ? (
+                        <>
+                          <MicOff className="h-4 w-4" aria-hidden="true" />
+                          {dict.voice.micStop}
+                        </>
+                      ) : (
+                        <>
+                          <Mic className="h-4 w-4" aria-hidden="true" />
+                          {dict.voice.micStart}
+                        </>
+                      )}
+                    </Button>
+                  ) : null}
                   <Button
                     type="button"
                     variant="primary"
@@ -494,10 +550,30 @@ export function SellCropWizard({
                     disabled={aiParsing || !voiceInput.trim()}
                     onClick={() => void applySmartFill(voiceInput)}
                   >
-                    {aiParsing ? "Filling..." : "Smart Fill"}
+                    {aiParsing
+                      ? locale === "mr"
+                        ? "भरत आहे…"
+                        : locale === "hi"
+                          ? "भर रहे हैं…"
+                          : "Filling…"
+                      : locale === "mr"
+                        ? "ऑटो भरा"
+                        : locale === "hi"
+                          ? "ऑटो भरें"
+                          : "Smart Fill"}
                   </Button>
                 </div>
               </div>
+              {voice.isListening ? (
+                <p role="status" className="text-xs font-semibold text-primary">
+                  {dict.voice.listening}
+                </p>
+              ) : null}
+              {voice.voiceError ? (
+                <p role="alert" className="text-xs text-danger">
+                  {voice.voiceError}
+                </p>
+              ) : null}
               {aiFillStatus ? (
                 <p role="status" className="text-xs font-semibold text-primary">
                   {aiFillStatus}

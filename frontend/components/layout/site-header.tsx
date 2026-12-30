@@ -182,7 +182,7 @@ export function SiteHeader() {
             {learnOpen ? (
               <div
                 role="menu"
-                className="absolute left-0 mt-2 w-56 rounded-xl border border-border bg-surface p-1.5 shadow-lg"
+                className="km-animate-pop absolute left-0 mt-2 w-56 rounded-xl border border-border bg-surface p-1.5 shadow-lg"
               >
                 {learnItems.map((item) => {
                   const Icon = item.icon;
@@ -190,7 +190,9 @@ export function SiteHeader() {
                     <Link
                       key={item.href}
                       href={item.href}
+                      prefetch={true}
                       role="menuitem"
+                      onClick={() => setLearnOpen(false)}
                       className={cn(
                         "flex min-h-[42px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                         pathname.startsWith(item.href)
@@ -260,7 +262,7 @@ export function SiteHeader() {
               {accountOpen ? (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-52 rounded-xl border border-border bg-surface p-1.5 shadow-lg"
+                  className="km-animate-pop absolute right-0 mt-2 w-52 rounded-xl border border-border bg-surface p-1.5 shadow-lg"
                 >
                   {accountItems.map((item) => {
                     const Icon = item.icon;
@@ -268,7 +270,9 @@ export function SiteHeader() {
                       <Link
                         key={item.href}
                         href={item.href}
+                        prefetch={true}
                         role="menuitem"
+                        onClick={() => setAccountOpen(false)}
                         className="flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-card-cream"
                       >
                         <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -300,11 +304,13 @@ export function SiteHeader() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen ? (
-        <div className="max-h-[75dvh] overflow-y-auto border-t border-border bg-surface px-4 py-3 shadow-lg lg:hidden">
+        <div className="km-animate-drawer max-h-[75dvh] overflow-y-auto border-t border-border bg-surface px-4 py-3 shadow-lg lg:hidden">
           {isSignedIn === false ? (
             <div className="mb-3 grid grid-cols-2 gap-2 border-b border-border pb-3">
               <Link
                 href="/login"
+                prefetch={true}
+                onClick={() => setMobileMenuOpen(false)}
                 className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] bg-primary-button px-3 text-sm font-semibold text-white"
               >
                 <LogIn className="h-4 w-4" aria-hidden="true" />
@@ -312,6 +318,8 @@ export function SiteHeader() {
               </Link>
               <Link
                 href="/signup"
+                prefetch={true}
+                onClick={() => setMobileMenuOpen(false)}
                 className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-border bg-card-cream px-3 text-sm font-semibold text-heading"
               >
                 {LABELS.signup[locale]}
@@ -332,7 +340,9 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-card-cream"
+                  prefetch={true}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors active:scale-[0.99] hover:bg-card-cream"
                 >
                   <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
                   {item.label}
@@ -346,7 +356,9 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-card-cream"
+                  prefetch={true}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors active:scale-[0.99] hover:bg-card-cream"
                 >
                   <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
                   {item.label}
