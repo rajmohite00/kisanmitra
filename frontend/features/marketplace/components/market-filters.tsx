@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Button } from "@frontend/components/ui/button";
 import { useI18n } from "@frontend/i18n/provider";
+import { localizeState } from "@frontend/i18n/localize-geo";
 import type { CropCatalogItem } from "@backend/domain/marketplace";
 
 export function MarketFilters({
@@ -159,7 +160,7 @@ export function MarketFilters({
             <option value="">{dict.market.allStates}</option>
             {availableStates.map((st) => (
               <option key={st} value={st}>
-                {st}
+                {localizeState(st, locale)}
               </option>
             ))}
           </select>

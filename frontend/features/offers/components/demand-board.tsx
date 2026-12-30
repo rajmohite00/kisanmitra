@@ -11,6 +11,7 @@ import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
 import { Input } from "@frontend/components/ui/input";
 import { EmptyState } from "@frontend/components/ui/states";
 import { useI18n } from "@frontend/i18n/provider";
+import { localizePlace, localizeState } from "@frontend/i18n/localize-geo";
 import { createBuyerRequestAction } from "@backend/features/offers/actions";
 import {
   formatInr,
@@ -298,11 +299,15 @@ export function DemandBoard({
             onChange={(e) => setRegion(e.target.value)}
           >
             <option value="">{labels[0]}</option>
-            {districts.map((d) => (
-              <option value={d} key={d}>
-                {d}
-              </option>
-            ))}
+            {districts.map((d) => {
+              const [dist, st] = d.split(", ");
+              return (
+                <option value={d} key={d}>
+                  {localizePlace(dist ?? d, locale)}
+                  {st ? `, ${localizeState(st, locale)}` : ""}
+                </option>
+              );
+            })}
           </select>
         </label>
         <button
@@ -373,7 +378,8 @@ export function DemandBoard({
                       aria-hidden="true"
                     />
                     <span>
-                      {req.district}, {req.state}
+                      {localizePlace(req.district, locale)},{" "}
+                      {localizeState(req.state, locale)}
                     </span>
                   </p>
                   <p className="flex items-center gap-2">

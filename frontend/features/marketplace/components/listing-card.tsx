@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Calendar, MapPin, User } from "lucide-react";
 import { Badge } from "@frontend/components/ui/badge";
 import { useI18n } from "@frontend/i18n/provider";
+import { localizePlace, localizeState } from "@frontend/i18n/localize-geo";
 import { CropVisual } from "@frontend/features/marketplace/components/crop-visual";
 import {
   formatInr,
@@ -78,7 +79,8 @@ export function ListingCard({ listing }: { listing: PublicListing }) {
           <p className="flex items-center gap-2">
             <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <span>
-              {listing.district}, {listing.state}
+              {localizePlace(listing.district, locale)},{" "}
+              {localizeState(listing.state, locale)}
             </span>
           </p>
           <p className="flex items-center gap-2">

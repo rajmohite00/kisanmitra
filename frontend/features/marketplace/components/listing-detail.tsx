@@ -13,6 +13,7 @@ import { Badge } from "@frontend/components/ui/badge";
 import { buttonClasses } from "@frontend/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
 import { useI18n } from "@frontend/i18n/provider";
+import { localizePlace, localizeState } from "@frontend/i18n/localize-geo";
 import { CropVisual } from "@frontend/features/marketplace/components/crop-visual";
 import { OfferForm } from "@frontend/features/offers/components/offer-form";
 import { ReportButton } from "@frontend/features/offers/components/report-button";
@@ -104,8 +105,9 @@ export function ListingDetail({ listing }: { listing: PublicListing }) {
             <p className="flex items-center gap-2.5 text-sm text-foreground sm:text-base">
               <MapPin className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
               <span>
-                <strong>{dict.market.locationLabel}:</strong> {listing.district},{" "}
-                {listing.state}
+                <strong>{dict.market.locationLabel}:</strong>{" "}
+                {localizePlace(listing.district, locale)},{" "}
+                {localizeState(listing.state, locale)}
               </span>
             </p>
             <p className="flex items-center gap-2.5 text-sm text-foreground sm:text-base">

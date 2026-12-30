@@ -12,6 +12,11 @@ import { Button, buttonClasses } from "@frontend/components/ui/button";
 import { Card, CardTitle } from "@frontend/components/ui/card";
 import { LoadingSkeleton } from "@frontend/components/ui/states";
 import { useI18n } from "@frontend/i18n/provider";
+import {
+  localizePlace,
+  localizeState,
+  localizeVariety,
+} from "@frontend/i18n/localize-geo";
 import { formatInr } from "@backend/domain/marketplace";
 import {
   computePriorObservedChange,
@@ -203,7 +208,10 @@ export function RatesDashboard({
             )}
             {options.map(([key, row]) => (
               <option key={key} value={key}>
-                {row.market}, {row.district}, {row.state} · {row.variety}
+                {localizePlace(row.market, locale)},{" "}
+                {localizePlace(row.district, locale)},{" "}
+                {localizeState(row.state, locale)} ·{" "}
+                {localizeVariety(row.variety, locale)}
               </option>
             ))}
           </select>
@@ -283,7 +291,8 @@ export function RatesDashboard({
         <div className="grid gap-4 sm:grid-cols-2">
           <Card>
             <p className="text-xs font-medium text-muted">
-              {dict.rates.latestModal} ({latest.market}, {latest.sourceDate})
+              {dict.rates.latestModal} ({localizePlace(latest.market, locale)},{" "}
+              {latest.sourceDate})
             </p>
             <div className="mt-1 flex items-center gap-2">
               <p className="text-3xl font-bold text-primary">
@@ -311,8 +320,8 @@ export function RatesDashboard({
                           [
                             latest.isDemo ? labels[3] : "",
                             latest.cropNames[locale],
-                            latest.market,
-                            latest.variety,
+                            localizePlace(latest.market, locale),
+                            localizeVariety(latest.variety, locale),
                             latest.sourceDate,
                             formatInr(
                               latest.modalPricePerQuintal / 100,
@@ -385,7 +394,9 @@ export function RatesDashboard({
                     <td className="whitespace-nowrap py-2.5 pr-3 text-foreground">
                       {row.sourceDate}
                     </td>
-                    <td className="py-2.5 pr-3 text-muted">{row.market}</td>
+                    <td className="py-2.5 pr-3 text-muted">
+                      {localizePlace(row.market, locale)}
+                    </td>
                     <td className="whitespace-nowrap py-2.5 pr-3 text-right">
                       {formatInr(row.minPricePerQuintal, locale)}
                     </td>

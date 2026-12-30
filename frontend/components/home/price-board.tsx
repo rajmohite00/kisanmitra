@@ -14,6 +14,7 @@ import { formatInr } from "@backend/domain/marketplace";
 import { type MandiObservation, mandiSeriesKey } from "@backend/domain/mandi";
 import { findDistrictBySlug } from "@backend/domain/weather";
 import { useI18n } from "@frontend/i18n/provider";
+import { localizePlace, localizeVariety } from "@frontend/i18n/localize-geo";
 import { storageError, useMarkets } from "@frontend/features/farm/use-farm";
 import { CropVisual } from "@frontend/features/marketplace/components/crop-visual";
 import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
@@ -105,7 +106,7 @@ export function PriceBoard({
     .map(({ now: r }) =>
       [
         r.cropNames[locale],
-        r.market,
+        localizePlace(r.market, locale),
         date(r.sourceDate),
         amount(r.modalPricePerQuintal),
         copy.unit,
@@ -177,7 +178,8 @@ export function PriceBoard({
               <div className="min-w-0">
                 <b>{r.cropNames[locale]}</b>
                 <small>
-                  {r.market} · {r.variety}
+                  {localizePlace(r.market, locale)} ·{" "}
+                  {localizeVariety(r.variety, locale)}
                 </small>
               </div>
               <div className="price-value">
