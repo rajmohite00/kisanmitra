@@ -62,11 +62,14 @@ function pickBestVoice(
 ): SpeechSynthesisVoice | null {
   if (voices.length === 0) return null;
 
+  // Important: many Windows/Android devices lack a standalone mr-IN TTS voice
+  // but ship a natural Devanagari hi-IN voice (e.g., Google हिन्दी / Microsoft Swara).
+  // Falling back mr -> hi prevents the browser from speaking Marathi with an English voice.
   const preferences: string[] =
     locale === "mr"
-      ? ["mr-in", "mr"]
+      ? ["mr-in", "mr", "hi-in", "hi"]
       : locale === "hi"
-        ? ["hi-in", "hi"]
+        ? ["hi-in", "hi", "mr-in", "mr"]
         : ["en-in", "en-gb", "en-us", "en"];
 
   for (const pref of preferences) {
@@ -87,12 +90,25 @@ export function useSpeechVoice(locale: SupportedLocale) {
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const finalTranscriptRef = useRef<string>("");
+  const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
 
   useEffect(() => {
     setSttSupported(getRecognitionCtor() !== null);
-    setTtsSupported(
-      typeof window !== "undefined" && "speechSynthesis" in window,
-    );
+    const hasTts =
+      typeof window !== "undefined" && "speechSynthesis" in window;
+    setTtsSupported(hasTts);
+
+    if (!hasTts) return;
+    const synth = window.speechSynthesis;
+    const loadVoices = () => {
+      const list = synth.getVoices();
+      if (list.length > 0) voicesRef.current = list;
+    };
+    loadVoices();
+    synth.addEventListener("voiceschanged", loadVoices);
+    return () => {
+      synth.removeEventListener("voiceschanged", loadVoices);
+    };
   }, []);
 
   // Cancel active speech when locale changes or unmounts
@@ -238,7 +254,8 @@ export function useSpeechVoice(locale: SupportedLocale) {
         .trim();
 
       const utterance = new SpeechSynthesisUtterance(cleaned);
-      const voices = synth.getVoices();
+      const liveVoices = synth.getVoices();
+      const voices = liveVoices.length > 0 ? liveVoices : voicesRef.current;
       const chosen = pickBestVoice(voices, locale);
       if (chosen) {
         utterance.voice = chosen;

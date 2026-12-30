@@ -258,12 +258,21 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
                   )}
                 </span>
                 <div>
-                  <h2
-                    id="universal-voice-title"
-                    className="text-lg font-bold text-foreground"
-                  >
-                    {copy.title}
-                  </h2>
+                  <div className="flex items-center gap-2">
+                    <h2
+                      id="universal-voice-title"
+                      className="text-lg font-bold text-foreground"
+                    >
+                      {copy.title}
+                    </h2>
+                    <span className="rounded-full border border-primary/20 bg-weather-bg px-2.5 py-0.5 text-xs font-semibold text-primary">
+                      {locale === "mr"
+                        ? "मराठी"
+                        : locale === "hi"
+                          ? "हिन्दी"
+                          : "English"}
+                    </span>
+                  </div>
                   <p className="text-sm text-muted">{copy.subtitle}</p>
                 </div>
               </div>

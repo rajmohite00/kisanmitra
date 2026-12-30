@@ -6,12 +6,18 @@ import {
   AlertTriangle,
   ArrowLeft,
   Camera,
+  Mic,
+  MicOff,
   ShieldCheck,
+  Square,
   Trash2,
+  Volume2,
 } from "lucide-react";
 import { Button, buttonClasses } from "@frontend/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
 import { useI18n } from "@frontend/i18n/provider";
+import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
+import { useVoiceContext } from "@frontend/features/voice/voice-context";
 import { CROP_GUIDES } from "@backend/data/guides-catalog";
 import { validateListingImageFile } from "@backend/validation/listing";
 import {
@@ -37,6 +43,9 @@ const DOCTOR_EXTRA = {
     problemLabel: "Describe other problem (optional)",
     problemPlaceholder:
       "Write what you see on the plant in English, Hindi, or Marathi…",
+    analyzingLabel: "Analyzing photo…",
+    speakProblem: "Speak problem",
+    stopMic: "Stop mic",
   },
   hi: {
     otherCropOption: "अन्य फसल (नाम लिखें)",
@@ -44,6 +53,9 @@ const DOCTOR_EXTRA = {
     customCropPlaceholder: "जैसे: अंगूर, केला, मिर्च, आम…",
     problemLabel: "अन्य समस्या लिखें (वैकल्पिक)",
     problemPlaceholder: "पौधे में जो दिक्कत दिख रही है उसे लिखें…",
+    analyzingLabel: "फोटो की जाँच हो रही है…",
+    speakProblem: "बोलकर बताएँ",
+    stopMic: "माइक रोकें",
   },
   mr: {
     otherCropOption: "इतर पीक (नाव लिहा)",
@@ -51,12 +63,17 @@ const DOCTOR_EXTRA = {
     customCropPlaceholder: "उदा.: द्राक्षे, केळी, मिरची, आंबा…",
     problemLabel: "इतर समस्या लिहा (ऐच्छिक)",
     problemPlaceholder: "रोपावर दिसणारी समस्या तुमच्या शब्दांत लिहा…",
+    analyzingLabel: "फोटो तपासत आहे…",
+    speakProblem: "बोलून सांगा",
+    stopMic: "माईक थांबवा",
   },
 } as const;
 
 export function CropDoctorView({ visionConfigured,initialCrop }: { visionConfigured: boolean;initialCrop?:string }) {
   const { locale, dict } = useI18n();
   const extra = DOCTOR_EXTRA[locale];
+  const voice = useSpeechVoice(locale);
+  const { setChatbotMicActive } = useVoiceContext();
   const [cropSlug, setCropSlug] = useState(initialCrop??"onion");
   const [customCropName, setCustomCropName] = useState("");
   const [problemDescription, setProblemDescription] = useState("");
@@ -68,6 +85,11 @@ export function CropDoctorView({ visionConfigured,initialCrop }: { visionConfigu
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<CropDoctorObservationResult | null>(null);
   const [savedLog, setSavedLog] = useState(false);
+
+  useEffect(() => {
+    setChatbotMicActive(voice.isListening);
+    return () => setChatbotMicActive(false);
+  }, [voice.isListening, setChatbotMicActive]);
 
   useEffect(() => {
     return () => {
@@ -332,12 +354,50 @@ export function CropDoctorView({ visionConfigured,initialCrop }: { visionConfigu
         </fieldset>
 
         <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="doctor-problem-notes"
-            className="text-sm font-medium text-foreground"
-          >
-            {extra.problemLabel}
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="doctor-problem-notes"
+              className="text-sm font-medium text-foreground"
+            >
+              {extra.problemLabel}
+            </label>
+            {voice.sttSupported ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (voice.isListening) {
+                    voice.stopListening();
+                  } else {
+                    voice.startListening((spoken) => {
+                      setProblemDescription(spoken);
+                    });
+                  }
+                }}
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+                  voice.isListening
+                    ? "border-danger bg-danger text-white"
+                    : "border-primary/25 bg-weather-bg text-primary hover:bg-primary hover:text-white"
+                }`}
+              >
+                {voice.isListening ? (
+                  <>
+                    <MicOff className="h-3.5 w-3.5" aria-hidden="true" />
+                    {extra.stopMic}
+                  </>
+                ) : (
+                  <>
+                    <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+                    {extra.speakProblem}
+                  </>
+                )}
+              </button>
+            ) : null}
+          </div>
+          {voice.voiceError ? (
+            <p role="alert" className="text-xs text-danger">
+              {voice.voiceError}
+            </p>
+          ) : null}
           <textarea
             id="doctor-problem-notes"
             rows={3}
@@ -355,15 +415,56 @@ export function CropDoctorView({ visionConfigured,initialCrop }: { visionConfigu
           disabled={analyzing}
           onClick={() => void handleAnalyze()}
         >
-          {analyzing ? "Analyzing photo..." : dict.doctor.analyzeButton}
+          {analyzing ? extra.analyzingLabel : dict.doctor.analyzeButton}
         </Button>
       </Card>
 
       {result ? (
         <Card className="space-y-4 border-primary/25 bg-primary/5">
-          <p className="text-sm font-semibold text-foreground">
-            {result.uncertaintyNote}
-          </p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <p className="flex-1 text-sm font-semibold text-foreground">
+              {result.uncertaintyNote}
+            </p>
+            {voice.ttsSupported ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (voice.isSpeaking) {
+                    voice.stopSpeaking();
+                    return;
+                  }
+                  const speechText = [
+                    result.uncertaintyNote,
+                    result.observedTraits.length > 0
+                      ? `${dict.doctor.obsHeading}: ${result.observedTraits.join(". ")}`
+                      : "",
+                    result.possibleCauses.length > 0
+                      ? `${dict.doctor.causesHeading}: ${result.possibleCauses.join(". ")}`
+                      : "",
+                    result.safeNextSteps.length > 0
+                      ? `${dict.doctor.stepsHeading}: ${result.safeNextSteps.join(". ")}`
+                      : "",
+                  ]
+                    .filter(Boolean)
+                    .join(". ");
+                  voice.speak(speechText);
+                }}
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-semibold text-heading shadow-xs transition-colors hover:border-primary/40 hover:bg-weather-bg"
+              >
+                {voice.isSpeaking ? (
+                  <>
+                    <Square className="h-3 w-3" aria-hidden="true" />
+                    {dict.voice.stopAudio}
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                    {dict.voice.listenAnswer}
+                  </>
+                )}
+              </button>
+            ) : null}
+          </div>
 
           {result.observedTraits.length > 0 ? (
             <div>

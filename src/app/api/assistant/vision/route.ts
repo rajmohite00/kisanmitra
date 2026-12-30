@@ -24,9 +24,12 @@ Return ONLY a valid JSON object (no markdown fences) with these exact keys:
   "uncertaintyNote": "One short honest disclaimer that this is preliminary visual guidance, NOT a confirmed diagnosis.",
   "safeNextSteps": ["...2 to 4 safe, practical, non-hazardous next steps including KVK consultation when uncertain..."]
 }
-STRICT SAFETY RULES:
-- Respond in the requested language (en = English, hi = Hindi, mr = Marathi).
-- If the image is NOT a plant/crop or is too blurry, say so honestly inside observedTraits and ask for a clearer daylight photo.
+STRICT LANGUAGE & SAFETY RULES:
+- EVERY single string in the JSON (observedTraits, possibleCauses, uncertaintyNote, safeNextSteps) MUST be written STRICTLY in the requested Language:
+  - en -> clear simple English
+  - hi -> natural Hindi in Devanagari script (हिंदी) — NEVER answer in English
+  - mr -> natural Marathi in Devanagari script (मराठी) — NEVER answer in English
+- If the image is NOT a plant/crop or is too blurry, say so honestly inside observedTraits (in the requested language) and ask for a clearer daylight photo.
 - NEVER claim a confirmed diagnosis or invent confidence percentages.
 - NEVER prescribe hazardous chemical mixtures or specific pesticide dosages.`;
 
@@ -107,6 +110,13 @@ export async function POST(request: NextRequest) {
 
     try {
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const languageName =
+        locale === "mr"
+          ? "Marathi (मराठी देवनागरी लिपी — फक्त मराठीत उत्तर द्या)"
+          : locale === "hi"
+            ? "Hindi (हिंदी देवनागरी लिपि — केवल हिंदी में उत्तर दें)"
+            : "English";
+
       const res = await fetch(geminiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -115,7 +125,7 @@ export async function POST(request: NextRequest) {
             {
               parts: [
                 {
-                  text: `${VISION_PROMPT}\n\nLanguage: ${locale}\nCrop: ${effectiveCrop}\nSelected symptoms: ${parsedSymptoms.join(", ") || "none"}\nFarmer description: ${problemDescription || "none"}`,
+                  text: `${VISION_PROMPT}\n\nREQUIRED OUTPUT LANGUAGE: ${languageName}\nCrop: ${effectiveCrop}\nSelected symptoms: ${parsedSymptoms.join(", ") || "none"}\nFarmer description: ${problemDescription || "none"}`,
                 },
                 {
                   inlineData: {
@@ -173,6 +183,13 @@ export async function POST(request: NextRequest) {
         safeNextSteps?: string[];
       };
 
+      const defaultUncertainty =
+        locale === "mr"
+          ? "हे फक्त प्राथमिक निरीक्षण आहे — निश्चित निदान नाही. खात्रीसाठी जवळच्या कृषी विज्ञान केंद्राशी (KVK) संपर्क साधा."
+          : locale === "hi"
+            ? "यह केवल प्रारंभिक अवलोकन है — पुष्टि किया गया निदान नहीं। पक्की जानकारी के लिए अपने स्थानीय KVK से मिलें।"
+            : "Preliminary visual observation only — NOT a confirmed diagnosis.";
+
       return NextResponse.json({
         ok: true,
         result: {
@@ -184,9 +201,7 @@ export async function POST(request: NextRequest) {
           possibleCauses: Array.isArray(parsed.possibleCauses)
             ? parsed.possibleCauses.slice(0, 6)
             : [],
-          uncertaintyNote:
-            parsed.uncertaintyNote ||
-            "Preliminary visual observation only — NOT a confirmed diagnosis.",
+          uncertaintyNote: parsed.uncertaintyNote || defaultUncertainty,
           safeNextSteps: Array.isArray(parsed.safeNextSteps)
             ? parsed.safeNextSteps.slice(0, 6)
             : [],
