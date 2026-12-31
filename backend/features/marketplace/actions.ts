@@ -238,3 +238,152 @@ export async function changeContact(id: string, input: string | null, consent: b
   revalidatePath(`/market/${id}`);
   return true;
 }
+
+export async function updateListingDetailsAction(
+  id: string,
+  formData: FormData,
+): Promise<ActionResult<{ id: string }>> {
+  if (!listingId(id)) {
+    return {
+      ok: false,
+      code: "VALIDATION_ERROR",
+      message: "Invalid listing ID.",
+    };
+  }
+
+  const quantity = Number(formData.get("quantity"));
+  const pricePerUnit = Number(formData.get("pricePerUnit"));
+  const unitRaw = String(formData.get("unit") ?? "kg");
+  const unit = unitRaw === "quintal" ? "quintal" : "kg";
+  const variety = String(formData.get("variety") ?? "").trim().slice(0, 80);
+  const state = String(formData.get("state") ?? "").trim().slice(0, 80);
+  const district = String(formData.get("district") ?? "").trim().slice(0, 80);
+  const description = String(formData.get("description") ?? "")
+    .trim()
+    .slice(0, 800);
+
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    return {
+      ok: false,
+      code: "VALIDATION_ERROR",
+      message: "Quantity must be greater than zero.",
+    };
+  }
+  if (!Number.isFinite(pricePerUnit) || pricePerUnit <= 0) {
+    return {
+      ok: false,
+      code: "VALIDATION_ERROR",
+      message: "Price must be greater than zero.",
+    };
+  }
+  if (state.length < 2 || district.length < 2) {
+    return {
+      ok: false,
+      code: "VALIDATION_ERROR",
+      message: "State and district are required.",
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return {
+      ok: false,
+      code: "SUPABASE_NOT_CONFIGURED",
+      message: "Supabase is not configured yet.",
+      retryable: false,
+    };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return {
+      ok: false,
+      code: "UNAUTHENTICATED",
+      message: "Please sign in to edit your listing.",
+    };
+  }
+
+  const { error } = await supabase
+    .from("listings")
+    .update({
+      quantity_kg: quantityToKg(quantity, unit),
+      display_unit: unit,
+      price_per_kg: priceToPerKg(pricePerUnit, unit),
+      variety: variety || null,
+      state,
+      district,
+      description: description || null,
+    })
+    .eq("id", id)
+    .eq("owner_id", user.id);
+
+  if (error) {
+    return {
+      ok: false,
+      code: "DATABASE_ERROR",
+      message: "Could not save listing changes right now.",
+      retryable: true,
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/market");
+  revalidatePath(`/market/${id}`);
+  revalidatePath("/dashboard/listings");
+  return { ok: true, data: { id } };
+}
+
+export async function deleteListingAction(
+  id: string,
+): Promise<ActionResult<{ id: string }>> {
+  if (!listingId(id)) {
+    return {
+      ok: false,
+      code: "VALIDATION_ERROR",
+      message: "Invalid listing ID.",
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return {
+      ok: false,
+      code: "SUPABASE_NOT_CONFIGURED",
+      message: "Supabase is not configured yet.",
+      retryable: false,
+    };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return {
+      ok: false,
+      code: "UNAUTHENTICATED",
+      message: "Please sign in to delete your listing.",
+    };
+  }
+
+  const { error } = await supabase
+    .from("listings")
+    .delete()
+    .eq("id", id)
+    .eq("owner_id", user.id);
+
+  if (error) {
+    return {
+      ok: false,
+      code: "DATABASE_ERROR",
+      message: "Could not delete listing right now.",
+      retryable: true,
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/market");
+  revalidatePath("/dashboard/listings");
+  return { ok: true, data: { id } };
+}

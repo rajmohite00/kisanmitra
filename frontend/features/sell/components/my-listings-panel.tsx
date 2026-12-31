@@ -1,17 +1,24 @@
 "use client";
 
 import { ManageContact } from "@frontend/features/marketplace/components/contact";
+import { CropVisual } from "@frontend/features/marketplace/components/crop-visual";
 import type { ReceivedOffer } from "@backend/features/marketplace/repository";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Plus } from "lucide-react";
+import { AlertTriangle, Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@frontend/components/ui/badge";
 import { Button, buttonClasses } from "@frontend/components/ui/button";
 import { Card } from "@frontend/components/ui/card";
 import { EmptyState } from "@frontend/components/ui/states";
+import { Input } from "@frontend/components/ui/input";
 import { useI18n } from "@frontend/i18n/provider";
-import { updateListingStatusAction } from "@backend/features/marketplace/actions";
+import { localizePlace, localizeState } from "@frontend/i18n/localize-geo";
+import {
+  deleteListingAction,
+  updateListingDetailsAction,
+  updateListingStatusAction,
+} from "@backend/features/marketplace/actions";
 import {
   formatInr,
   getLocalizedCropName,
@@ -19,13 +26,52 @@ import {
   quantityFromKg,
   type ListingStatus,
   type PublicListing,
+  type QuantityUnit,
 } from "@backend/domain/marketplace";
 import { getAllowedNextStatuses } from "@backend/validation/listing";
+
+const EDIT_COPY = {
+  en: {
+    edit: "Edit",
+    save: "Save changes",
+    saving: "Saving…",
+    cancel: "Cancel",
+    delete: "Delete",
+    confirmDelete: "Delete permanently?",
+    yesDelete: "Yes, delete",
+    saved: "Listing updated.",
+    deleted: "Listing deleted.",
+  },
+  hi: {
+    edit: "बदलें",
+    save: "बदलाव सेव करें",
+    saving: "सेव हो रहा है…",
+    cancel: "रद्द करें",
+    delete: "हटाएँ",
+    confirmDelete: "पूरी तरह हटाएँ?",
+    yesDelete: "हाँ, हटाएँ",
+    saved: "लिस्टिंग अपडेट हो गई।",
+    deleted: "लिस्टिंग हटा दी गई।",
+  },
+  mr: {
+    edit: "संपादित करा",
+    save: "बदल जतन करा",
+    saving: "जतन होत आहे…",
+    cancel: "रद्द करा",
+    delete: "काढून टाका",
+    confirmDelete: "कायमचे काढून टाकायचे का?",
+    yesDelete: "हो, काढा",
+    saved: "नोंद अद्ययावत झाली.",
+    deleted: "नोंद काढून टाकली.",
+  },
+} as const;
 
 export function MyListingsPanel({
   configured,
   authenticated,
-  items, offers = [], loadFailed,
+  items,
+  offers = [],
+  loadFailed,
 }: {
   offers?: ReceivedOffer[];
   loadFailed?: boolean;
@@ -35,8 +81,12 @@ export function MyListingsPanel({
 }) {
   const router = useRouter();
   const { locale, dict } = useI18n();
+  const ec = EDIT_COPY[locale];
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function statusLabel(status: ListingStatus): string {
@@ -69,6 +119,7 @@ export function MyListingsPanel({
 
   function handleTransition(id: string, nextStatus: ListingStatus) {
     setErrorMessage(null);
+    setSuccessMessage(null);
     setUpdatingId(id);
     startTransition(async () => {
       const result = await updateListingStatusAction(id, nextStatus);
@@ -77,6 +128,45 @@ export function MyListingsPanel({
         setErrorMessage(result.message);
         return;
       }
+      router.refresh();
+    });
+  }
+
+  function handleSaveEdit(
+    id: string,
+    event: React.FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setUpdatingId(id);
+    const formData = new FormData(event.currentTarget);
+    startTransition(async () => {
+      const result = await updateListingDetailsAction(id, formData);
+      setUpdatingId(null);
+      if (!result.ok) {
+        setErrorMessage(result.message);
+        return;
+      }
+      setEditingId(null);
+      setSuccessMessage(ec.saved);
+      router.refresh();
+    });
+  }
+
+  function handleDelete(id: string) {
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setUpdatingId(id);
+    startTransition(async () => {
+      const result = await deleteListingAction(id);
+      setUpdatingId(null);
+      setConfirmDeleteId(null);
+      if (!result.ok) {
+        setErrorMessage(result.message);
+        return;
+      }
+      setSuccessMessage(ec.deleted);
       router.refresh();
     });
   }
@@ -128,6 +218,15 @@ export function MyListingsPanel({
         </div>
       ) : null}
 
+      {successMessage ? (
+        <div
+          role="status"
+          className="rounded-xl border border-primary/30 bg-weather-bg px-4 py-3 text-sm font-medium text-primary"
+        >
+          {successMessage}
+        </div>
+      ) : null}
+
       {configured && authenticated && items.length === 0 ? (
         <EmptyState
           title={dict.myListings.emptyTitle}
@@ -150,33 +249,44 @@ export function MyListingsPanel({
           const displayQty = quantityFromKg(item.quantityKg, item.displayUnit);
           const displayPrice = priceFromPerKg(item.pricePerKg, item.displayUnit);
           const nextStatuses = getAllowedNextStatuses(item.status);
-          const received = offers.filter(o => o.listing_id === item.id);
+          const received = offers.filter((o) => o.listing_id === item.id);
           const rowBusy = isPending && updatingId === item.id;
+          const isEditing = editingId === item.id;
+          const isConfirmingDelete = confirmDeleteId === item.id;
 
           return (
             <Card key={item.id} className="space-y-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-xl font-bold text-foreground">
-                      {getLocalizedCropName(item, locale)}
-                    </h2>
-                    <Badge
-                      variant={
-                        item.status === "active"
-                          ? "primary"
-                          : item.status === "sold"
-                            ? "info"
-                            : "neutral"
-                      }
-                    >
-                      {statusLabel(item.status)}
-                    </Badge>
+                <div className="flex items-start gap-3">
+                  <CropVisual
+                    cropSlug={item.cropSlug}
+                    cropName={item.customCropName ?? item.cropNames.en}
+                    category={item.cropCategory}
+                    className="size-14 shrink-0 rounded-xl border border-border"
+                  />
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-xl font-bold text-foreground">
+                        {getLocalizedCropName(item, locale)}
+                      </h2>
+                      <Badge
+                        variant={
+                          item.status === "active"
+                            ? "primary"
+                            : item.status === "sold"
+                              ? "info"
+                              : "neutral"
+                        }
+                      >
+                        {statusLabel(item.status)}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 text-sm text-muted">
+                      {displayQty} {unitLabel} • {formatInr(displayPrice, locale)}/
+                      {unitLabel} • {localizePlace(item.district, locale)},{" "}
+                      {localizeState(item.state, locale)}
+                    </p>
                   </div>
-                  <p className="mt-1 text-sm text-muted">
-                    {displayQty} {unitLabel} • {formatInr(displayPrice, locale)}/
-                    {unitLabel} • {item.district}, {item.state}
-                  </p>
                 </div>
 
                 {item.status === "active" ? (
@@ -189,19 +299,151 @@ export function MyListingsPanel({
                 ) : null}
               </div>
 
+              {isEditing ? (
+                <form
+                  onSubmit={(e) => handleSaveEdit(item.id, e)}
+                  className="space-y-3 rounded-xl border border-primary/25 bg-card-cream/60 p-4"
+                >
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <Input
+                      id={`edit-qty-${item.id}`}
+                      name="quantity"
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      required
+                      defaultValue={displayQty}
+                      label={dict.sell.quantityLabel}
+                    />
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor={`edit-unit-${item.id}`}
+                        className="text-sm font-medium text-foreground"
+                      >
+                        {dict.sell.unitLabel}
+                      </label>
+                      <select
+                        id={`edit-unit-${item.id}`}
+                        name="unit"
+                        defaultValue={item.displayUnit as QuantityUnit}
+                        className="min-h-[46px] rounded-xl border border-border bg-surface px-3 py-2 text-base text-foreground"
+                      >
+                        <option value="kg">{dict.market.unitKg}</option>
+                        <option value="quintal">{dict.market.unitQuintal}</option>
+                      </select>
+                    </div>
+                    <Input
+                      id={`edit-price-${item.id}`}
+                      name="pricePerUnit"
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      required
+                      defaultValue={displayPrice}
+                      label={`${dict.sell.priceLabel} ${unitLabel}`}
+                    />
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <Input
+                      id={`edit-variety-${item.id}`}
+                      name="variety"
+                      defaultValue={item.variety ?? ""}
+                      label={dict.sell.varietyLabel}
+                    />
+                    <Input
+                      id={`edit-district-${item.id}`}
+                      name="district"
+                      required
+                      defaultValue={item.district}
+                      label={dict.sell.districtLabel}
+                    />
+                    <Input
+                      id={`edit-state-${item.id}`}
+                      name="state"
+                      required
+                      defaultValue={item.state}
+                      label={dict.sell.stateLabel}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor={`edit-desc-${item.id}`}
+                      className="text-sm font-medium text-foreground"
+                    >
+                      {dict.sell.descriptionLabel}
+                    </label>
+                    <textarea
+                      id={`edit-desc-${item.id}`}
+                      name="description"
+                      rows={2}
+                      maxLength={800}
+                      defaultValue={item.description ?? ""}
+                      className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-base text-foreground"
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="submit" size="md" disabled={rowBusy}>
+                      {rowBusy ? ec.saving : ec.save}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="md"
+                      onClick={() => setEditingId(null)}
+                    >
+                      {ec.cancel}
+                    </Button>
+                  </div>
+                </form>
+              ) : null}
+
               <ManageContact id={item.id} shared={Boolean(item.contactConsent)} />
               <details className="rounded-xl bg-background p-3">
-                <summary className="cursor-pointer font-semibold">{dict.contact.inbox} ({received.length})</summary>
-                {received.map(o => (
-                  <article key={o.id} className="mt-3 break-words border-t border-border pt-3 text-sm">
-                    <p className="font-semibold">{o.quantity_kg} {dict.market.unitKg} · {formatInr(Number(o.offered_price_per_kg),locale)}/{dict.market.unitKg}</p>
-                    <p>{o.pickup_option === "buyer_pickup" ? dict.offers.pickupBuyer : o.pickup_option === "farm_gate" ? dict.offers.pickupFarm : dict.offers.pickupNegotiable} · {new Date(o.created_at).toLocaleString(locale+"-IN",{timeZone:"Asia/Kolkata"})}</p>
-                    {o.message && <p className="mt-1 whitespace-pre-wrap">{o.message}</p>}
+                <summary className="cursor-pointer font-semibold">
+                  {dict.contact.inbox} ({received.length})
+                </summary>
+                {received.map((o) => (
+                  <article
+                    key={o.id}
+                    className="mt-3 break-words border-t border-border pt-3 text-sm"
+                  >
+                    <p className="font-semibold">
+                      {o.quantity_kg} {dict.market.unitKg} ·{" "}
+                      {formatInr(Number(o.offered_price_per_kg), locale)}/
+                      {dict.market.unitKg}
+                    </p>
+                    <p>
+                      {o.pickup_option === "buyer_pickup"
+                        ? dict.offers.pickupBuyer
+                        : o.pickup_option === "farm_gate"
+                          ? dict.offers.pickupFarm
+                          : dict.offers.pickupNegotiable}{" "}
+                      ·{" "}
+                      {new Date(o.created_at).toLocaleString(locale + "-IN", {
+                        timeZone: "Asia/Kolkata",
+                      })}
+                    </p>
+                    {o.message && (
+                      <p className="mt-1 whitespace-pre-wrap">{o.message}</p>
+                    )}
                   </article>
                 ))}
               </details>
-              {nextStatuses.length > 0 ? (
-                <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    disabled={rowBusy}
+                    onClick={() => {
+                      setConfirmDeleteId(null);
+                      setEditingId(isEditing ? null : item.id);
+                    }}
+                  >
+                    <Pencil className="h-4 w-4" aria-hidden="true" />
+                    {ec.edit}
+                  </Button>
                   {nextStatuses.map((next) => (
                     <Button
                       key={next}
@@ -214,7 +456,44 @@ export function MyListingsPanel({
                     </Button>
                   ))}
                 </div>
-              ) : null}
+
+                {isConfirmingDelete ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-danger">
+                      {ec.confirmDelete}
+                    </span>
+                    <Button
+                      variant="danger"
+                      size="md"
+                      disabled={rowBusy}
+                      onClick={() => handleDelete(item.id)}
+                    >
+                      {ec.yesDelete}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      onClick={() => setConfirmDeleteId(null)}
+                    >
+                      {ec.cancel}
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="md"
+                    disabled={rowBusy}
+                    className="text-danger hover:bg-danger/10"
+                    onClick={() => {
+                      setEditingId(null);
+                      setConfirmDeleteId(item.id);
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    {ec.delete}
+                  </Button>
+                )}
+              </div>
             </Card>
           );
         })}

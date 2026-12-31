@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { AlertTriangle, MapPin, ShieldCheck, Users } from "lucide-react";
 import { Badge } from "@frontend/components/ui/badge";
+import { buttonClasses } from "@frontend/components/ui/button";
 import { Card } from "@frontend/components/ui/card";
+import { EmptyState } from "@frontend/components/ui/states";
 import { useI18n } from "@frontend/i18n/provider";
 import { formatInr, priceFromPerKg, quantityFromKg } from "@backend/domain/marketplace";
 import { calculateGroupProgress, type SellingGroup } from "@backend/domain/groups";
@@ -10,6 +13,27 @@ import { calculateGroupProgress, type SellingGroup } from "@backend/domain/group
 export function GroupsView({ groups }: { groups: SellingGroup[] }) {
   const { locale, dict } = useI18n();
   const hasDemo = groups.some((g) => g.isDemo);
+
+  const emptyCopy = {
+    en: {
+      title: "No collective selling groups yet",
+      body: "Real farmer selling groups will appear here once created. You can list your harvest directly or check open buyer demand.",
+      sell: "Sell crop",
+      demand: "Buyer demand",
+    },
+    hi: {
+      title: "अभी कोई सामूहिक बिक्री समूह नहीं है",
+      body: "यहाँ केवल असली किसान समूह दिखाए जाएँगे। अभी आप सीधे अपनी फसल बेच सकते हैं या खरीदार माँग देख सकते हैं।",
+      sell: "फसल बेचें",
+      demand: "खरीदार माँग",
+    },
+    mr: {
+      title: "सध्या कोणतेही सामूहिक विक्री गट नाहीत",
+      body: "येथे फक्त खरे शेतकरी गट दिसतील. तोपर्यंत तुम्ही थेट तुमचे पीक विकू शकता किंवा खरेदीदार मागणी पाहू शकता.",
+      sell: "पीक विका",
+      demand: "खरेदीदार मागणी",
+    },
+  }[locale];
 
   return (
     <div className="space-y-6">
@@ -19,6 +43,29 @@ export function GroupsView({ groups }: { groups: SellingGroup[] }) {
         </h1>
         <p className="mt-1.5 text-base text-muted">{dict.groups.subtitle}</p>
       </div>
+
+      {groups.length === 0 ? (
+        <EmptyState
+          title={emptyCopy.title}
+          description={emptyCopy.body}
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link
+                href="/sell"
+                className={buttonClasses({ variant: "primary", size: "md" })}
+              >
+                {emptyCopy.sell}
+              </Link>
+              <Link
+                href="/market/demand"
+                className={buttonClasses({ variant: "secondary", size: "md" })}
+              >
+                {emptyCopy.demand}
+              </Link>
+            </div>
+          }
+        />
+      ) : null}
 
       {hasDemo ? (
         <div
