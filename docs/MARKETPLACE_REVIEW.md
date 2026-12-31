@@ -26,7 +26,7 @@ I reviewed the public interface at [Kisan Market](https://kisanmarkets.in/). The
 
 ## Release checklist
 
-Apply `supabase/migrations/202612310001_listing_contacts.sql` once after the previous Supabase migrations, before releasing the app. The backend directory contains a mirror. Keep the private schema out of the exposed API schemas. The app needs the Supabase project URL and anon key. Without this migration new publications fail safely.
+The connected Supabase project already has migration `20261231093703`. For a fresh project, apply `supabase/migrations/20261231093703_listing_contacts.sql` once after the previous migrations. The backend directory contains a mirror. Keep the private schema out of the exposed API schemas. The app needs the Supabase project URL and anon key. Without this migration new publications fail safely.
 
 Use two staging accounts and a controlled phone. Check the login and logout transitions on desktop and mobile. Publish an onion lot, confirm its number is absent from search and page source, reveal it as the buyer, inspect the dialer and draft, submit an offer, and refresh My listings as the seller. Revoke the number and repeat. Confirm a third account cannot read the offer. Repeat in all three languages. Check a physical device for Marathi voice and WhatsApp availability.
 

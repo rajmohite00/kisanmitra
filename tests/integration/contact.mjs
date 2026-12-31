@@ -13,7 +13,7 @@ await db.exec(
     .replace('create extension if not exists "pgcrypto";', ""),
 );
 await db.exec(read("202612300001_phase05_offers_demand"));
-await db.exec(read("202612310001_listing_contacts"));
+await db.exec(read("20261231093703_listing_contacts"));
 await db.exec(
   "grant select,insert,update on all tables in schema public to authenticated;grant select on public.listings to anon",
 );
