@@ -35,37 +35,77 @@ import {
 
 const CUSTOM_CROP_VALUE = "other";
 
+const EXTRA_DOCTOR_CROPS: Array<{
+  slug: string;
+  name: Record<"en" | "hi" | "mr", string>;
+}> = [
+  { slug: "potato", name: { en: "Potato", hi: "आलू", mr: "बटाटा" } },
+  { slug: "chilli", name: { en: "Green Chilli", hi: "हरी मिर्च", mr: "हिरवी मिरची" } },
+  { slug: "brinjal", name: { en: "Brinjal (Eggplant)", hi: "बैंगन", mr: "वांगी" } },
+  { slug: "cabbage", name: { en: "Cabbage", hi: "पत्तागोभी", mr: "कोबी" } },
+  { slug: "cauliflower", name: { en: "Cauliflower", hi: "फूलगोभी", mr: "फ्लॉवर" } },
+  { slug: "okra", name: { en: "Okra (Bhindi)", hi: "भिंडी", mr: "भेंडी" } },
+  { slug: "garlic", name: { en: "Garlic", hi: "लहसुन", mr: "लसूण" } },
+  { slug: "ginger", name: { en: "Ginger", hi: "अदरक", mr: "आले" } },
+  { slug: "cucumber", name: { en: "Cucumber", hi: "खीरा / ककड़ी", mr: "काकडी" } },
+  { slug: "bitter-gourd", name: { en: "Bitter Gourd", hi: "करेला", mr: "कारले" } },
+  { slug: "bottle-gourd", name: { en: "Bottle Gourd", hi: "लौकी", mr: "दुधी भोपळा" } },
+  { slug: "carrot", name: { en: "Carrot", hi: "गाजर", mr: "गाजर" } },
+  { slug: "peas", name: { en: "Peas", hi: "मटर", mr: "मटार" } },
+  { slug: "spinach", name: { en: "Spinach", hi: "पालक", mr: "पालक" } },
+  { slug: "coriander", name: { en: "Coriander", hi: "धनिया", mr: "कोथिंबीर" } },
+  { slug: "banana", name: { en: "Banana", hi: "केला", mr: "केळी" } },
+  { slug: "grapes", name: { en: "Grapes", hi: "अंगूर", mr: "द्राक्षे" } },
+  { slug: "pomegranate", name: { en: "Pomegranate", hi: "अनार", mr: "डाळिंब" } },
+  { slug: "mango", name: { en: "Mango", hi: "आम", mr: "आंबा" } },
+  { slug: "sugarcane", name: { en: "Sugarcane", hi: "गन्ना", mr: "ऊस" } },
+  { slug: "maize", name: { en: "Maize (Corn)", hi: "मक्का", mr: "मका" } },
+];
+
+const GUIDE_SLUGS = new Set(CROP_GUIDES.map((g) => g.slug));
+
+const DOCTOR_CROP_OPTIONS = [
+  ...CROP_GUIDES.map((g) => ({ slug: g.slug, name: g.name })),
+  ...EXTRA_DOCTOR_CROPS,
+];
+
 const DOCTOR_EXTRA = {
   en: {
     otherCropOption: "Other crop (type name)",
     customCropLabel: "Enter crop name",
-    customCropPlaceholder: "e.g. Grapes, Banana, Chilli, Mango…",
+    customCropPlaceholder: "e.g. Watermelon, Turmeric, Drumstick…",
     problemLabel: "Describe other problem (optional)",
     problemPlaceholder:
       "Write what you see on the plant in English, Hindi, or Marathi…",
-    analyzingLabel: "Analyzing photo…",
+    analyzingLabel: "Analyzing…",
     speakProblem: "Speak problem",
     stopMic: "Stop mic",
+    photoErrFallback: "Could not analyze right now. Please try again.",
+    networkErrFallback: "Network error while checking crop. Please try again.",
   },
   hi: {
     otherCropOption: "अन्य फसल (नाम लिखें)",
     customCropLabel: "फसल का नाम लिखें",
-    customCropPlaceholder: "जैसे: अंगूर, केला, मिर्च, आम…",
+    customCropPlaceholder: "जैसे: तरबूज, हल्दी, सहजन…",
     problemLabel: "अन्य समस्या लिखें (वैकल्पिक)",
     problemPlaceholder: "पौधे में जो दिक्कत दिख रही है उसे लिखें…",
-    analyzingLabel: "फोटो की जाँच हो रही है…",
+    analyzingLabel: "जाँच हो रही है…",
     speakProblem: "बोलकर बताएँ",
     stopMic: "माइक रोकें",
+    photoErrFallback: "अभी जाँच नहीं हो सकी। कृपया फिर से कोशिश करें।",
+    networkErrFallback: "नेटवर्क समस्या। कृपया दोबारा प्रयास करें।",
   },
   mr: {
     otherCropOption: "इतर पीक (नाव लिहा)",
     customCropLabel: "पिकाचे नाव लिहा",
-    customCropPlaceholder: "उदा.: द्राक्षे, केळी, मिरची, आंबा…",
+    customCropPlaceholder: "उदा.: कलिंगड, हळद, शेवगा…",
     problemLabel: "इतर समस्या लिहा (ऐच्छिक)",
     problemPlaceholder: "रोपावर दिसणारी समस्या तुमच्या शब्दांत लिहा…",
-    analyzingLabel: "फोटो तपासत आहे…",
+    analyzingLabel: "तपासत आहे…",
     speakProblem: "बोलून सांगा",
     stopMic: "माईक थांबवा",
+    photoErrFallback: "सध्या तपासणी होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.",
+    networkErrFallback: "नेटवर्क अडचण आली. कृपया पुन्हा प्रयत्न करा.",
   },
 } as const;
 
@@ -161,12 +201,17 @@ export function CropDoctorView({ visionConfigured,initialCrop }: { visionConfigu
           message?: string;
         };
         if (!res.ok || !json.ok || !json.result) {
-          setPhotoError(json.message ?? "Could not analyze photo.");
+          setPhotoError(json.message ?? extra.photoErrFallback);
           return;
         }
-        setResult(json.result);
+        setResult({
+          ...json.result,
+          guideHref: GUIDE_SLUGS.has(json.result.cropSlug)
+            ? `/guide/${json.result.cropSlug}`
+            : "/guide",
+        });
       } catch {
-        setPhotoError("Network error while analyzing photo.");
+        setPhotoError(extra.networkErrFallback);
       } finally {
         setAnalyzing(false);
       }
@@ -259,7 +304,7 @@ export function CropDoctorView({ visionConfigured,initialCrop }: { visionConfigu
             onChange={(e) => setCropSlug(e.target.value)}
             className="min-h-[46px] w-full rounded-xl border border-border bg-background px-4 py-2 text-base text-foreground sm:max-w-xs"
           >
-            {CROP_GUIDES.map((g) => (
+            {DOCTOR_CROP_OPTIONS.map((g) => (
               <option key={g.slug} value={g.slug}>
                 {g.name[locale]}
               </option>
