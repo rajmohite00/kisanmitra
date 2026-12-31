@@ -131,11 +131,16 @@ export function CropDoctorView({ visionConfigured,initialCrop }: { visionConfigu
     setSavedLog(false);
     setPhotoError(null);
 
-    if (visionConfigured && photoFile) {
+    if (
+      visionConfigured &&
+      (photoFile || problemDescription.trim().length > 0 || selectedSymptoms.length > 0)
+    ) {
       setAnalyzing(true);
       try {
         const fd = new FormData();
-        fd.set("image", photoFile);
+        if (photoFile) {
+          fd.set("image", photoFile);
+        }
         fd.set("cropSlug", cropSlug);
         if (cropSlug === CUSTOM_CROP_VALUE && customCropName.trim()) {
           fd.set("customCropName", customCropName.trim());

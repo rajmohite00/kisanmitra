@@ -16,32 +16,57 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const symptomArraySchema = z.array(z.string()).default([]);
 
 const VISION_PROMPT = `You are KisanMitra Crop Doctor, a careful agricultural assistant for Indian farmers.
-Look at the provided crop photo and any farmer-selected symptoms.
+Look at the provided crop photo (if any), selected symptoms, and the farmer's description.
 Return ONLY a valid JSON object (no markdown fences) with these exact keys:
 {
-  "observedTraits": ["...2 to 4 short factual visual observations..."],
+  "observedTraits": ["...2 to 4 short factual visual or described observations..."],
   "possibleCauses": ["...2 to 3 plausible causes, clearly worded as uncertain..."],
-  "uncertaintyNote": "One short honest disclaimer that this is preliminary visual guidance, NOT a confirmed diagnosis.",
+  "uncertaintyNote": "One short honest disclaimer that this is preliminary guidance, NOT a confirmed diagnosis.",
   "safeNextSteps": ["...2 to 4 safe, practical, non-hazardous next steps including KVK consultation when uncertain..."]
 }
 STRICT LANGUAGE & SAFETY RULES:
 - EVERY single string in the JSON (observedTraits, possibleCauses, uncertaintyNote, safeNextSteps) MUST be written STRICTLY in the requested Language:
   - en -> clear simple English
-  - hi -> natural Hindi in Devanagari script (हिंदी) — NEVER answer in English
-  - mr -> natural Marathi in Devanagari script (मराठी) — NEVER answer in English
-- If the image is NOT a plant/crop or is too blurry, say so honestly inside observedTraits (in the requested language) and ask for a clearer daylight photo.
+  - hi -> natural Hindi in pure Devanagari script (हिंदी) — NEVER answer in English, NEVER mix Cyrillic or stray foreign characters
+  - mr -> natural Marathi in pure Devanagari script (मराठी) — NEVER answer in English, NEVER mix Cyrillic or stray foreign characters
+- If a photo is provided and is NOT a plant/crop, is harvested produce instead of a growing plant, or is too blurry, say so honestly inside observedTraits (in the requested language) and ask for a clearer daylight photo of the affected plant part.
+- If no photo is provided, base observations honestly on the farmer's written description and selected symptoms — NEVER claim to have inspected a photo.
 - NEVER claim a confirmed diagnosis or invent confidence percentages.
 - NEVER prescribe hazardous chemical mixtures or specific pesticide dosages.`;
+
+async function callGeminiWithRetry(
+  url: string,
+  body: Record<string, unknown>,
+  signal: AbortSignal,
+): Promise<Response> {
+  let lastRes: Response | null = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    });
+    if (res.ok || (res.status !== 429 && res.status !== 500 && res.status !== 503)) {
+      return res;
+    }
+    lastRes = res;
+    if (attempt === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 650));
+    }
+  }
+  return lastRes!;
+}
 
 export async function POST(request: NextRequest) {
   const rl = checkRateLimit({
     key: getClientKeyFromHeaders(request.headers, "crop-doctor-vision"),
-    limit: 10,
+    limit: 20,
     windowMs: 60_000,
   });
   if (!rl.allowed) {
     return NextResponse.json(
-      { ok: false, message: "Too many photo checks. Please wait a minute." },
+      { ok: false, message: "Too many checks. Please wait a minute." },
       { status: 429 },
     );
   }
@@ -74,79 +99,78 @@ export async function POST(request: NextRequest) {
     }
 
     const file = formData.get("image");
+    const hasImage = file instanceof File && file.size > 0;
+    const hasTextContext = problemDescription.length > 0 || parsedSymptoms.length > 0;
     const apiKey = process.env.VISION_API_KEY?.trim();
     const model = process.env.VISION_MODEL?.trim() || "gemini-2.5-flash";
 
-    // If no image or no vision key configured, return honest symptom checklist fallback
-    if (!(file instanceof File) || !apiKey) {
+    // Fallback to deterministic symptom checklist only if no API key or nothing to analyze
+    if (!apiKey || (!hasImage && !hasTextContext)) {
       return NextResponse.json({
         ok: true,
         result: buildPreliminaryObservation({
-          cropSlug,
+          cropSlug: cropSlug === "other" ? "onion" : cropSlug,
           symptoms: parsedSymptoms,
           locale,
         }),
       });
     }
 
-    if (!ALLOWED_MIMES.has(file.type)) {
-      return NextResponse.json(
-        { ok: false, message: "Only JPG, PNG, or WebP images are allowed." },
-        { status: 400 },
-      );
-    }
-    if (file.size <= 0 || file.size > MAX_BYTES) {
-      return NextResponse.json(
-        { ok: false, message: "Image size must be between 1 byte and 5 MB." },
-        { status: 400 },
-      );
-    }
+    const parts: Array<Record<string, unknown>> = [];
+    const languageName =
+      locale === "mr"
+        ? "Marathi (मराठी शुद्ध देवनागरी लिपी — फक्त मराठीत उत्तर द्या)"
+        : locale === "hi"
+          ? "Hindi (हिंदी शुद्ध देवनागरी लिपि — केवल हिंदी में उत्तर दें)"
+          : "English";
 
-    const bytes = await file.arrayBuffer();
-    const base64Data = Buffer.from(bytes).toString("base64");
+    parts.push({
+      text: `${VISION_PROMPT}\n\nREQUIRED OUTPUT LANGUAGE: ${languageName}\nPhoto attached: ${hasImage ? "yes" : "no"}\nCrop: ${effectiveCrop}\nSelected symptoms: ${parsedSymptoms.join(", ") || "none"}\nFarmer description: ${problemDescription || "none"}`,
+    });
+
+    if (hasImage) {
+      if (!ALLOWED_MIMES.has(file.type)) {
+        return NextResponse.json(
+          { ok: false, message: "Only JPG, PNG, or WebP images are allowed." },
+          { status: 400 },
+        );
+      }
+      if (file.size > MAX_BYTES) {
+        return NextResponse.json(
+          { ok: false, message: "Image size must be 5 MB or smaller." },
+          { status: 400 },
+        );
+      }
+      const bytes = await file.arrayBuffer();
+      parts.push({
+        inlineData: {
+          mimeType: file.type,
+          data: Buffer.from(bytes).toString("base64"),
+        },
+      });
+    }
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
+    const timeout = setTimeout(() => controller.abort(), 25000);
 
     try {
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const languageName =
-        locale === "mr"
-          ? "Marathi (मराठी देवनागरी लिपी — फक्त मराठीत उत्तर द्या)"
-          : locale === "hi"
-            ? "Hindi (हिंदी देवनागरी लिपि — केवल हिंदी में उत्तर दें)"
-            : "English";
-
-      const res = await fetch(geminiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                {
-                  text: `${VISION_PROMPT}\n\nREQUIRED OUTPUT LANGUAGE: ${languageName}\nCrop: ${effectiveCrop}\nSelected symptoms: ${parsedSymptoms.join(", ") || "none"}\nFarmer description: ${problemDescription || "none"}`,
-                },
-                {
-                  inlineData: {
-                    mimeType: file.type,
-                    data: base64Data,
-                  },
-                },
-              ],
-            },
-          ],
+      const res = await callGeminiWithRetry(
+        geminiUrl,
+        {
+          contents: [{ parts }],
           generationConfig: {
             temperature: 0.2,
-            maxOutputTokens: 700,
+            maxOutputTokens: 1200,
+            responseMimeType: "application/json",
           },
-        }),
-        signal: controller.signal,
-      });
+        },
+        controller.signal,
+      );
 
       if (!res.ok) {
         const fallback = buildPreliminaryObservation({
-          cropSlug,
+          cropSlug: cropSlug === "other" ? "onion" : cropSlug,
           symptoms: parsedSymptoms,
           locale,
         });
@@ -154,12 +178,14 @@ export async function POST(request: NextRequest) {
           ok: true,
           result: {
             ...fallback,
+            cropSlug,
+            guideHref,
             uncertaintyNote:
               locale === "hi"
-                ? `लाइव विज़न AI सेवा से त्रुटि (HTTP ${res.status}) — नीचे लक्षण-आधारित प्रारंभिक मार्गदर्शन दिया गया है।`
+                ? `लाइव AI सेवा अभी व्यस्त है (HTTP ${res.status}) — कृपया कुछ सेकंड बाद फिर कोशिश करें। नीचे प्रारंभिक मार्गदर्शन दिया गया है।`
                 : locale === "mr"
-                  ? `लाईव्ह व्हिजन AI सेवेतून त्रुटी (HTTP ${res.status}) — खाली लक्षणांवर आधारित प्राथमिक मार्गदर्शन दिले आहे.`
-                  : `Live vision AI returned HTTP ${res.status} — showing symptom-based preliminary guidance instead.`,
+                  ? `लाईव्ह AI सेवा सध्या व्यस्त आहे (HTTP ${res.status}) — कृपया काही सेकंदांनी पुन्हा प्रयत्न करा. खाली प्राथमिक मार्गदर्शन दिले आहे.`
+                  : `Live AI service is temporarily busy (HTTP ${res.status}) — please try again shortly. Showing symptom-based guidance below.`,
           },
         });
       }
@@ -188,7 +214,7 @@ export async function POST(request: NextRequest) {
           ? "हे फक्त प्राथमिक निरीक्षण आहे — निश्चित निदान नाही. खात्रीसाठी जवळच्या कृषी विज्ञान केंद्राशी (KVK) संपर्क साधा."
           : locale === "hi"
             ? "यह केवल प्रारंभिक अवलोकन है — पुष्टि किया गया निदान नहीं। पक्की जानकारी के लिए अपने स्थानीय KVK से मिलें।"
-            : "Preliminary visual observation only — NOT a confirmed diagnosis.";
+            : "Preliminary observation only — NOT a confirmed diagnosis.";
 
       return NextResponse.json({
         ok: true,
@@ -213,7 +239,7 @@ export async function POST(request: NextRequest) {
     }
   } catch {
     return NextResponse.json(
-      { ok: false, message: "Could not analyze image right now. Please try again." },
+      { ok: false, message: "Could not analyze right now. Please try again." },
       { status: 500 },
     );
   }
