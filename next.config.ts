@@ -24,7 +24,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' https://*.supabase.co https://api.open-meteo.com https://api.data.gov.in https://api.groq.com",
+      "connect-src 'self' https://*.supabase.co https://api.open-meteo.com https://api.bigdatacloud.net https://api.data.gov.in https://api.groq.com",
       "frame-src https://www.youtube-nocookie.com",
       "object-src 'none'",
       "base-uri 'self'",
