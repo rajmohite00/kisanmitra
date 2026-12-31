@@ -19,6 +19,7 @@ import {
   updateListingDetailsAction,
   updateListingStatusAction,
 } from "@backend/features/marketplace/actions";
+import { respondToOfferAction } from "@backend/features/offers/actions";
 import {
   formatInr,
   getLocalizedCropName,
@@ -41,6 +42,12 @@ const EDIT_COPY = {
     yesDelete: "Yes, delete",
     saved: "Listing updated.",
     deleted: "Listing deleted.",
+    acceptOffer: "Accept",
+    declineOffer: "Decline",
+    offerPending: "Pending",
+    offerAccepted: "Accepted",
+    offerDeclined: "Declined",
+    offerUpdated: "Offer status updated.",
   },
   hi: {
     edit: "बदलें",
@@ -52,6 +59,12 @@ const EDIT_COPY = {
     yesDelete: "हाँ, हटाएँ",
     saved: "लिस्टिंग अपडेट हो गई।",
     deleted: "लिस्टिंग हटा दी गई।",
+    acceptOffer: "स्वीकार करें",
+    declineOffer: "अस्वीकार करें",
+    offerPending: "प्रतीक्षित",
+    offerAccepted: "स्वीकार किया",
+    offerDeclined: "अस्वीकार किया",
+    offerUpdated: "प्रस्ताव की स्थिति अपडेट हो गई।",
   },
   mr: {
     edit: "संपादित करा",
@@ -63,6 +76,12 @@ const EDIT_COPY = {
     yesDelete: "हो, काढा",
     saved: "नोंद अद्ययावत झाली.",
     deleted: "नोंद काढून टाकली.",
+    acceptOffer: "स्वीकारा",
+    declineOffer: "नाकारा",
+    offerPending: "प्रलंबित",
+    offerAccepted: "स्वीकारले",
+    offerDeclined: "नाकारले",
+    offerUpdated: "प्रस्तावाची स्थिती अद्ययावत झाली.",
   },
 } as const;
 
@@ -171,6 +190,25 @@ export function MyListingsPanel({
     });
   }
 
+  function handleOfferDecision(
+    offerId: string,
+    decision: "accepted" | "declined",
+  ) {
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setUpdatingId(offerId);
+    startTransition(async () => {
+      const result = await respondToOfferAction(offerId, decision);
+      setUpdatingId(null);
+      if (!result.ok) {
+        setErrorMessage(result.message);
+        return;
+      }
+      setSuccessMessage(ec.offerUpdated);
+      router.refresh();
+    });
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -254,7 +292,26 @@ export function MyListingsPanel({
           const isEditing = editingId === item.id;
           const isConfirmingDelete = confirmDeleteId === item.id;
 
-          return (
+          function handleOfferDecision(
+    offerId: string,
+    decision: "accepted" | "declined",
+  ) {
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setUpdatingId(offerId);
+    startTransition(async () => {
+      const result = await respondToOfferAction(offerId, decision);
+      setUpdatingId(null);
+      if (!result.ok) {
+        setErrorMessage(result.message);
+        return;
+      }
+      setSuccessMessage(ec.offerUpdated);
+      router.refresh();
+    });
+  }
+
+  return (
             <Card key={item.id} className="space-y-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3">
@@ -402,32 +459,73 @@ export function MyListingsPanel({
                 <summary className="cursor-pointer font-semibold">
                   {dict.contact.inbox} ({received.length})
                 </summary>
-                {received.map((o) => (
-                  <article
-                    key={o.id}
-                    className="mt-3 break-words border-t border-border pt-3 text-sm"
-                  >
-                    <p className="font-semibold">
-                      {o.quantity_kg} {dict.market.unitKg} ·{" "}
-                      {formatInr(Number(o.offered_price_per_kg), locale)}/
-                      {dict.market.unitKg}
-                    </p>
-                    <p>
-                      {o.pickup_option === "buyer_pickup"
-                        ? dict.offers.pickupBuyer
-                        : o.pickup_option === "farm_gate"
-                          ? dict.offers.pickupFarm
-                          : dict.offers.pickupNegotiable}{" "}
-                      ·{" "}
-                      {new Date(o.created_at).toLocaleString(locale + "-IN", {
-                        timeZone: "Asia/Kolkata",
-                      })}
-                    </p>
-                    {o.message && (
-                      <p className="mt-1 whitespace-pre-wrap">{o.message}</p>
-                    )}
-                  </article>
-                ))}
+                {received.map((o) => {
+                  const offerStatus = o.status || "pending";
+                  const offerBusy = isPending && updatingId === o.id;
+                  return (
+                    <article
+                      key={o.id}
+                      className="mt-3 break-words border-t border-border pt-3 text-sm space-y-2"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="font-semibold">
+                          {o.quantity_kg} {dict.market.unitKg} ·{" "}
+                          {formatInr(Number(o.offered_price_per_kg), locale)}/
+                          {dict.market.unitKg}
+                        </p>
+                        <Badge
+                          variant={
+                            offerStatus === "accepted"
+                              ? "primary"
+                              : offerStatus === "declined"
+                                ? "neutral"
+                                : "accent"
+                          }
+                        >
+                          {offerStatus === "accepted"
+                            ? ec.offerAccepted
+                            : offerStatus === "declined"
+                              ? ec.offerDeclined
+                              : ec.offerPending}
+                        </Badge>
+                      </div>
+                      <p className="text-muted">
+                        {o.pickup_option === "buyer_pickup"
+                          ? dict.offers.pickupBuyer
+                          : o.pickup_option === "farm_gate"
+                            ? dict.offers.pickupFarm
+                            : dict.offers.pickupNegotiable}{" "}
+                        ·{" "}
+                        {new Date(o.created_at).toLocaleString(locale + "-IN", {
+                          timeZone: "Asia/Kolkata",
+                        })}
+                      </p>
+                      {o.message && (
+                        <p className="whitespace-pre-wrap">{o.message}</p>
+                      )}
+                      {offerStatus === "pending" ? (
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          <Button
+                            size="md"
+                            variant="primary"
+                            disabled={offerBusy}
+                            onClick={() => handleOfferDecision(o.id, "accepted")}
+                          >
+                            {ec.acceptOffer}
+                          </Button>
+                          <Button
+                            size="md"
+                            variant="secondary"
+                            disabled={offerBusy}
+                            onClick={() => handleOfferDecision(o.id, "declined")}
+                          >
+                            {ec.declineOffer}
+                          </Button>
+                        </div>
+                      ) : null}
+                    </article>
+                  );
+                })}
               </details>
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">

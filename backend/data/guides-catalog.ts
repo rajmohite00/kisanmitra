@@ -281,6 +281,218 @@ export const CROP_GUIDES: CropGuide[] = [
       },
     ],
   },
+  {
+    slug: "potato",
+    name: { en: "Potato", hi: "आलू", mr: "बटाटा" },
+    season: {
+      en: "Rabi (Winter) / Kharif (Hills & Maharashtra)",
+      hi: "रबी (सर्दियाँ) / खरीफ (महाराष्ट्र व पहाड़ी क्षेत्र)",
+      mr: "रब्बी / खरीप (जिल्ह्यानुसार)",
+    },
+    overview: {
+      en: "Healthy seed tubers, earthing up, balanced moisture, and shade curing for longer storage.",
+      hi: "स्वस्थ बीज कंद, मिट्टी चढ़ाना, संतुलित सिंचाई और सुरक्षित भंडारण की जानकारी।",
+      mr: "निरोगी बियाणे, मातीची भर, योग्य ओलावा आणि सुरक्षित साठवणूक पद्धती.",
+    },
+    sourceName: "ICAR — Central Potato Research Institute",
+    sourceUrl: "https://cpri.icar.gov.in/",
+    lastReviewed: "2026-12-31",
+    stages: [
+      {
+        id: "planting",
+        title: { en: "Seed tubers & ridge planting", hi: "बीज कंद और मेड़ बुवाई", mr: "बियाणे व सरी लागवड" },
+        summary: {
+          en: "Use disease-free sprouted tubers on well-drained ridges and avoid standing water.",
+          hi: "रोगमुक्त अंकुरित कंदों की अच्छी जल निकासी वाली मेड़ों पर बुवाई करें।",
+          mr: "रोगमुक्त अंकुरलेले बटाटे चांगल्या निचऱ्याच्या सरीवर लावा.",
+        },
+        checklist: {
+          en: ["Earth up ridges to prevent green tubers", "Maintain uniform ridge spacing"],
+          hi: ["कंद हरा होने से बचाने के लिए मिट्टी चढ़ाएँ", "मेड़ों के बीच उचित दूरी रखें"],
+          mr: ["बटाटे हिरवे होऊ नयेत म्हणून मातीची भर द्या", "सरीतील योग्य अंतर राखा"],
+        },
+      },
+      {
+        id: "harvest",
+        title: { en: "Skin curing & cool storage", hi: "छिलका सुखाई और भंडारण", mr: "साठवणूक व प्रतवारी" },
+        summary: {
+          en: "Stop irrigation 10–15 days before harvest so skins harden; cure tubers in shade.",
+          hi: "कटाई से 10–15 दिन पहले सिंचाई बंद करें और छाया में सुखाएँ।",
+          mr: "काढणीपूर्वी 10–15 दिवस पाणी बंद करा आणि सावलीत सुकवा.",
+        },
+        checklist: {
+          en: ["Sort cut or damaged tubers immediately", "Store in dry, ventilated dark space"],
+          hi: ["कटे व खराब आलू अलग करें", "सूखे व हवादार अंधेरे स्थान पर रखें"],
+          mr: ["खराब बटाटे वेगळे करा", "कोरड्या व हवाशीर जागी साठवा"],
+        },
+      },
+    ],
+  },
+  {
+    slug: "chilli",
+    name: { en: "Green Chilli", hi: "हरी मिर्च", mr: "हिरवी मिरची" },
+    season: {
+      en: "Kharif / Rabi / Summer",
+      hi: "खरीफ / रबी / गर्मी",
+      mr: "खरीप / रब्बी / उन्हाळी",
+    },
+    overview: {
+      en: "Raised-bed care, early pest scouting for thrips/mites, and clean morning picking.",
+      hi: "क्यारी प्रबंधन, थ्रिप्स व मकड़ी की निगरानी और सुबह की साफ तुड़ाई।",
+      mr: "गादीवाफा व्यवस्थापन, फुलकिडे व कोळी पाहणी आणि सकाळची तोडणी.",
+    },
+    sourceName: "ICAR — Indian Institute of Vegetable Research",
+    sourceUrl: "https://iivr.icar.gov.in/",
+    lastReviewed: "2026-12-31",
+    stages: [
+      {
+        id: "growth",
+        title: { en: "Airflow & pest monitoring", hi: "हवादार दूरी और कीट निगरानी", mr: "हवाशीर अंतर व कीड पाहणी" },
+        summary: {
+          en: "Watch leaf undersides weekly for curling and place sticky traps early.",
+          hi: "पत्तियों के मुड़ने के लिए साप्ताहिक जाँच करें और समय पर चिपचिपे ट्रैप लगाएँ।",
+          mr: "पाने वाकडी होण्याकडे आठवड्याला लक्ष ठेवा आणि चिकट सापळे लावा.",
+        },
+        checklist: {
+          en: ["Remove curled virus-affected shoots early", "Avoid overwatering around roots"],
+          hi: ["मुड़े हुए रोगग्रस्त हिस्से तुरंत हटाएँ", "जड़ों के पास पानी जमा न होने दें"],
+          mr: ["रोगट शेंडे वेळेत काढून नष्ट करा", "मुळांजवळ पाणी साचू देऊ नका"],
+        },
+      },
+    ],
+  },
+  {
+    slug: "brinjal",
+    name: { en: "Brinjal", hi: "बैंगन", mr: "वांगी" },
+    season: {
+      en: "All major seasons (region-dependent)",
+      hi: "सभी मुख्य मौसम",
+      mr: "सर्व प्रमुख हंगाम",
+    },
+    overview: {
+      en: "Sturdy transplanting, shoot-and-fruit borer hygiene, and timely tender harvest.",
+      hi: "स्वस्थ रोपाई, फल छेदक से बचाव और कोमल अवस्था में तुड़ाई।",
+      mr: "निरोगी लागवड, शेंडा व फळ पोखरणाऱ्या अळीचे नियंत्रण आणि वेळेवर तोडणी.",
+    },
+    sourceName: "ICAR — Indian Institute of Vegetable Research",
+    sourceUrl: "https://iivr.icar.gov.in/",
+    lastReviewed: "2026-12-31",
+    stages: [
+      {
+        id: "hygiene",
+        title: { en: "Field hygiene & pruning", hi: "खेत स्वच्छता और देखभाल", mr: "शेत स्वच्छता व काळजी" },
+        summary: {
+          en: "Collect and destroy wilted shoots and bored fruits promptly to break pest cycles.",
+          hi: "मुरझाए तनों और छेद वाले फलों को तुरंत नष्ट करें।",
+          mr: "कोमेजलेले शेंडे व किडकी फळे त्वरित गोळा करून नष्ट करा.",
+        },
+        checklist: {
+          en: ["Keep row spacing open for sunlight", "Harvest glossy firm fruits in morning hours"],
+          hi: ["धूप व हवा के लिए उचित दूरी रखें", "सुबह के समय ताज़े फल तोड़ें"],
+          mr: ["सूर्यप्रकाशासाठी योग्य अंतर ठेवा", "सकाळच्या वेळी ताजी फळे तोडा"],
+        },
+      },
+    ],
+  },
+  {
+    slug: "banana",
+    name: { en: "Banana", hi: "केला", mr: "केळी" },
+    season: {
+      en: "Year-round (region-dependent)",
+      hi: "साल भर (क्षेत्रानुसार)",
+      mr: "वर्षभर (जिल्ह्यानुसार)",
+    },
+    overview: {
+      en: "Tissue-culture planting, drainage protection, propping, and bunch care.",
+      hi: "टिश्यू कल्चर रोपण, जल निकासी, सहारा और घौद देखभाल।",
+      mr: "टिश्यू कल्चर लागवड, पाण्याचा निचरा, आधार आणि घड काळजी.",
+    },
+    sourceName: "ICAR — National Research Centre for Banana",
+    sourceUrl: "https://nrcb.icar.gov.in/",
+    lastReviewed: "2026-12-31",
+    stages: [
+      {
+        id: "bunch",
+        title: { en: "Drainage & bunch support", hi: "जल निकासी और सहारा", mr: "निचरा व घडाला आधार" },
+        summary: {
+          en: "Remove dried lower leaves cleanly and support heavy bunches against wind.",
+          hi: "सूखी निचली पत्तियाँ हटाएँ और भारी घौद को हवा से बचाने हेतु सहारा दें।",
+          mr: "वाळलेली खालची पाने काढा आणि जड घडांना वाऱ्यापासून बचावासाठी आधार द्या.",
+        },
+        checklist: {
+          en: ["Maintain drip moisture without waterlogging", "Use organic mulch to conserve moisture"],
+          hi: ["ड्रिप से संतुलित नमी बनाए रखें", "नमी बचाने के लिए मल्चिंग करें"],
+          mr: ["ठिबक सिंचनाने योग्य ओलावा राखा", "आच्छादनाचा वापर करा"],
+        },
+      },
+    ],
+  },
+  {
+    slug: "grapes",
+    name: { en: "Grapes", hi: "अंगूर", mr: "द्राक्षे" },
+    season: {
+      en: "Rabi / Post-monsoon pruning",
+      hi: "रबी / मानसून के बाद छँटाई",
+      mr: "ऑक्टोबर व एप्रिल छाटणी",
+    },
+    overview: {
+      en: "Canopy airflow, powdery/downy mildew vigilance, and careful bunch thinning.",
+      hi: "छँटाई के बाद हवादार कैनोपी, फफूंद निगरानी और गुच्छा देखभाल।",
+      mr: "योग्य छाटणी, डाऊनी व भुरी रोगाची पाहणी आणि घड व्यवस्थापन.",
+    },
+    sourceName: "ICAR — National Research Centre for Grapes",
+    sourceUrl: "https://nrcgrapes.icar.gov.in/",
+    lastReviewed: "2026-12-31",
+    stages: [
+      {
+        id: "canopy",
+        title: { en: "Canopy airflow & humidity watch", hi: "कैनोपी हवा और नमी निगरानी", mr: "हवाशीर छत व आर्द्रता पाहणी" },
+        summary: {
+          en: "Manage leaf density so morning dew dries quickly and clusters stay clean.",
+          hi: "पत्तियों की सघनता नियंत्रित रखें ताकि ओस जल्दी सूखे।",
+          mr: "पानांची गर्दी कमी ठेवा जेणेकरून दव लवकर सुकेल आणि घड निरोगी राहतील.",
+        },
+        checklist: {
+          en: ["Inspect clusters closely after humid mornings", "Pick ripe bunches in cool morning hours"],
+          hi: ["नमी वाली सुबह के बाद गुच्छों की जाँच करें", "सुबह ठंडे समय में तुड़ाई करें"],
+          mr: ["आर्द्र सकाळनंतर घडांची बारकाईने पाहणी करा", "सकाळी थंड वेळी काढणी करा"],
+        },
+      },
+    ],
+  },
+  {
+    slug: "sugarcane",
+    name: { en: "Sugarcane", hi: "गन्ना", mr: "ऊस" },
+    season: {
+      en: "Adsali / Pre-seasonal / Suru",
+      hi: "अडसाली / पूर्व-मौसमी / सुरू",
+      mr: "आडसाली / पूर्वहंगामी / सुरू",
+    },
+    overview: {
+      en: "Healthy setts, trash mulching, drip irrigation, and timely earthing up.",
+      hi: "स्वस्थ गन्ना टुकड़े, सूखी पत्ती मल्चिंग, ड्रिप सिंचाई और मिट्टी चढ़ाना।",
+      mr: "निरोगी बेणे, पाचट आच्छादन, ठिबक सिंचन आणि योग्य वेळी बांधणी.",
+    },
+    sourceName: "ICAR — Sugarcane Breeding Institute",
+    sourceUrl: "https://sugarcane.icar.gov.in/",
+    lastReviewed: "2026-12-31",
+    stages: [
+      {
+        id: "mulch",
+        title: { en: "Trash mulching & moisture", hi: "पत्ती मल्चिंग और सिंचाई", mr: "पाचट आच्छादन व पाणी" },
+        summary: {
+          en: "Use cane trash as mulch between rows to save water and improve soil carbon.",
+          hi: "कतारों के बीच गन्ने की सूखी पत्तियाँ बिछाकर पानी बचाएँ।",
+          mr: "सरींमध्ये पाचट आच्छादन करून पाण्याची बचत करा व जमिनीचा पोत सुधारवा.",
+        },
+        checklist: {
+          en: ["Earth up clumps to prevent lodging", "Avoid burning dry cane trash"],
+          hi: ["गन्ना गिरने से रोकने हेतु मिट्टी चढ़ाएँ", "सूखी पत्तियाँ न जलाएँ"],
+          mr: ["ऊस लोळू नये म्हणून मातीची भर द्या", "पाचट जाळणे टाळा"],
+        },
+      },
+    ],
+  },
 ];
 
 export function getCropGuideBySlug(slug: string): CropGuide | undefined {

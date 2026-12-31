@@ -3,12 +3,18 @@ import { CROP_GUIDES, getCropGuideBySlug } from "@backend/data/guides-catalog";
 import { GOVERNMENT_SCHEMES } from "@backend/data/schemes-catalog";
 
 describe("Farming guides and schemes catalogs", () => {
-  it("contains reviewed guides for all 6 core crops with HTTPS sources", () => {
+  it("contains reviewed guides for all 12 crops with HTTPS sources", () => {
     expect(CROP_GUIDES.map((g) => g.slug).sort()).toEqual([
+      "banana",
+      "brinjal",
+      "chilli",
       "cotton",
+      "grapes",
       "onion",
+      "potato",
       "rice",
       "soybean",
+      "sugarcane",
       "tomato",
       "wheat",
     ]);

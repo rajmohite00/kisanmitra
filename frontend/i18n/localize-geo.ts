@@ -101,14 +101,32 @@ const VARIETY_MAP: Record<string, { hi: string; mr: string }> = {
   summer: { hi: "गर्मी", mr: "उन्हाळी" },
 };
 
+function titleCaseWords(input: string): string {
+  return input
+    .trim()
+    .split(/\s+/)
+    .map((word) =>
+      word.length > 0 ? word[0]!.toUpperCase() + word.slice(1) : word,
+    )
+    .join(" ");
+}
+
 export function localizeState(name: string, locale: SupportedLocale): string {
-  if (locale === "en" || !name) return name;
-  const hit = STATE_MAP[name.trim().toLowerCase()];
-  return hit ? hit[locale] : name;
+  if (!name) return name;
+  const clean = name.trim().toLowerCase();
+  if (locale === "en") {
+    if (clean === "maharastra" || clean === "maharashtra") return "Maharashtra";
+    return titleCaseWords(name);
+  }
+  const hit = STATE_MAP[clean];
+  return hit ? hit[locale] : titleCaseWords(name);
 }
 
 export function localizePlace(name: string, locale: SupportedLocale): string {
-  if (locale === "en" || !name) return name;
+  if (!name) return name;
+  if (locale === "en") {
+    return titleCaseWords(name);
+  }
   let out = name.trim();
   const key = out.toLowerCase();
   if (PLACE_MAP[key]) {

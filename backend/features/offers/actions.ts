@@ -246,3 +246,79 @@ export async function submitReportAction(
 
   return { ok: true, data: { id: created.id } };
 }
+
+
+export async function respondToOfferAction(
+  offerId: string,
+  decision: "accepted" | "declined",
+): Promise<ActionResult<{ id: string; status: "accepted" | "declined" }>> {
+  if (!offerId || (decision !== "accepted" && decision !== "declined")) {
+    return {
+      ok: false,
+      code: "VALIDATION_ERROR",
+      message: "Invalid offer decision.",
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return {
+      ok: false,
+      code: "SUPABASE_NOT_CONFIGURED",
+      message: "Supabase is not configured yet.",
+      retryable: false,
+    };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return {
+      ok: false,
+      code: "UNAUTHENTICATED",
+      message: "Please sign in to respond to offers.",
+    };
+  }
+
+  // Verify the caller owns the parent listing before updating offer status.
+  const { data: offerRow, error: fetchError } = await supabase
+    .from("offers")
+    .select("id, status, listings!inner(owner_id)")
+    .eq("id", offerId)
+    .eq("listings.owner_id", user.id)
+    .maybeSingle<{ id: string; status: string }>();
+
+  if (fetchError || !offerRow) {
+    return {
+      ok: false,
+      code: "DATABASE_ERROR",
+      message: "Offer not found or access denied.",
+    };
+  }
+
+  if (offerRow.status !== "pending") {
+    return {
+      ok: false,
+      code: "VALIDATION_ERROR",
+      message: `Offer is already ${offerRow.status}.`,
+    };
+  }
+
+  const { error: updateError } = await supabase
+    .from("offers")
+    .update({ status: decision })
+    .eq("id", offerId);
+
+  if (updateError) {
+    return {
+      ok: false,
+      code: "DATABASE_ERROR",
+      message: "Could not update offer status right now.",
+      retryable: true,
+    };
+  }
+
+  revalidatePath("/dashboard/listings");
+  return { ok: true, data: { id: offerId, status: decision } };
+}

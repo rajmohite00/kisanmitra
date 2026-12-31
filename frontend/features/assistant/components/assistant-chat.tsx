@@ -56,6 +56,9 @@ const CHAT_COPY = {
   },
 } as const;
 
+const CHAT_STORAGE_KEY = "kisanmitra_assistant_chat_v1";
+const MAX_SAVED_MESSAGES = 20;
+
 export function AssistantChat({ configured }: { configured: boolean }) {
   const { locale, dict } = useI18n();
   const copy = CHAT_COPY[locale];
@@ -67,6 +70,7 @@ export function AssistantChat({ configured }: { configured: boolean }) {
   const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [entries, setEntries] = useState<ChatEntry[]>([]);
+  const [hydrated, setHydrated] = useState(false);
   const [transcriptNotice, setTranscriptNotice] = useState(false);
 
   const endRef = useRef<HTMLDivElement>(null);
@@ -74,6 +78,40 @@ export function AssistantChat({ configured }: { configured: boolean }) {
 
   const voice = useSpeechVoice(locale);
   const { setChatbotMicActive, question, clearQuestion } = useVoiceContext();
+
+  // Restore saved chat history safely from localStorage on mount
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(CHAT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as unknown;
+        if (Array.isArray(parsed)) {
+          setEntries(parsed.slice(-MAX_SAVED_MESSAGES) as ChatEntry[]);
+        }
+      }
+    } catch {
+      // ignore corrupted storage
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  // Persist recent conversation messages so refresh never loses context
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      if (entries.length === 0) {
+        window.localStorage.removeItem(CHAT_STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(
+          CHAT_STORAGE_KEY,
+          JSON.stringify(entries.slice(-MAX_SAVED_MESSAGES)),
+        );
+      }
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [entries, hydrated]);
 
   useEffect(() => {
     setChatbotMicActive(voice.isListening);
@@ -163,6 +201,11 @@ export function AssistantChat({ configured }: { configured: boolean }) {
   function handleReset() {
     voice.stopSpeaking();
     voice.stopListening();
+    try {
+      window.localStorage.removeItem(CHAT_STORAGE_KEY);
+    } catch {
+      // ignore storage error
+    }
     setEntries([]);
     setInput("");
     setErrorMessage(null);

@@ -14,6 +14,7 @@ import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
 import { useI18n } from "@frontend/i18n/provider";
 import { localizePlace, localizeState } from "@frontend/i18n/localize-geo";
 import { CropVisual } from "@frontend/features/marketplace/components/crop-visual";
+import { ShareWhatsAppButton } from "@frontend/components/ui/share-whatsapp-button";
 import { FarmerContact } from "./contact";
 import type { MandiObservation } from "@backend/domain/mandi";
 import { compareAskingWithMandi } from "@backend/domain/mandi";
@@ -169,7 +170,12 @@ export function ListingDetail({ listing, rate }: { listing: PublicListing; rate?
             isDemo={listing.isDemo}
           />
 
-          <ReportButton targetType="listing" targetId={listing.id} />
+          <div className="flex flex-wrap items-center gap-3">
+            <ShareWhatsAppButton
+              message={`${cropName} — ${formatInr(displayPrice, locale)}/${unitLabel} (${displayQty} ${unitLabel}) · ${localizePlace(listing.district, locale)}, ${localizeState(listing.state, locale)}\nhttps://kisanmitra12-eta.vercel.app/market/${listing.id}`}
+            />
+            <ReportButton targetType="listing" targetId={listing.id} />
+          </div>
         </div>
       </div>
     </div>

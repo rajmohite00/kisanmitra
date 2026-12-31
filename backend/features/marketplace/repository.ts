@@ -254,6 +254,7 @@ export interface ReceivedOffer {
   quantity_kg: number;
   offered_price_per_kg: number;
   pickup_option: string;
+  status: string;
   message: string | null;
 }
 
@@ -300,7 +301,7 @@ export async function getMyListings(): Promise<MyListingsResult> {
   }
 
   const inbox = await supabase.from("offers")
-    .select("id,listing_id,created_at,quantity_kg,offered_price_per_kg,pickup_option,message,listings!inner(owner_id)")
+    .select("id,listing_id,created_at,quantity_kg,offered_price_per_kg,pickup_option,status,message,listings!inner(owner_id)")
     .eq("listings.owner_id", user.id)
     .order("created_at", { ascending: false })
     .returns<ReceivedOffer[]>();

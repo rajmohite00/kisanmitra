@@ -10,6 +10,7 @@ import { AlertTriangle, Calculator, ExternalLink } from "lucide-react";
 import { Badge } from "@frontend/components/ui/badge";
 import { Button, buttonClasses } from "@frontend/components/ui/button";
 import { Card, CardTitle } from "@frontend/components/ui/card";
+import { ShareWhatsAppButton } from "@frontend/components/ui/share-whatsapp-button";
 import { LoadingSkeleton } from "@frontend/components/ui/states";
 import { useI18n } from "@frontend/i18n/provider";
 import {
@@ -348,30 +349,35 @@ export function RatesDashboard({
                 {labels[4]}
               </strong>
               {voice.ttsSupported && (
-                <button
-                  className="flex min-h-11 items-center gap-2 rounded-xl bg-weather-bg px-4 font-semibold text-primary"
-                  onClick={() =>
-                    voice.isSpeaking
-                      ? voice.stopSpeaking()
-                      : voice.speak(
-                          [
-                            latest.isDemo ? labels[3] : "",
-                            latest.cropNames[locale],
-                            localizePlace(latest.market, locale),
-                            localizeVariety(latest.variety, locale),
-                            latest.sourceDate,
-                            formatInr(
-                              latest.modalPricePerQuintal / 100,
-                              locale,
-                            ),
-                            labels[4],
-                          ].join(" "),
-                        )
-                  }
-                >
-                  <Volume2 size={18} />
-                  {voice.isSpeaking ? labels[2] : labels[1]}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    className="flex min-h-11 items-center gap-2 rounded-xl bg-weather-bg px-4 font-semibold text-primary"
+                    onClick={() =>
+                      voice.isSpeaking
+                        ? voice.stopSpeaking()
+                        : voice.speak(
+                            [
+                              latest.isDemo ? labels[3] : "",
+                              latest.cropNames[locale],
+                              localizePlace(latest.market, locale),
+                              localizeVariety(latest.variety, locale),
+                              latest.sourceDate,
+                              formatInr(
+                                latest.modalPricePerQuintal / 100,
+                                locale,
+                              ),
+                              labels[4],
+                            ].join(" "),
+                          )
+                    }
+                  >
+                    <Volume2 size={18} />
+                    {voice.isSpeaking ? labels[2] : labels[1]}
+                  </button>
+                  <ShareWhatsAppButton
+                    message={`${latest.cropNames[locale]} — ${localizePlace(latest.market, locale)} (${latest.sourceDate})\n${formatInr(latest.modalPricePerQuintal, locale)}/${dict.market.unitQuintal} (${formatInr(latest.modalPricePerQuintal / 100, locale)}/${dict.market.unitKg})\nhttps://kisanmitra12-eta.vercel.app/rates?crop=${encodeURIComponent(latest.cropSlug)}`}
+                  />
+                </div>
               )}
             </div>
           </Card>
