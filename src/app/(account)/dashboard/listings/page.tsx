@@ -9,6 +9,8 @@ export default async function DashboardListingsPage() {
       <MyListingsPanel
         configured={result.configured}
         authenticated={result.authenticated}
+        offers={result.offers}
+        loadFailed={result.loadFailed}
         items={result.items}
       />
     </div>

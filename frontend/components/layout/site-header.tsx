@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Plus,BookOpen, BarChart3, CloudSun, Store, MessageCircle,
   ChevronDown,
@@ -45,36 +45,26 @@ const LABELS = {
   closeMenu: { en: "Close menu", hi: "मेनू बंद करें", mr: "मेनू बंद करा" },
 } as const;
 
-export function SiteHeader() {
+export function SiteHeader({ isSignedIn }: { isSignedIn: boolean }) {
+  const router = useRouter();
   const pathname = usePathname();
   const { locale, dict } = useI18n();
   const [learnOpen, setLearnOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isSignedIn, setIsSignedIn] = useState<boolean | null>(null);
   const learnRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
-    if (!supabase) {
-      setIsSignedIn(false);
-      return;
-    }
-    let active = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (active) setIsSignedIn(Boolean(data.user));
+    if (!supabase) return;
+    // Server actions refresh the layout cookie. Also refresh for cross-tab events.
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if ((event === "SIGNED_OUT" || event === "SIGNED_IN") &&
+          Boolean(session?.user) !== isSignedIn) router.refresh();
     });
-    const { data: subscription } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setIsSignedIn(Boolean(session?.user));
-      },
-    );
-    return () => {
-      active = false;
-      subscription.subscription.unsubscribe();
-    };
-  }, []);
+    return () => data.subscription.unsubscribe();
+  }, [router, isSignedIn]);
 
   const isLearnActive =
     pathname.startsWith("/guide") ||

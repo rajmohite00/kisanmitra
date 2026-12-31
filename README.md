@@ -218,6 +218,13 @@ Use this table as a short live status page covering all 23 development checkpoin
 | 14 | Security, performance, PWA and quality | NOT STARTED | — |
 | 15 | Final testing and approved deployment | NOT STARTED | — |
 
+### Direct farmer contact and marketplace review
+
+- The header uses the server session for desktop and mobile. The marketplace includes state and crop shortcuts, a minimum quantity filter, a trading guide, full lot value and dated district comparisons. The Sell wizard requires a mobile number and explicit sharing consent. Owners manage contact and read offers in My listings. No in-app payments.
+- For a new Supabase project, apply [the contact migration](supabase/migrations/20261231093703_listing_contacts.sql) once after the existing migrations. Publishing requires the new database functions. Existing sellers can add a number in My listings. No phone is included in public listing reads.
+- Local verification included a production build, type checking, Vitest, simulated authenticated and guest responses in all three languages, and an isolated PostgreSQL test with three accounts. Chrome checks covered the sell wizard, language switching and guest access to contact details. The connected Supabase project has migration `20261231093703`. A rolled-back test with temporary users verified publication, contact access, offer visibility, pausing and revocation. Real phone ownership, WhatsApp delivery and device audio remain unverified.
+- See the [feature comparison, setup and test instructions](docs/MARKETPLACE_REVIEW.md).
+
 ### Crop dashboard review
 
 - See [the comparison of eight services](docs/FARM_DASHBOARD.md) for sources, product decisions and data limitations. Home prioritizes voice and camera, district weather, dated prices and the selected crop. Guest browsing stays open.

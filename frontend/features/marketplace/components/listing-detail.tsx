@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Calendar,
   MapPin,
-  Shield,
   TrendingUp,
   User,
 } from "lucide-react";
@@ -15,6 +14,9 @@ import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
 import { useI18n } from "@frontend/i18n/provider";
 import { localizePlace, localizeState } from "@frontend/i18n/localize-geo";
 import { CropVisual } from "@frontend/features/marketplace/components/crop-visual";
+import { FarmerContact } from "./contact";
+import type { MandiObservation } from "@backend/domain/mandi";
+import { compareAskingWithMandi } from "@backend/domain/mandi";
 import { OfferForm } from "@frontend/features/offers/components/offer-form";
 import { ReportButton } from "@frontend/features/offers/components/report-button";
 import {
@@ -25,7 +27,8 @@ import {
   type PublicListing,
 } from "@backend/domain/marketplace";
 
-export function ListingDetail({ listing }: { listing: PublicListing }) {
+export function ListingDetail({ listing, rate }: { listing: PublicListing; rate?: MandiObservation }) {
+  const comparison = compareAskingWithMandi(listing.pricePerKg, rate ?? null);
   const { locale, dict } = useI18n();
 
   const cropName = getLocalizedCropName(listing, locale);
@@ -113,9 +116,13 @@ export function ListingDetail({ listing }: { listing: PublicListing }) {
             <p className="flex items-center gap-2.5 text-sm text-foreground sm:text-base">
               <User className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
               <span>
-                <strong>{dict.market.sellerLabel}:</strong> {listing.farmerDisplayName}
+                <strong>{dict.market.sellerLabel}:</strong> {listing.farmerDisplayName === "Farmer" ? dict.contact.farmer : listing.farmerDisplayName}
               </span>
             </p>
+            <p className="text-sm">{dict.contact.total} · <strong>{formatInr(listing.quantityKg * listing.pricePerKg, locale)}</strong></p>
+            {!listing.isDemo && (listing.contactConsent ?
+              <FarmerContact key={listing.id} id={listing.id} summary={`${cropName} · ${displayQty} ${unitLabel} · ${formatInr(displayPrice,locale)}/${unitLabel}`}/> :
+              <p className="text-sm text-muted">{dict.contact.unavailable}</p>)}
             {listing.harvestDate ? (
               <p className="flex items-center gap-2.5 text-sm text-foreground sm:text-base">
                 <Calendar className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
@@ -143,7 +150,13 @@ export function ListingDetail({ listing }: { listing: PublicListing }) {
                   {dict.market.referenceRateTitle}
                 </CardTitle>
                 <CardDescription className="mt-1">
-                  {dict.market.referenceRateEmpty}
+                  {rate ? <>
+                    {rate.isDemo && <strong>{dict.market.demoBadge} · </strong>}
+                    {localizePlace(rate.market, locale)} · {rate.sourceDate}{!rate.isDemo && ` · ${rate.sourceLabel}`}<br/>
+                    {dict.rates.latestModal} · {formatInr(rate.modalPricePerQuintal, locale)}/{dict.market.unitQuintal}
+                    {" · "}{dict.contact.difference} {Number(comparison.deltaPct)>0 ? "+" : ""}{comparison.deltaPct}%
+                  </> : dict.market.referenceRateEmpty}
+                  <Link className="mt-2 block font-semibold text-primary underline" href={`/rates?crop=${encodeURIComponent(listing.cropSlug)}`}>{dict.rates.title}</Link>
                 </CardDescription>
               </div>
             </div>
@@ -154,11 +167,6 @@ export function ListingDetail({ listing }: { listing: PublicListing }) {
             defaultUnit={listing.displayUnit}
             isDemo={listing.isDemo}
           />
-
-          <p className="flex items-start gap-2 text-xs text-muted sm:text-sm">
-            <Shield className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            <span>{dict.market.privacyNote}</span>
-          </p>
 
           <ReportButton targetType="listing" targetId={listing.id} />
         </div>

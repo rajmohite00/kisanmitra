@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AlertTriangle } from "lucide-react";
 import { buttonClasses } from "@frontend/components/ui/button";
 import { EmptyState, LoadingSkeleton } from "@frontend/components/ui/states";
+import { localizeState } from "@frontend/i18n/localize-geo";
 import { getServerI18n } from "@frontend/i18n/server";
 import { ListingCard } from "@frontend/features/marketplace/components/listing-card";
 import { MarketFilters } from "@frontend/features/marketplace/components/market-filters";
@@ -47,7 +48,7 @@ export default async function MarketPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const { dict } = await getServerI18n();
+  const { dict, locale } = await getServerI18n();
 
   const rawCategory = readParam(params.category);
   const rawGrade = readParam(params.grade);
@@ -55,6 +56,7 @@ export default async function MarketPage({
   const rawPage = Number(readParam(params.page) ?? "1");
 
   const result = await getPublicListings({
+    minKg: Number(readParam(params.minKg)),
     q: readParam(params.q),
     category:
       rawCategory && VALID_CATEGORIES.has(rawCategory as CropCategory)
@@ -102,8 +104,29 @@ export default async function MarketPage({
         </div>
       ) : null}
 
+      <div className="mb-5 grid items-start gap-3 sm:grid-cols-2">
+        <details className="rounded-2xl border border-border bg-surface p-4">
+          <summary className="cursor-pointer font-semibold text-primary">{dict.contact.browse}</summary>
+          {result.regions?.map(({state,crops: slugs}) => (
+            <div key={state} className="mt-3 flex flex-wrap items-center gap-2">
+              <Link className="font-semibold underline" href={{pathname:"/market",query:{state}}}>{localizeState(state,locale)}</Link>
+              {crops.filter(c=>slugs.includes(c.slug)).map(c=>(
+                <Link key={c.slug} className="rounded-full bg-weather-bg px-3 py-2 text-sm text-primary" href={{pathname:"/market",query:{state,crop:c.slug}}}>{c.names[locale]}</Link>
+              ))}
+            </div>
+          ))}
+        </details>
+        <details className="rounded-2xl border border-border bg-surface p-4">
+          <summary className="cursor-pointer font-semibold text-primary">{dict.contact.guide}</summary>
+          <p className="my-3 text-sm">{dict.contact.buyer}</p>
+          <Link className="font-semibold text-primary underline" href="/market/demand">{dict.demand.tabDemand}</Link>
+          <p className="my-3 text-sm">{dict.contact.seller}</p>
+          <Link className="font-semibold text-primary underline" href="/sell">{dict.sell.title}</Link>
+          <Link className="ml-4 font-semibold text-primary underline" href="/dashboard/listings">{dict.myListings.title}</Link>
+        </details>
+      </div>
       <Suspense fallback={<LoadingSkeleton label={dict.common.loading} lines={2} />}>
-        <MarketFilters crops={crops} availableStates={result.availableStates} />
+        <MarketFilters key={JSON.stringify(params)} crops={crops} availableStates={result.availableStates} />
       </Suspense>
 
       <div className="mt-6 mb-4 flex items-center justify-between">

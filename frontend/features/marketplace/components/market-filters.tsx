@@ -19,6 +19,7 @@ export function MarketFilters({
   const searchParams = useSearchParams();
   const { locale, dict } = useI18n();
 
+  const [minKg, setMinKg] = useState(searchParams.get("minKg") ?? "");
   const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [category, setCategory] = useState(searchParams.get("category") ?? "");
   const [crop, setCrop] = useState(searchParams.get("crop") ?? "");
@@ -28,6 +29,7 @@ export function MarketFilters({
 
   function pushParams(overrides?: Record<string, string>) {
     const values: Record<string, string> = {
+      minKg,
       q,
       category,
       crop,
@@ -53,6 +55,7 @@ export function MarketFilters({
   }
 
   function handleClear() {
+    setMinKg("");
     setQ("");
     setCategory("");
     setCrop("");
@@ -63,7 +66,7 @@ export function MarketFilters({
   }
 
   const hasFilters = Boolean(
-    q || category || crop || state || grade || (sort && sort !== "newest"),
+    minKg || q || category || crop || state || grade || (sort && sort !== "newest"),
   );
 
   return (
@@ -208,6 +211,10 @@ export function MarketFilters({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        <label className="flex flex-wrap items-center gap-2 text-sm font-medium">{dict.contact.bulk}
+          <input type="number" min="0" step="any" value={minKg} onChange={e=>setMinKg(e.target.value)}
+            className="min-h-11 w-28 rounded-xl border border-border bg-surface px-3" />
+        </label>
         <Button type="submit" size="md" className="flex-1 sm:flex-none">
           {dict.market.applyFilters}
         </Button>

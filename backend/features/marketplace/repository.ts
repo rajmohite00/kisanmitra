@@ -71,6 +71,8 @@ export function filterAndPaginateListings(
     const target = normalizeText(query.state);
     filtered = filtered.filter((item) => normalizeText(item.state) === target);
   }
+  const minKg = query.minKg;
+  if (minKg && minKg > 0) filtered = filtered.filter(item => item.quantityKg >= minKg);
   if (query.grade) {
     filtered = filtered.filter((item) => item.grade === query.grade);
   }
@@ -112,11 +114,15 @@ export function filterAndPaginateListings(
     totalPages,
     source,
     availableStates,
+    regions: availableStates.map(state => ({state, crops: [...new Set(listings
+      .filter(item => item.status === "active" && item.state === state)
+      .map(item => item.cropSlug))]})),
   };
 }
 
 interface SupabaseListingRow {
   id: string;
+  contact_consent: boolean;
   custom_crop_name: string | null;
   variety: string | null;
   grade: string;
@@ -163,6 +169,7 @@ function mapSupabaseListing(row: SupabaseListingRow): PublicListing {
     district: row.district,
     description: row.description,
     status: row.status as ListingStatus,
+    contactConsent: row.contact_consent,
     farmerDisplayName: row.profiles?.display_name ?? "Farmer",
     publishedAt: row.published_at ?? row.created_at,
     isDemo: false,
@@ -184,7 +191,7 @@ export async function getPublicListings(
   const { data, error } = await supabase
     .from("listings")
     .select(
-      `id, custom_crop_name, variety, grade, quantity_kg, display_unit, price_per_kg,
+      `id, contact_consent, custom_crop_name, variety, grade, quantity_kg, display_unit, price_per_kg,
        harvest_date, state, district, description, status, published_at, created_at,
        crops ( slug, category, name_en, name_hi, name_mr ),
        profiles ( display_name )`,
@@ -220,7 +227,7 @@ export async function getPublicListingById(
   const { data, error } = await supabase
     .from("listings")
     .select(
-      `id, custom_crop_name, variety, grade, quantity_kg, display_unit, price_per_kg,
+      `id, contact_consent, custom_crop_name, variety, grade, quantity_kg, display_unit, price_per_kg,
        harvest_date, state, district, description, status, published_at, created_at,
        crops ( slug, category, name_en, name_hi, name_mr ),
        profiles ( display_name )`,
@@ -240,7 +247,19 @@ export function getCoreCropCatalog() {
   return CORE_CROPS;
 }
 
+export interface ReceivedOffer {
+  id: string;
+  listing_id: string;
+  created_at: string;
+  quantity_kg: number;
+  offered_price_per_kg: number;
+  pickup_option: string;
+  message: string | null;
+}
+
 export interface MyListingsResult {
+  offers?: ReceivedOffer[];
+  loadFailed?: boolean;
   configured: boolean;
   authenticated: boolean;
   items: PublicListing[];
@@ -267,7 +286,7 @@ export async function getMyListings(): Promise<MyListingsResult> {
   const { data, error } = await supabase
     .from("listings")
     .select(
-      `id, custom_crop_name, variety, grade, quantity_kg, display_unit, price_per_kg,
+      `id, contact_consent, custom_crop_name, variety, grade, quantity_kg, display_unit, price_per_kg,
        harvest_date, state, district, description, status, published_at, created_at,
        crops ( slug, category, name_en, name_hi, name_mr ),
        profiles ( display_name )`,
@@ -277,12 +296,19 @@ export async function getMyListings(): Promise<MyListingsResult> {
     .returns<SupabaseListingRow[]>();
 
   if (error || !data) {
-    return { configured: true, authenticated: true, items: [] };
+    return { configured: true, authenticated: true, items: [], loadFailed: true };
   }
 
+  const inbox = await supabase.from("offers")
+    .select("id,listing_id,created_at,quantity_kg,offered_price_per_kg,pickup_option,message,listings!inner(owner_id)")
+    .eq("listings.owner_id", user.id)
+    .order("created_at", { ascending: false })
+    .returns<ReceivedOffer[]>();
   return {
     configured: true,
     authenticated: true,
+    offers: inbox.data ?? [],
+    loadFailed: Boolean(inbox.error),
     items: data.map(mapSupabaseListing),
   };
 }

@@ -14,6 +14,7 @@ import { SiteHeader } from "@frontend/components/layout/site-header";
 import { MobileNav } from "@frontend/components/layout/mobile-nav";
 import { SiteFooter } from "@frontend/components/layout/site-footer";
 import { NetworkBanner } from "@frontend/components/layout/network-banner";
+import { createSupabaseServerClient } from "@backend/supabase/server";
 import "./globals.css";
 
 const inter = Inter({
@@ -62,6 +63,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const { locale, dict } = await getServerI18n();
+  const client = await createSupabaseServerClient();
+  const signedIn = Boolean(client && (await client.auth.getUser()).data.user);
 
   return (
     <html
@@ -78,7 +81,7 @@ export default async function RootLayout({
               {dict.common.skipToMain}
             </a>
             <NetworkBanner />
-            <SiteHeader />
+            <SiteHeader isSignedIn={signedIn} />
             <main id="main-content" className="flex-1">
               {children}
             </main>
