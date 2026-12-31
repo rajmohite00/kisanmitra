@@ -41,6 +41,7 @@ export interface PublicListing {
   district: string;
   description: string | null;
   status: ListingStatus;
+  contactConsent?: boolean;
   farmerDisplayName: string;
   publishedAt: string;
   isDemo: boolean;
@@ -52,6 +53,7 @@ export interface MarketplaceQuery {
   crop?: string;
   state?: string;
   grade?: ListingGrade;
+  minKg?: number;
   minPrice?: number;
   maxPrice?: number;
   sort?: MarketplaceSort;
@@ -66,6 +68,7 @@ export interface MarketplaceResult {
   pageSize: number;
   totalPages: number;
   source: "demo" | "supabase";
+  regions?: {state: string; crops: string[]}[];
   availableStates: string[];
 }
 

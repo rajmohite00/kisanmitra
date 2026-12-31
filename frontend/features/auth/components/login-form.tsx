@@ -10,7 +10,7 @@ import { signInAction } from "@backend/features/auth/actions";
 import { SupabaseNotConfiguredNotice } from "@frontend/features/auth/components/auth-notice";
 import { useI18n } from "@frontend/i18n/provider";
 
-export function LoginForm({ configured, fromSell }: { configured: boolean; fromSell: boolean }) {
+export function LoginForm({ configured, fromSell, listing }: { configured: boolean; fromSell: boolean; listing?: string }) {
   const router = useRouter();
   const { dict } = useI18n();
   const [isPending, startTransition] = useTransition();
@@ -30,7 +30,7 @@ export function LoginForm({ configured, fromSell }: { configured: boolean; fromS
         if (result.fieldErrors) setFieldErrors(result.fieldErrors);
         return;
       }
-      router.replace(fromSell ? "/sell" : "/account");
+      router.replace(listing ? `/market/${listing}` : fromSell ? "/sell" : "/account");
       router.refresh();
     });
   }

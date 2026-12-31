@@ -20,6 +20,7 @@ import { Input } from "@frontend/components/ui/input";
 import { useI18n } from "@frontend/i18n/provider";
 import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
 import { useVoiceContext } from "@frontend/features/voice/voice-context";
+import { mobileNumber } from "@backend/domain/contact";
 import { createListingAction } from "@backend/features/marketplace/actions";
 import {
   formatInr,
@@ -46,7 +47,6 @@ interface SellDraft {
   district: string;
   village: string;
   description: string;
-  contactConsent: boolean;
 }
 
 const INITIAL_DRAFT: SellDraft = {
@@ -62,7 +62,6 @@ const INITIAL_DRAFT: SellDraft = {
   district: "",
   village: "",
   description: "",
-  contactConsent: false,
 };
 
 interface PhotoPreview {
@@ -82,6 +81,8 @@ export function SellCropWizard({
 }) {
   const { locale, dict } = useI18n();
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [phone, setPhone] = useState("");
+  const [consent, setConsent] = useState(false);
   const [draft, setDraft] = useState<SellDraft>(INITIAL_DRAFT);
   const [draftLoaded, setDraftLoaded] = useState(false);
   const [stepError, setStepError] = useState<string | null>(null);
@@ -192,7 +193,9 @@ export function SellCropWizard({
       const saved = window.localStorage.getItem(DRAFT_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as Partial<SellDraft>;
-        setDraft((prev) => ({ ...prev, ...parsed }));
+        setDraft((prev) => ({ ...prev, ...Object.fromEntries(
+          Object.entries(parsed).filter(([key]) => Object.hasOwn(INITIAL_DRAFT, key)),
+        ) }));
       }
     } catch {
       // ignore corrupted draft
@@ -226,6 +229,8 @@ export function SellCropWizard({
   }
 
   function handleResetDraft() {
+    setPhone("");
+    setConsent(false);
     setDraft(INITIAL_DRAFT);
     setStep(1);
     setStepError(null);
@@ -272,12 +277,12 @@ export function SellCropWizard({
   function validateStep(current: 1 | 2 | 3): boolean {
     if (current === 1) {
       if (draft.cropSlug === "other" && draft.customCropName.trim().length < 2) {
-        setStepError("Please enter a custom crop name (at least 2 characters).");
+        setStepError(dict.contact.cropError);
         return false;
       }
       const qty = Number(draft.quantity);
       if (!Number.isFinite(qty) || qty <= 0) {
-        setStepError("Please enter a positive quantity.");
+        setStepError(dict.contact.qtyError);
         return false;
       }
       return true;
@@ -286,14 +291,18 @@ export function SellCropWizard({
     if (current === 2) {
       const price = Number(draft.pricePerUnit);
       if (!Number.isFinite(price) || price <= 0) {
-        setStepError("Please enter a positive asking price.");
+        setStepError(dict.contact.priceError);
         return false;
       }
       return true;
     }
 
+    if (!mobileNumber(phone) || !consent) {
+      setStepError(!mobileNumber(phone) ? dict.contact.invalid : dict.contact.required);
+      return false;
+    }
     if (draft.state.trim().length < 2 || draft.district.trim().length < 2) {
-      setStepError("Please enter both state and district.");
+      setStepError(dict.contact.placeError);
       return false;
     }
     return true;
@@ -322,15 +331,18 @@ export function SellCropWizard({
     formData.set("district", draft.district);
     formData.set("village", draft.village);
     formData.set("description", draft.description);
-    formData.set("contactConsent", String(draft.contactConsent));
+    formData.set("phone", phone);
+    formData.set("contactConsent", String(consent));
 
     startTransition(async () => {
-      const result = await createListingAction(formData);
-      if (!result.ok) {
-        setSubmitError(result.message);
+      const result = await createListingAction(formData).catch(() => null);
+      if (!result?.ok) {
+        setSubmitError(result?.code === "UNAUTHENTICATED" ? dict.auth.loginTitle : dict.contact.failed);
         return;
       }
 
+      setPhone("");
+      setConsent(false);
       setPublishedId(result.data.id);
       try {
         window.localStorage.removeItem(DRAFT_STORAGE_KEY);
@@ -718,7 +730,7 @@ export function SellCropWizard({
                 <p className="text-sm font-semibold text-foreground">
                   {dict.sell.mandiHintTitle}
                 </p>
-                <p className="mt-1 text-sm text-muted">{dict.sell.mandiHintBody}</p>
+                <Link className="mt-1 block text-sm font-medium text-primary underline" href={`/rates?crop=${encodeURIComponent(draft.cropSlug)}`} target="_blank" rel="noreferrer">{dict.rates.title}</Link>
               </div>
             </div>
           </div>
@@ -824,11 +836,13 @@ export function SellCropWizard({
               ) : null}
             </div>
 
+            <Input id="listing-phone" label={dict.contact.phone} type="tel" autoComplete="tel" maxLength={24}
+              required value={phone} onChange={e => { setPhone(e.target.value); setStepError(null); }} />
             <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border border-border p-3">
               <input
                 type="checkbox"
-                checked={draft.contactConsent}
-                onChange={(e) => updateField("contactConsent", e.target.checked)}
+                checked={consent}
+                onChange={(e) => { setConsent(e.target.checked); setStepError(null); }}
                 className="mt-1 h-5 w-5 accent-primary"
               />
               <span className="text-sm text-foreground">{dict.sell.consentLabel}</span>

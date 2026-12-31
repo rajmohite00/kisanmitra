@@ -1,3 +1,4 @@
+import { mobileNumber } from "@backend/domain/contact";
 import { z } from "zod";
 import {
   KG_PER_QUINTAL,
@@ -67,7 +68,8 @@ export const createListingSchema = z
       .trim()
       .max(1000, "Description must be 1000 characters or fewer")
       .optional(),
-    contactConsent: z.boolean().default(false),
+    phone: z.string().max(24).transform(mobileNumber).pipe(z.string()),
+    contactConsent: z.literal(true),
   })
   .refine(
     (data) =>

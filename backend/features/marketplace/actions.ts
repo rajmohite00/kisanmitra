@@ -1,5 +1,6 @@
 "use server";
 
+import { listingId, mobileNumber } from "@backend/domain/contact";
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@backend/supabase/server";
 import { extractFieldErrors } from "@backend/validation/auth";
@@ -36,6 +37,7 @@ export async function createListingAction(
     district: formData.get("district"),
     village: (formData.get("village") as string | null) ?? undefined,
     description: (formData.get("description") as string | null) ?? undefined,
+    phone: formData.get("phone"),
     contactConsent: formData.get("contactConsent") === "true",
   });
 
@@ -86,12 +88,13 @@ export async function createListingAction(
   const pricePerKg = priceToPerKg(parsed.data.pricePerUnit, parsed.data.unit);
 
   const { data: created, error } = await supabase
-    .from("listings")
-    .insert({
-      owner_id: user.id,
+    .rpc("publish_crop", {
+      p_phone: parsed.data.phone,
+      p_consent: parsed.data.contactConsent,
+      p_listing: {
       crop_id: cropId,
       custom_crop_name:
-        cropId === null ? parsed.data.customCropName?.trim() || null : null,
+        cropId === null ? parsed.data.customCropName?.trim() || parsed.data.cropSlug : null,
       variety: parsed.data.variety?.trim() || null,
       grade: parsed.data.grade,
       quantity_kg: quantityKg,
@@ -102,18 +105,14 @@ export async function createListingAction(
       district: parsed.data.district.trim(),
       village: parsed.data.village?.trim() || null,
       description: parsed.data.description?.trim() || null,
-      status: "active",
-      contact_consent: parsed.data.contactConsent,
-      published_at: new Date().toISOString(),
-    })
-    .select("id")
-    .single<{ id: string }>();
+      },
+    });
 
   if (error || !created) {
     return {
       ok: false,
       code: "DATABASE_ERROR",
-      message: error?.message ?? "Could not save listing right now.",
+      message: "Could not save listing right now.",
       retryable: true,
     };
   }
@@ -121,7 +120,7 @@ export async function createListingAction(
   revalidatePath("/market");
   revalidatePath("/dashboard/listings");
 
-  return { ok: true, data: { id: created.id } };
+  return { ok: true, data: { id: created } };
 }
 
 export async function updateListingStatusAction(
@@ -213,4 +212,29 @@ export async function updateListingStatusAction(
   revalidatePath("/dashboard/listings");
 
   return { ok: true, data: { id: listingId, status: nextStatus } };
+}
+
+export async function revealContact(id: string) {
+  if (!listingId(id)) return "unavailable";
+  const client = await createSupabaseServerClient();
+  if (!client) return "failed";
+  if (!(await client.auth.getUser()).data.user) return "login";
+  const { data, error } = await client.rpc("reveal_listing_contact", { p_id: id });
+  if (error) return "failed";
+  if (data?.limited) return "limited";
+  if (!data?.phone || !mobileNumber(data.phone)) return "unavailable";
+  return { phone: String(data.phone), name: String(data.name) };
+}
+
+export async function changeContact(id: string, input: string | null, consent: boolean) {
+  if (!listingId(id) || (input !== null && (typeof input !== "string" || !consent || !mobileNumber(input)))) return false;
+  const client = await createSupabaseServerClient();
+  if (!client) return false;
+  const { error } = await client.rpc("set_listing_phone", {
+    p_id: id, p_phone: input === null ? null : mobileNumber(input), p_consent: input !== null,
+  });
+  if (error) return false;
+  revalidatePath("/dashboard/listings");
+  revalidatePath(`/market/${id}`);
+  return true;
 }

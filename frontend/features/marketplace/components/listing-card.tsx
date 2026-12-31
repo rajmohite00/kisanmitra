@@ -85,7 +85,7 @@ export function ListingCard({ listing }: { listing: PublicListing }) {
           </p>
           <p className="flex items-center gap-2">
             <User className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{listing.farmerDisplayName}</span>
+            <span className="truncate">{listing.farmerDisplayName === "Farmer" ? dict.contact.farmer : listing.farmerDisplayName}</span>
           </p>
           {listing.harvestDate ? (
             <p className="flex items-center gap-2">

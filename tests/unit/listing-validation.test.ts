@@ -27,7 +27,8 @@ describe("listing validation and unit normalization", () => {
       state: "Maharashtra",
       district: "Nashik",
       description: "Clean dry onion lot.",
-      contactConsent: false,
+      phone: "9876543210",
+      contactConsent: true,
     });
     expect(result.success).toBe(true);
   });

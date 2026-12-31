@@ -82,6 +82,7 @@ export async function submitOfferAction(
     };
   }
 
+  revalidatePath("/dashboard/listings");
   revalidatePath(`/market/${parsed.data.listingId}`);
   return { ok: true, data: { id: created.id } };
 }

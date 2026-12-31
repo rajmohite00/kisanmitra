@@ -37,7 +37,7 @@ export function OfferForm({
     startTransition(async () => {
       const result = await submitOfferAction(formData);
       if (!result.ok) {
-        setErrorMessage(result.message);
+        setErrorMessage(result.code === "UNAUTHENTICATED" ? dict.contact.login : dict.contact.failed);
         return;
       }
       setSubmitted(true);

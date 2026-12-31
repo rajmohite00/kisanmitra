@@ -1,5 +1,7 @@
 "use client";
 
+import { ManageContact } from "@frontend/features/marketplace/components/contact";
+import type { ReceivedOffer } from "@backend/features/marketplace/repository";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -23,8 +25,10 @@ import { getAllowedNextStatuses } from "@backend/validation/listing";
 export function MyListingsPanel({
   configured,
   authenticated,
-  items,
+  items, offers = [], loadFailed,
 }: {
+  offers?: ReceivedOffer[];
+  loadFailed?: boolean;
   configured: boolean;
   authenticated: boolean;
   items: PublicListing[];
@@ -136,6 +140,7 @@ export function MyListingsPanel({
         />
       ) : null}
 
+      {loadFailed && <p role="alert">{dict.contact.failed}</p>}
       <div className="space-y-4">
         {items.map((item) => {
           const unitLabel =
@@ -145,6 +150,7 @@ export function MyListingsPanel({
           const displayQty = quantityFromKg(item.quantityKg, item.displayUnit);
           const displayPrice = priceFromPerKg(item.pricePerKg, item.displayUnit);
           const nextStatuses = getAllowedNextStatuses(item.status);
+          const received = offers.filter(o => o.listing_id === item.id);
           const rowBusy = isPending && updatingId === item.id;
 
           return (
@@ -183,6 +189,17 @@ export function MyListingsPanel({
                 ) : null}
               </div>
 
+              <ManageContact id={item.id} shared={Boolean(item.contactConsent)} />
+              <details className="rounded-xl bg-background p-3">
+                <summary className="cursor-pointer font-semibold">{dict.contact.inbox} ({received.length})</summary>
+                {received.map(o => (
+                  <article key={o.id} className="mt-3 break-words border-t border-border pt-3 text-sm">
+                    <p className="font-semibold">{o.quantity_kg} {dict.market.unitKg} · {formatInr(Number(o.offered_price_per_kg),locale)}/{dict.market.unitKg}</p>
+                    <p>{o.pickup_option === "buyer_pickup" ? dict.offers.pickupBuyer : o.pickup_option === "farm_gate" ? dict.offers.pickupFarm : dict.offers.pickupNegotiable} · {new Date(o.created_at).toLocaleString(locale+"-IN",{timeZone:"Asia/Kolkata"})}</p>
+                    {o.message && <p className="mt-1 whitespace-pre-wrap">{o.message}</p>}
+                  </article>
+                ))}
+              </details>
               {nextStatuses.length > 0 ? (
                 <div className="flex flex-wrap gap-2 border-t border-border pt-3">
                   {nextStatuses.map((next) => (
