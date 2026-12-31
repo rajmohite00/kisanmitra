@@ -48,18 +48,85 @@ const CATEGORY_FALLBACK: Record<
   other: { bg: "from-[#E4EFE4] to-[#CCE1CD]", iconColor: "text-[#245C39]", Icon: Leaf },
 };
 
+const NAME_TO_SLUG: Record<string, string> = {
+  potato: "potato",
+  potatoes: "potato",
+  aloo: "potato",
+  batata: "potato",
+  "आलू": "potato",
+  "बटाटा": "potato",
+  onion: "onion",
+  onions: "onion",
+  kanda: "onion",
+  pyaz: "onion",
+  "प्याज़": "onion",
+  "प्याज": "onion",
+  "कांदा": "onion",
+  tomato: "tomato",
+  tomatoes: "tomato",
+  tamatar: "tomato",
+  "टमाटर": "tomato",
+  "टोमॅटो": "tomato",
+  chilli: "chilli",
+  chili: "chilli",
+  "green chilli": "chilli",
+  mirchi: "chilli",
+  "हरी मिर्च": "chilli",
+  "हिरवी मिरची": "chilli",
+  "मिरची": "chilli",
+  wheat: "wheat",
+  gehu: "wheat",
+  gahu: "wheat",
+  "गेहूँ": "wheat",
+  "गेहूं": "wheat",
+  "गहू": "wheat",
+  rice: "rice",
+  paddy: "rice",
+  dhan: "rice",
+  bhat: "rice",
+  "चावल": "rice",
+  "धान": "rice",
+  "भात": "rice",
+  "तांदूळ": "rice",
+  soybean: "soybean",
+  soya: "soybean",
+  "सोयाबीन": "soybean",
+  cotton: "cotton",
+  kapas: "cotton",
+  kapus: "cotton",
+  "कपास": "cotton",
+  "कापूस": "cotton",
+};
+
+function resolvePhotoKey(cropSlug: string, cropName?: string | null): string {
+  const slugKey = cropSlug.trim().toLowerCase();
+  if (PHOTO_MAP[slugKey]) return slugKey;
+  if (cropName) {
+    const cleanName = cropName.trim().toLowerCase();
+    if (PHOTO_MAP[cleanName]) return cleanName;
+    if (NAME_TO_SLUG[cleanName]) return NAME_TO_SLUG[cleanName]!;
+    for (const [alias, target] of Object.entries(NAME_TO_SLUG)) {
+      if (cleanName.includes(alias)) return target;
+    }
+  }
+  return slugKey;
+}
+
 export function CropVisual({
   cropSlug,
+  cropName,
   category,
   className,
   iconSize = "md",
 }: {
   cropSlug: string;
+  cropName?: string | null;
   category: CropCategory;
   className?: string;
   iconSize?: "md" | "lg";
 }) {
-  const photo = PHOTO_MAP[cropSlug];
+  const resolvedKey = resolvePhotoKey(cropSlug, cropName);
+  const photo = PHOTO_MAP[resolvedKey];
 
   if (photo) {
     return (

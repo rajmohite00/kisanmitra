@@ -65,6 +65,7 @@ export function ListingDetail({ listing, rate }: { listing: PublicListing; rate?
           <div className="overflow-hidden rounded-3xl border border-border bg-surface">
             <CropVisual
               cropSlug={listing.cropSlug}
+              cropName={listing.customCropName ?? listing.cropNames.en}
               category={listing.cropCategory}
               className="h-64 w-full sm:h-80"
               iconSize="lg"

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { useI18n } from "@frontend/i18n/provider";
+import { localizePlace } from "@frontend/i18n/localize-geo";
 import { CropVisual } from "@frontend/features/marketplace/components/crop-visual";
 import {
   formatInr,
@@ -62,6 +63,7 @@ export function Harvest({
             >
               <CropVisual
                 cropSlug={row.cropSlug}
+                cropName={row.customCropName ?? row.cropNames.en}
                 category={row.cropCategory}
                 className="h-full w-28 md:h-40 md:w-full"
               />
@@ -78,7 +80,7 @@ export function Harvest({
                 </div>
                 <p className="flex flex-wrap items-center gap-1 text-sm text-muted">
                   <MapPin size={14} />
-                  {row.district} ·{" "}
+                  {localizePlace(row.district, locale)} ·{" "}
                   {quantityFromKg(row.quantityKg, row.displayUnit)} {unit}
                 </p>
                 {(row.isDemo || source === "demo") && (

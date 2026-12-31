@@ -37,6 +37,7 @@ export function ListingCard({ listing }: { listing: PublicListing }) {
       <div className="relative">
         <CropVisual
           cropSlug={listing.cropSlug}
+          cropName={listing.customCropName ?? listing.cropNames.en}
           category={listing.cropCategory}
           className="h-36 w-full"
         />
