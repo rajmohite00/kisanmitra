@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Camera,
+  MessageCircle,
   Mic,
   MicOff,
   ShieldCheck,
@@ -13,6 +14,7 @@ import {
   Trash2,
   Volume2,
 } from "lucide-react";
+import { BrandLeafIcon } from "@frontend/components/layout/brand-logo";
 import { Button, buttonClasses } from "@frontend/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@frontend/components/ui/card";
 import { useI18n } from "@frontend/i18n/provider";
@@ -37,37 +39,58 @@ const CUSTOM_CROP_VALUE = "other";
 
 const EXTRA_DOCTOR_CROPS: Array<{
   slug: string;
+  group: "veg" | "fruit" | "field";
   name: Record<"en" | "hi" | "mr", string>;
 }> = [
-  { slug: "potato", name: { en: "Potato", hi: "आलू", mr: "बटाटा" } },
-  { slug: "chilli", name: { en: "Green Chilli", hi: "हरी मिर्च", mr: "हिरवी मिरची" } },
-  { slug: "brinjal", name: { en: "Brinjal (Eggplant)", hi: "बैंगन", mr: "वांगी" } },
-  { slug: "cabbage", name: { en: "Cabbage", hi: "पत्तागोभी", mr: "कोबी" } },
-  { slug: "cauliflower", name: { en: "Cauliflower", hi: "फूलगोभी", mr: "फ्लॉवर" } },
-  { slug: "okra", name: { en: "Okra (Bhindi)", hi: "भिंडी", mr: "भेंडी" } },
-  { slug: "garlic", name: { en: "Garlic", hi: "लहसुन", mr: "लसूण" } },
-  { slug: "ginger", name: { en: "Ginger", hi: "अदरक", mr: "आले" } },
-  { slug: "cucumber", name: { en: "Cucumber", hi: "खीरा / ककड़ी", mr: "काकडी" } },
-  { slug: "bitter-gourd", name: { en: "Bitter Gourd", hi: "करेला", mr: "कारले" } },
-  { slug: "bottle-gourd", name: { en: "Bottle Gourd", hi: "लौकी", mr: "दुधी भोपळा" } },
-  { slug: "carrot", name: { en: "Carrot", hi: "गाजर", mr: "गाजर" } },
-  { slug: "peas", name: { en: "Peas", hi: "मटर", mr: "मटार" } },
-  { slug: "spinach", name: { en: "Spinach", hi: "पालक", mr: "पालक" } },
-  { slug: "coriander", name: { en: "Coriander", hi: "धनिया", mr: "कोथिंबीर" } },
-  { slug: "banana", name: { en: "Banana", hi: "केला", mr: "केळी" } },
-  { slug: "grapes", name: { en: "Grapes", hi: "अंगूर", mr: "द्राक्षे" } },
-  { slug: "pomegranate", name: { en: "Pomegranate", hi: "अनार", mr: "डाळिंब" } },
-  { slug: "mango", name: { en: "Mango", hi: "आम", mr: "आंबा" } },
-  { slug: "sugarcane", name: { en: "Sugarcane", hi: "गन्ना", mr: "ऊस" } },
-  { slug: "maize", name: { en: "Maize (Corn)", hi: "मक्का", mr: "मका" } },
+  { slug: "potato", group: "veg", name: { en: "Potato", hi: "आलू", mr: "बटाटा" } },
+  { slug: "chilli", group: "veg", name: { en: "Green Chilli", hi: "हरी मिर्च", mr: "हिरवी मिरची" } },
+  { slug: "brinjal", group: "veg", name: { en: "Brinjal (Eggplant)", hi: "बैंगन", mr: "वांगी" } },
+  { slug: "cabbage", group: "veg", name: { en: "Cabbage", hi: "पत्तागोभी", mr: "कोबी" } },
+  { slug: "cauliflower", group: "veg", name: { en: "Cauliflower", hi: "फूलगोभी", mr: "फ्लॉवर" } },
+  { slug: "okra", group: "veg", name: { en: "Okra (Bhindi)", hi: "भिंडी", mr: "भेंडी" } },
+  { slug: "garlic", group: "veg", name: { en: "Garlic", hi: "लहसुन", mr: "लसूण" } },
+  { slug: "ginger", group: "veg", name: { en: "Ginger", hi: "अदरक", mr: "आले" } },
+  { slug: "cucumber", group: "veg", name: { en: "Cucumber", hi: "खीरा / ककड़ी", mr: "काकडी" } },
+  { slug: "bitter-gourd", group: "veg", name: { en: "Bitter Gourd", hi: "करेला", mr: "कारले" } },
+  { slug: "bottle-gourd", group: "veg", name: { en: "Bottle Gourd", hi: "लौकी", mr: "दुधी भोपळा" } },
+  { slug: "carrot", group: "veg", name: { en: "Carrot", hi: "गाजर", mr: "गाजर" } },
+  { slug: "peas", group: "veg", name: { en: "Peas", hi: "मटर", mr: "मटार" } },
+  { slug: "spinach", group: "veg", name: { en: "Spinach", hi: "पालक", mr: "पालक" } },
+  { slug: "coriander", group: "veg", name: { en: "Coriander", hi: "धनिया", mr: "कोथिंबीर" } },
+  { slug: "banana", group: "fruit", name: { en: "Banana", hi: "केला", mr: "केळी" } },
+  { slug: "grapes", group: "fruit", name: { en: "Grapes", hi: "अंगूर", mr: "द्राक्षे" } },
+  { slug: "pomegranate", group: "fruit", name: { en: "Pomegranate", hi: "अनार", mr: "डाळिंब" } },
+  { slug: "mango", group: "fruit", name: { en: "Mango", hi: "आम", mr: "आंबा" } },
+  { slug: "sugarcane", group: "field", name: { en: "Sugarcane", hi: "गन्ना", mr: "ऊस" } },
+  { slug: "maize", group: "field", name: { en: "Maize (Corn)", hi: "मक्का", mr: "मका" } },
 ];
 
 const GUIDE_SLUGS = new Set(CROP_GUIDES.map((g) => g.slug));
 
+const GUIDE_GROUP_MAP: Record<string, "veg" | "fruit" | "field"> = {
+  onion: "veg",
+  tomato: "veg",
+  wheat: "field",
+  soybean: "field",
+  cotton: "field",
+  rice: "field",
+};
+
 const DOCTOR_CROP_OPTIONS = [
-  ...CROP_GUIDES.map((g) => ({ slug: g.slug, name: g.name })),
+  ...CROP_GUIDES.map((g) => ({
+    slug: g.slug,
+    group: GUIDE_GROUP_MAP[g.slug] ?? "field",
+    name: g.name,
+  })),
   ...EXTRA_DOCTOR_CROPS,
 ];
+
+const GROUP_LABELS = {
+  veg: { en: "Vegetables", hi: "सब्ज़ियाँ", mr: "भाज्या" },
+  fruit: { en: "Fruits", hi: "फल", mr: "फळे" },
+  field: { en: "Field Crops", hi: "मुख्य फसलें", mr: "मुख्य पिके" },
+  other: { en: "Other", hi: "अन्य", mr: "इतर" },
+} as const;
 
 const DOCTOR_EXTRA = {
   en: {
@@ -82,6 +105,8 @@ const DOCTOR_EXTRA = {
     stopMic: "Stop mic",
     photoErrFallback: "Could not analyze right now. Please try again.",
     networkErrFallback: "Network error while checking crop. Please try again.",
+    askFollowUp: "Ask follow-up in Assistant",
+    assistantReplyTitle: "KisanMitra Assistant Advice",
   },
   hi: {
     otherCropOption: "अन्य फसल (नाम लिखें)",
@@ -94,6 +119,8 @@ const DOCTOR_EXTRA = {
     stopMic: "माइक रोकें",
     photoErrFallback: "अभी जाँच नहीं हो सकी। कृपया फिर से कोशिश करें।",
     networkErrFallback: "नेटवर्क समस्या। कृपया दोबारा प्रयास करें।",
+    askFollowUp: "सहायक से आगे पूछें",
+    assistantReplyTitle: "KisanMitra सहायक की सलाह",
   },
   mr: {
     otherCropOption: "इतर पीक (नाव लिहा)",
@@ -106,6 +133,8 @@ const DOCTOR_EXTRA = {
     stopMic: "माईक थांबवा",
     photoErrFallback: "सध्या तपासणी होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.",
     networkErrFallback: "नेटवर्क अडचण आली. कृपया पुन्हा प्रयत्न करा.",
+    askFollowUp: "सहायकाकडे पुढे विचारा",
+    assistantReplyTitle: "KisanMitra सहायकाचा सल्ला",
   },
 } as const;
 
@@ -302,14 +331,32 @@ export function CropDoctorView({ visionConfigured,initialCrop }: { visionConfigu
             id="doctor-crop"
             value={cropSlug}
             onChange={(e) => setCropSlug(e.target.value)}
-            className="min-h-[46px] w-full rounded-xl border border-border bg-background px-4 py-2 text-base text-foreground sm:max-w-xs"
+            className="min-h-[46px] w-full rounded-xl border border-border bg-background px-4 pr-10 py-2 text-base text-foreground focus:border-primary focus:outline-none sm:max-w-xs"
           >
-            {DOCTOR_CROP_OPTIONS.map((g) => (
-              <option key={g.slug} value={g.slug}>
-                {g.name[locale]}
-              </option>
-            ))}
-            <option value={CUSTOM_CROP_VALUE}>{extra.otherCropOption}</option>
+            <optgroup label={GROUP_LABELS.veg[locale]}>
+              {DOCTOR_CROP_OPTIONS.filter((g) => g.group === "veg").map((g) => (
+                <option key={g.slug} value={g.slug}>
+                  {g.name[locale]}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={GROUP_LABELS.fruit[locale]}>
+              {DOCTOR_CROP_OPTIONS.filter((g) => g.group === "fruit").map((g) => (
+                <option key={g.slug} value={g.slug}>
+                  {g.name[locale]}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={GROUP_LABELS.field[locale]}>
+              {DOCTOR_CROP_OPTIONS.filter((g) => g.group === "field").map((g) => (
+                <option key={g.slug} value={g.slug}>
+                  {g.name[locale]}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={GROUP_LABELS.other[locale]}>
+              <option value={CUSTOM_CROP_VALUE}>{extra.otherCropOption}</option>
+            </optgroup>
           </select>
 
           {cropSlug === CUSTOM_CROP_VALUE ? (
@@ -470,11 +517,17 @@ export function CropDoctorView({ visionConfigured,initialCrop }: { visionConfigu
       </Card>
 
       {result ? (
-        <Card className="space-y-4 border-primary/25 bg-primary/5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <p className="flex-1 text-sm font-semibold text-foreground">
-              {result.uncertaintyNote}
-            </p>
+        <Card className="space-y-4 rounded-[18px] border-primary/25 bg-surface shadow-[0_2px_10px_rgba(20,53,31,0.06)]">
+          {/* Assistant Bubble Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-weather-bg text-primary">
+                <BrandLeafIcon className="h-4 w-5 text-primary" />
+              </span>
+              <CardTitle className="font-serif text-lg text-heading">
+                {extra.assistantReplyTitle}
+              </CardTitle>
+            </div>
             {voice.ttsSupported ? (
               <button
                 type="button"
@@ -484,22 +537,20 @@ export function CropDoctorView({ visionConfigured,initialCrop }: { visionConfigu
                     return;
                   }
                   const speechText = [
-                    result.uncertaintyNote,
-                    result.observedTraits.length > 0
-                      ? `${dict.doctor.obsHeading}: ${result.observedTraits.join(". ")}`
-                      : "",
+                    result.observedTraits.join(". "),
                     result.possibleCauses.length > 0
                       ? `${dict.doctor.causesHeading}: ${result.possibleCauses.join(". ")}`
                       : "",
                     result.safeNextSteps.length > 0
                       ? `${dict.doctor.stepsHeading}: ${result.safeNextSteps.join(". ")}`
                       : "",
+                    result.uncertaintyNote,
                   ]
                     .filter(Boolean)
                     .join(". ");
                   voice.speak(speechText);
                 }}
-                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-semibold text-heading shadow-xs transition-colors hover:border-primary/40 hover:bg-weather-bg"
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-border bg-card-cream px-3.5 text-xs font-semibold text-heading shadow-xs transition-colors hover:border-primary/40 hover:bg-weather-bg"
               >
                 {voice.isSpeaking ? (
                   <>
@@ -516,21 +567,19 @@ export function CropDoctorView({ visionConfigured,initialCrop }: { visionConfigu
             ) : null}
           </div>
 
+          {/* Conversational Summary Paragraph */}
           {result.observedTraits.length > 0 ? (
-            <div>
-              <CardTitle className="text-base">{dict.doctor.obsHeading}</CardTitle>
-              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-foreground">
-                {result.observedTraits.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
+            <p className="text-[15px] leading-relaxed text-foreground">
+              {result.observedTraits.join(" ")}
+            </p>
           ) : null}
 
           {result.possibleCauses.length > 0 ? (
-            <div>
-              <CardTitle className="text-base">{dict.doctor.causesHeading}</CardTitle>
-              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-muted">
+            <div className="rounded-xl bg-card-cream/70 p-3.5">
+              <p className="text-sm font-bold text-heading">
+                {dict.doctor.causesHeading}
+              </p>
+              <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-foreground/90">
                 {result.possibleCauses.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
@@ -538,20 +587,39 @@ export function CropDoctorView({ visionConfigured,initialCrop }: { visionConfigu
             </div>
           ) : null}
 
-          <div>
-            <CardTitle className="text-base">{dict.doctor.stepsHeading}</CardTitle>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-foreground">
+          <div className="rounded-xl bg-weather-bg/80 p-3.5">
+            <p className="text-sm font-bold text-primary">
+              {dict.doctor.stepsHeading}
+            </p>
+            <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-foreground">
               {result.safeNextSteps.map((item) => (
                 <li key={item}>{item}</li>
               ))}
-            </ul>
+            </ol>
           </div>
+
+          <p className="text-xs leading-relaxed text-muted">
+            {result.uncertaintyNote}
+          </p>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
             <div className="flex flex-wrap gap-2">
               <Link
-                href={result.guideHref}
+                href={`/assistant?q=${encodeURIComponent(
+                  `${
+                    cropSlug === CUSTOM_CROP_VALUE
+                      ? customCropName.trim() || "crop"
+                      : DOCTOR_CROP_OPTIONS.find((c) => c.slug === cropSlug)?.name[locale] ?? cropSlug
+                  }: ${problemDescription.trim() || result.observedTraits[0] || ""}`.slice(0, 260),
+                )}`}
                 className={buttonClasses({ variant: "primary", size: "md" })}
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                {extra.askFollowUp}
+              </Link>
+              <Link
+                href={result.guideHref}
+                className={buttonClasses({ variant: "secondary", size: "md" })}
               >
                 {dict.doctor.openGuide}
               </Link>
