@@ -387,3 +387,77 @@ export async function deleteListingAction(
   revalidatePath("/dashboard/listings");
   return { ok: true, data: { id } };
 }
+
+export async function updateListingImageAction(
+  id: string,
+  imageUrl: string | null,
+): Promise<ActionResult<{ id: string; imageUrl: string | null }>> {
+  if (!listingId(id)) {
+    return {
+      ok: false,
+      code: "VALIDATION_ERROR",
+      message: "Invalid listing ID.",
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return {
+      ok: false,
+      code: "SUPABASE_NOT_CONFIGURED",
+      message: "Supabase is not configured yet.",
+      retryable: false,
+    };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return {
+      ok: false,
+      code: "UNAUTHENTICATED",
+      message: "Please sign in to update listing photos.",
+    };
+  }
+
+  let normalizedUrl: string | null = null;
+  if (imageUrl !== null) {
+    const baseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/, "");
+    const allowedPrefix = `${baseUrl}/storage/v1/object/public/listing-photos/${user.id}/`;
+    if (
+      !baseUrl ||
+      typeof imageUrl !== "string" ||
+      imageUrl.length > 500 ||
+      !imageUrl.startsWith(allowedPrefix)
+    ) {
+      return {
+        ok: false,
+        code: "VALIDATION_ERROR",
+        message: "Invalid listing photo URL.",
+      };
+    }
+    normalizedUrl = imageUrl;
+  }
+
+  const { error } = await supabase
+    .from("listings")
+    .update({ image_url: normalizedUrl })
+    .eq("id", id)
+    .eq("owner_id", user.id);
+
+  if (error) {
+    return {
+      ok: false,
+      code: "DATABASE_ERROR",
+      message: "Could not save listing photo right now.",
+      retryable: true,
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/market");
+  revalidatePath(`/market/${id}`);
+  revalidatePath("/dashboard/listings");
+  return { ok: true, data: { id, imageUrl: normalizedUrl } };
+}

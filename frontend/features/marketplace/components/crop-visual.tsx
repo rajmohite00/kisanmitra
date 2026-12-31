@@ -116,15 +116,32 @@ export function CropVisual({
   cropSlug,
   cropName,
   category,
+  imageUrl,
   className,
   iconSize = "md",
 }: {
   cropSlug: string;
   cropName?: string | null;
   category: CropCategory;
+  imageUrl?: string | null;
   className?: string;
   iconSize?: "md" | "lg";
 }) {
+  if (imageUrl && imageUrl.startsWith("https://")) {
+    return (
+      <div className={cn("relative overflow-hidden bg-background", className)}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imageUrl}
+          alt={cropName?.trim() || cropSlug}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+        />
+      </div>
+    );
+  }
+
   const resolvedKey = resolvePhotoKey(cropSlug, cropName);
   const photo = PHOTO_MAP[resolvedKey];
 

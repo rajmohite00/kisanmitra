@@ -133,6 +133,7 @@ interface SupabaseListingRow {
   state: string;
   district: string;
   description: string | null;
+  image_url: string | null;
   status: string;
   published_at: string | null;
   created_at: string;
@@ -168,6 +169,7 @@ function mapSupabaseListing(row: SupabaseListingRow): PublicListing {
     state: row.state,
     district: row.district,
     description: row.description,
+    imageUrl: row.image_url,
     status: row.status as ListingStatus,
     contactConsent: row.contact_consent,
     farmerDisplayName: row.profiles?.display_name ?? "Farmer",
@@ -192,7 +194,7 @@ export async function getPublicListings(
     .from("listings")
     .select(
       `id, contact_consent, custom_crop_name, variety, grade, quantity_kg, display_unit, price_per_kg,
-       harvest_date, state, district, description, status, published_at, created_at,
+       harvest_date, state, district, description, image_url, status, published_at, created_at,
        crops ( slug, category, name_en, name_hi, name_mr ),
        profiles ( display_name )`,
     )
@@ -228,7 +230,7 @@ export async function getPublicListingById(
     .from("listings")
     .select(
       `id, contact_consent, custom_crop_name, variety, grade, quantity_kg, display_unit, price_per_kg,
-       harvest_date, state, district, description, status, published_at, created_at,
+       harvest_date, state, district, description, image_url, status, published_at, created_at,
        crops ( slug, category, name_en, name_hi, name_mr ),
        profiles ( display_name )`,
     )
@@ -288,7 +290,7 @@ export async function getMyListings(): Promise<MyListingsResult> {
     .from("listings")
     .select(
       `id, contact_consent, custom_crop_name, variety, grade, quantity_kg, display_unit, price_per_kg,
-       harvest_date, state, district, description, status, published_at, created_at,
+       harvest_date, state, district, description, image_url, status, published_at, created_at,
        crops ( slug, category, name_en, name_hi, name_mr ),
        profiles ( display_name )`,
     )

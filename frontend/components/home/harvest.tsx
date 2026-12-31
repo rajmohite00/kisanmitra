@@ -65,6 +65,7 @@ export function Harvest({
                 cropSlug={row.cropSlug}
                 cropName={row.customCropName ?? row.cropNames.en}
                 category={row.cropCategory}
+                imageUrl={row.imageUrl}
                 className="h-full w-28 md:h-40 md:w-full"
               />
               <div className="grow space-y-1 p-4">

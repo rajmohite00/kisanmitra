@@ -6,7 +6,7 @@ import type { ReceivedOffer } from "@backend/features/marketplace/repository";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Pencil, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@frontend/components/ui/badge";
 import { Button, buttonClasses } from "@frontend/components/ui/button";
 import { Card } from "@frontend/components/ui/card";
@@ -17,8 +17,10 @@ import { localizePlace, localizeState } from "@frontend/i18n/localize-geo";
 import {
   deleteListingAction,
   updateListingDetailsAction,
+  updateListingImageAction,
   updateListingStatusAction,
 } from "@backend/features/marketplace/actions";
+import { uploadListingPhoto } from "@frontend/lib/supabase/upload-listing-photo";
 import { respondToOfferAction } from "@backend/features/offers/actions";
 import {
   formatInr,
@@ -48,6 +50,12 @@ const EDIT_COPY = {
     offerAccepted: "Accepted",
     offerDeclined: "Declined",
     offerUpdated: "Offer status updated.",
+    addPhoto: "Add photo",
+    changePhoto: "Change photo",
+    removePhoto: "Remove photo",
+    photoSaved: "Photo updated.",
+    photoRemoved: "Photo removed.",
+    uploadingPhoto: "Uploading…",
   },
   hi: {
     edit: "बदलें",
@@ -65,6 +73,12 @@ const EDIT_COPY = {
     offerAccepted: "स्वीकार किया",
     offerDeclined: "अस्वीकार किया",
     offerUpdated: "प्रस्ताव की स्थिति अपडेट हो गई।",
+    addPhoto: "फोटो जोड़ें",
+    changePhoto: "फोटो बदलें",
+    removePhoto: "फोटो हटाएँ",
+    photoSaved: "फोटो अपडेट हो गया।",
+    photoRemoved: "फोटो हटा दिया गया।",
+    uploadingPhoto: "अपलोड हो रहा है…",
   },
   mr: {
     edit: "संपादित करा",
@@ -82,6 +96,12 @@ const EDIT_COPY = {
     offerAccepted: "स्वीकारले",
     offerDeclined: "नाकारले",
     offerUpdated: "प्रस्तावाची स्थिती अद्ययावत झाली.",
+    addPhoto: "फोटो जोडा",
+    changePhoto: "फोटो बदला",
+    removePhoto: "फोटो काढा",
+    photoSaved: "फोटो अद्ययावत झाला.",
+    photoRemoved: "फोटो काढून टाकला.",
+    uploadingPhoto: "अपलोड होत आहे…",
   },
 } as const;
 
@@ -292,21 +312,50 @@ export function MyListingsPanel({
           const isEditing = editingId === item.id;
           const isConfirmingDelete = confirmDeleteId === item.id;
 
-          function handleOfferDecision(
-    offerId: string,
-    decision: "accepted" | "declined",
+          function handlePhotoUpload(
+    id: string,
+    event: React.ChangeEvent<HTMLInputElement>,
   ) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
     setErrorMessage(null);
     setSuccessMessage(null);
-    setUpdatingId(offerId);
+    setUpdatingId(id);
     startTransition(async () => {
-      const result = await respondToOfferAction(offerId, decision);
-      setUpdatingId(null);
-      if (!result.ok) {
-        setErrorMessage(result.message);
+      const uploaded = await uploadListingPhoto(id, file).catch(() => ({
+        ok: false as const,
+        message: "Could not upload photo right now.",
+      }));
+      if (!uploaded.ok) {
+        setUpdatingId(null);
+        setErrorMessage(uploaded.message);
         return;
       }
-      setSuccessMessage(ec.offerUpdated);
+      const saved = await updateListingImageAction(id, uploaded.publicUrl);
+      setUpdatingId(null);
+      if (!saved.ok) {
+        setErrorMessage(saved.message);
+        return;
+      }
+      setSuccessMessage(ec.photoSaved);
+      router.refresh();
+    });
+  }
+
+  function handlePhotoRemove(id: string) {
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setUpdatingId(id);
+    startTransition(async () => {
+      const saved = await updateListingImageAction(id, null);
+      setUpdatingId(null);
+      if (!saved.ok) {
+        setErrorMessage(saved.message);
+        return;
+      }
+      setSuccessMessage(ec.photoRemoved);
       router.refresh();
     });
   }
@@ -319,6 +368,7 @@ export function MyListingsPanel({
                     cropSlug={item.cropSlug}
                     cropName={item.customCropName ?? item.cropNames.en}
                     category={item.cropCategory}
+                    imageUrl={item.imageUrl}
                     className="size-14 shrink-0 rounded-xl border border-border"
                   />
                   <div>
@@ -453,6 +503,44 @@ export function MyListingsPanel({
                   </div>
                 </form>
               ) : null}
+
+              <div className="flex flex-wrap items-center gap-2">
+                <label
+                  htmlFor={`photo-upload-${item.id}`}
+                  className={buttonClasses({
+                    variant: "secondary",
+                    size: "md",
+                    className: "cursor-pointer",
+                  })}
+                >
+                  <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                  {rowBusy
+                    ? ec.uploadingPhoto
+                    : item.imageUrl
+                      ? ec.changePhoto
+                      : ec.addPhoto}
+                </label>
+                <input
+                  id={`photo-upload-${item.id}`}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={rowBusy}
+                  onChange={(e) => handlePhotoUpload(item.id, e)}
+                  className="sr-only"
+                />
+                {item.imageUrl ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="md"
+                    disabled={rowBusy}
+                    onClick={() => handlePhotoRemove(item.id)}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    {ec.removePhoto}
+                  </Button>
+                ) : null}
+              </div>
 
               <ManageContact id={item.id} shared={Boolean(item.contactConsent)} />
               <details className="rounded-xl bg-background p-3">

@@ -40,6 +40,7 @@ export interface PublicListing {
   state: string;
   district: string;
   description: string | null;
+  imageUrl?: string | null;
   status: ListingStatus;
   contactConsent?: boolean;
   farmerDisplayName: string;

@@ -39,6 +39,7 @@ export function ListingCard({ listing }: { listing: PublicListing }) {
           cropSlug={listing.cropSlug}
           cropName={listing.customCropName ?? listing.cropNames.en}
           category={listing.cropCategory}
+          imageUrl={listing.imageUrl}
           className="h-36 w-full"
         />
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">

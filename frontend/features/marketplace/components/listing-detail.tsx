@@ -68,6 +68,7 @@ export function ListingDetail({ listing, rate }: { listing: PublicListing; rate?
               cropSlug={listing.cropSlug}
               cropName={listing.customCropName ?? listing.cropNames.en}
               category={listing.cropCategory}
+              imageUrl={listing.imageUrl}
               className="h-64 w-full sm:h-80"
               iconSize="lg"
             />

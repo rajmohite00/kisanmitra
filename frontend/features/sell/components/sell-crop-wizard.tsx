@@ -21,7 +21,8 @@ import { useI18n } from "@frontend/i18n/provider";
 import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
 import { useVoiceContext } from "@frontend/features/voice/voice-context";
 import { mobileNumber } from "@backend/domain/contact";
-import { createListingAction } from "@backend/features/marketplace/actions";
+import { createListingAction, updateListingImageAction } from "@backend/features/marketplace/actions";
+import { uploadListingPhoto } from "@frontend/lib/supabase/upload-listing-photo";
 import {
   formatInr,
   KG_PER_QUINTAL,
@@ -68,6 +69,7 @@ interface PhotoPreview {
   id: string;
   name: string;
   url: string;
+  file: File;
 }
 
 export function SellCropWizard({
@@ -88,6 +90,7 @@ export function SellCropWizard({
   const [stepError, setStepError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [publishedId, setPublishedId] = useState<string | null>(null);
+  const [photoUploadWarning, setPhotoUploadWarning] = useState<string | null>(null);
   const [photos, setPhotos] = useState<PhotoPreview[]>([]);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [voiceInput, setVoiceInput] = useState("");
@@ -258,6 +261,7 @@ export function SellCropWizard({
         id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         name: file.name,
         url: URL.createObjectURL(file),
+        file,
       });
     }
     if (next.length > 0) {
@@ -341,6 +345,27 @@ export function SellCropWizard({
         return;
       }
 
+      if (photos.length > 0) {
+        const uploaded = await uploadListingPhoto(result.data.id, photos[0]!.file).catch(
+          () => ({ ok: false as const, message: "Could not upload photo." }),
+        );
+        if (uploaded.ok) {
+          const linked = await updateListingImageAction(
+            result.data.id,
+            uploaded.publicUrl,
+          ).catch(() => null);
+          if (!linked?.ok) {
+            setPhotoUploadWarning(
+              "Listing published, but we could not attach the photo. You can add it from My listings.",
+            );
+          }
+        } else {
+          setPhotoUploadWarning(
+            `Listing published, but photo upload failed (${uploaded.message}). You can retry from My listings.`,
+          );
+        }
+      }
+
       setPhone("");
       setConsent(false);
       setPublishedId(result.data.id);
@@ -384,6 +409,14 @@ export function SellCropWizard({
             {dict.sell.successTitle}
           </h1>
           <p className="mt-2 text-base text-muted">{dict.sell.successBody}</p>
+          {photoUploadWarning ? (
+            <p
+              role="status"
+              className="mt-3 rounded-xl border border-accent/50 bg-accent/15 px-3 py-2 text-xs text-foreground"
+            >
+              {photoUploadWarning}
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-col justify-center gap-3 sm:flex-row">
           <Link
