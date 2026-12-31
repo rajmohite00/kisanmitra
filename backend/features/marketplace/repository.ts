@@ -315,3 +315,22 @@ export async function getMyListings(): Promise<MyListingsResult> {
     items: data.map(mapSupabaseListing),
   };
 }
+
+export async function getPendingOffersCount(): Promise<number> {
+  if (!isSupabaseConfigured()) return 0;
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return 0;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return 0;
+
+  const { count, error } = await supabase
+    .from("offers")
+    .select("id,listings!inner(owner_id)", { count: "exact", head: true })
+    .eq("listings.owner_id", user.id)
+    .eq("status", "pending");
+
+  if (error || typeof count !== "number") return 0;
+  return count;
+}

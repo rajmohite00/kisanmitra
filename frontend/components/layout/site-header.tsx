@@ -45,7 +45,13 @@ const LABELS = {
   closeMenu: { en: "Close menu", hi: "मेनू बंद करें", mr: "मेनू बंद करा" },
 } as const;
 
-export function SiteHeader({ isSignedIn }: { isSignedIn: boolean }) {
+export function SiteHeader({
+  isSignedIn,
+  pendingOffersCount = 0,
+}: {
+  isSignedIn: boolean;
+  pendingOffersCount?: number;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const { locale, dict } = useI18n();
@@ -240,22 +246,32 @@ export function SiteHeader({ isSignedIn }: { isSignedIn: boolean }) {
                 aria-expanded={accountOpen}
                 aria-haspopup="menu"
                 className={cn(
-                  "inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors cursor-pointer",
+                  "relative inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors cursor-pointer",
                   pathname.startsWith("/account") || pathname.startsWith("/dashboard")
                     ? "border-primary bg-primary text-white"
                     : "border-border bg-surface text-heading hover:bg-card-cream",
                 )}
               >
                 <UserCircle2 className="h-5 w-5" aria-hidden="true" />
+                {pendingOffersCount > 0 ? (
+                  <span
+                    aria-label={`${pendingOffersCount} pending offers`}
+                    className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-harvest px-1 text-[11px] font-bold leading-none text-heading shadow-xs"
+                  >
+                    {pendingOffersCount > 99 ? "99+" : pendingOffersCount}
+                  </span>
+                ) : null}
               </button>
 
               {accountOpen ? (
                 <div
                   role="menu"
-                  className="km-animate-pop absolute right-0 mt-2 w-52 rounded-xl border border-border bg-surface p-1.5 shadow-lg"
+                  className="km-animate-pop absolute right-0 mt-2 w-56 rounded-xl border border-border bg-surface p-1.5 shadow-lg"
                 >
                   {accountItems.map((item) => {
                     const Icon = item.icon;
+                    const showBadge =
+                      item.href === "/dashboard/listings" && pendingOffersCount > 0;
                     return (
                       <Link
                         key={item.href}
@@ -263,10 +279,17 @@ export function SiteHeader({ isSignedIn }: { isSignedIn: boolean }) {
                         prefetch={true}
                         role="menuitem"
                         onClick={() => setAccountOpen(false)}
-                        className="flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-card-cream"
+                        className="flex min-h-[40px] items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-card-cream"
                       >
-                        <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
-                        {item.label}
+                        <span className="flex items-center gap-2.5">
+                          <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                          {item.label}
+                        </span>
+                        {showBadge ? (
+                          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-harvest px-1.5 text-[11px] font-bold text-heading">
+                            {pendingOffersCount > 99 ? "99+" : pendingOffersCount}
+                          </span>
+                        ) : null}
                       </Link>
                     );
                   })}
@@ -281,13 +304,21 @@ export function SiteHeader({ isSignedIn }: { isSignedIn: boolean }) {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? LABELS.closeMenu[locale] : LABELS.menu[locale]}
             aria-expanded={mobileMenuOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-heading hover:bg-card-cream lg:hidden"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-heading hover:bg-card-cream lg:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
             ) : (
               <Menu className="h-5 w-5" aria-hidden="true" />
             )}
+            {pendingOffersCount > 0 && !mobileMenuOpen ? (
+              <span
+                aria-label={`${pendingOffersCount} pending offers`}
+                className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-harvest px-1 text-[10px] font-bold leading-none text-heading"
+              >
+                {pendingOffersCount > 9 ? "9+" : pendingOffersCount}
+              </span>
+            ) : null}
           </button>
         </div>
       </div>
@@ -326,16 +357,25 @@ export function SiteHeader({ isSignedIn }: { isSignedIn: boolean }) {
               ...accountItems,
             ].map((item) => {
               const Icon = item.icon;
+              const showBadge =
+                item.href === "/dashboard/listings" && pendingOffersCount > 0;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   prefetch={true}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors active:scale-[0.99] hover:bg-card-cream"
+                  className="flex min-h-[44px] items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors active:scale-[0.99] hover:bg-card-cream"
                 >
-                  <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
-                  {item.label}
+                  <span className="flex items-center gap-3">
+                    <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                    {item.label}
+                  </span>
+                  {showBadge ? (
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-harvest px-1.5 text-[11px] font-bold text-heading">
+                      {pendingOffersCount > 99 ? "99+" : pendingOffersCount}
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}

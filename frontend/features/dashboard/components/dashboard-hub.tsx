@@ -13,8 +13,18 @@ import {
 import { CardDescription, CardTitle } from "@frontend/components/ui/card";
 import { useI18n } from "@frontend/i18n/provider";
 
-export function DashboardHub() {
-  const { dict } = useI18n();
+export function DashboardHub({
+  pendingOffersCount = 0,
+}: {
+  pendingOffersCount?: number;
+}) {
+  const { dict, locale } = useI18n();
+  const pendingLabel =
+    locale === "mr"
+      ? `${pendingOffersCount} नवीन प्रस्ताव`
+      : locale === "hi"
+        ? `${pendingOffersCount} नए प्रस्ताव`
+        : `${pendingOffersCount} pending`;
 
   const items = [
     {
@@ -74,8 +84,15 @@ export function DashboardHub() {
               className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-primary/40"
             >
               <div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  {item.href === "/dashboard/listings" && pendingOffersCount > 0 ? (
+                    <span className="inline-flex items-center rounded-full bg-harvest px-2.5 py-1 text-xs font-bold text-heading">
+                      {pendingLabel}
+                    </span>
+                  ) : null}
                 </div>
                 <CardTitle className="mt-4 group-hover:text-primary">
                   {item.title}

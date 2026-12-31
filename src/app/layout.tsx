@@ -15,6 +15,7 @@ import { MobileNav } from "@frontend/components/layout/mobile-nav";
 import { SiteFooter } from "@frontend/components/layout/site-footer";
 import { NetworkBanner } from "@frontend/components/layout/network-banner";
 import { createSupabaseServerClient } from "@backend/supabase/server";
+import { getPendingOffersCount } from "@backend/features/marketplace/repository";
 import "./globals.css";
 
 const inter = Inter({
@@ -65,6 +66,7 @@ export default async function RootLayout({
   const { locale, dict } = await getServerI18n();
   const client = await createSupabaseServerClient();
   const signedIn = Boolean(client && (await client.auth.getUser()).data.user);
+  const pendingOffersCount = signedIn ? await getPendingOffersCount() : 0;
 
   return (
     <html
@@ -81,7 +83,7 @@ export default async function RootLayout({
               {dict.common.skipToMain}
             </a>
             <NetworkBanner />
-            <SiteHeader isSignedIn={signedIn} />
+            <SiteHeader isSignedIn={signedIn} pendingOffersCount={pendingOffersCount} />
             <main id="main-content" className="flex-1">
               {children}
             </main>

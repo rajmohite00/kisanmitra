@@ -66,6 +66,58 @@ export function useMarkets() {
   return { pinned, toggle, failed };
 }
 
+export interface PriceAlertRule {
+  target: number;
+  direction: "above" | "below";
+}
+
+export function usePriceAlerts() {
+  const key = "km-price-alerts-v1";
+  const [alerts, setAlerts] = useState<Record<string, PriceAlertRule>>({});
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const saved = stored(key);
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+      const clean: Record<string, PriceAlertRule> = {};
+      for (const [k, v] of Object.entries(saved as Record<string, unknown>)) {
+        if (
+          v &&
+          typeof v === "object" &&
+          typeof (v as PriceAlertRule).target === "number" &&
+          (v as PriceAlertRule).target > 0 &&
+          ((v as PriceAlertRule).direction === "above" ||
+            (v as PriceAlertRule).direction === "below")
+        ) {
+          clean[k] = {
+            target: (v as PriceAlertRule).target,
+            direction: (v as PriceAlertRule).direction,
+          };
+        }
+      }
+      setAlerts(clean);
+    }
+  }, []);
+
+  const setAlert = useCallback(
+    (seriesKey: string, rule: PriceAlertRule | null) => {
+      setAlerts((prev) => {
+        const next = { ...prev };
+        if (rule === null) {
+          delete next[seriesKey];
+        } else {
+          next[seriesKey] = rule;
+        }
+        setFailed(!write(key, next));
+        return next;
+      });
+    },
+    [],
+  );
+
+  return { alerts, setAlert, failed };
+}
+
 export const storageError = {
   en: "Storage unavailable. Changes last for this visit.",
   hi: "सेव नहीं हो सका। बदलाव अभी के लिए दिखेंगे।",

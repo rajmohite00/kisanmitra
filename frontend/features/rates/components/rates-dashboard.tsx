@@ -1,8 +1,8 @@
 "use client";
 
 import { useSpeechVoice } from "@frontend/features/voice/use-speech-voice";
-import { useMarkets, storageError } from "@frontend/features/farm/use-farm";
-import { Volume2, Star } from "lucide-react";
+import { useMarkets, usePriceAlerts, storageError } from "@frontend/features/farm/use-farm";
+import { Bell, Volume2, Star } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -64,6 +64,9 @@ export function RatesDashboard({
   const [selectedState, setSelectedState] = useState("");
 
   const { pinned, toggle, failed } = useMarkets();
+  const { alerts, setAlert } = usePriceAlerts();
+  const [targetInput, setTargetInput] = useState("");
+  const [targetDirection, setTargetDirection] = useState<"above" | "below">("above");
   const [series, setSeries] = useState(requestedSeries ?? "");
   const availableStates = useMemo(() => {
     const set = new Set<string>();
@@ -121,6 +124,50 @@ export function RatesDashboard({
 
   const latest = filtered[filtered.length - 1] ?? null;
   const priorChange = computePriorObservedChange(filtered);
+  const activeAlert = active ? alerts[active] ?? null : null;
+  const alertTriggered = Boolean(
+    latest &&
+      activeAlert &&
+      ((activeAlert.direction === "above" &&
+        latest.modalPricePerQuintal >= activeAlert.target) ||
+        (activeAlert.direction === "below" &&
+          latest.modalPricePerQuintal <= activeAlert.target)),
+  );
+  const alertCopy = {
+    en: {
+      title: "Price alert",
+      above: "Goes above",
+      below: "Drops below",
+      save: "Save alert",
+      remove: "Remove alert",
+      placeholder: "Target ₹/quintal",
+      active: "Alert set",
+      triggeredAbove: "Target reached! Current price is at or above",
+      triggeredBelow: "Price drop alert! Current price is at or below",
+    },
+    hi: {
+      title: "भाव अलर्ट",
+      above: "से ऊपर जाए",
+      below: "से नीचे आए",
+      save: "अलर्ट सेव करें",
+      remove: "अलर्ट हटाएँ",
+      placeholder: "लक्ष्य ₹/क्विंटल",
+      active: "अलर्ट सक्रिय",
+      triggeredAbove: "लक्ष्य पूरा! मौजूदा भाव इस स्तर पर या ऊपर है:",
+      triggeredBelow: "गिरावट अलर्ट! मौजूदा भाव इस स्तर पर या नीचे है:",
+    },
+    mr: {
+      title: "भाव अलर्ट",
+      above: "पेक्षा जास्त झाला",
+      below: "पेक्षा कमी झाला",
+      save: "अलर्ट जतन करा",
+      remove: "अलर्ट काढा",
+      placeholder: "लक्ष्य ₹/क्विंटल",
+      active: "अलर्ट सुरू आहे",
+      triggeredAbove: "लक्ष्य पूर्ण! सध्याचा भाव या पातळीवर किंवा वर आहे:",
+      triggeredBelow: "भाव घसरण अलर्ट! सध्याचा भाव या पातळीवर किंवा खाली आहे:",
+    },
+  }[locale];
 
   return (
     <div className="space-y-6">
@@ -394,6 +441,83 @@ export function RatesDashboard({
             </p>
           </Card>
         </div>
+      ) : null}
+
+      {latest && active ? (
+        <Card className="space-y-3 border-primary/20 bg-weather-bg/60">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <Bell className="h-4 w-4 text-primary" aria-hidden="true" />
+              {alertCopy.title} · {localizePlace(latest.market, locale)}
+            </p>
+            {activeAlert ? (
+              <Badge variant={alertTriggered ? "accent" : "primary"}>
+                {alertCopy.active}:{" "}
+                {activeAlert.direction === "above" ? "≥" : "≤"}{" "}
+                {formatInr(activeAlert.target, locale)}/{dict.market.unitQuintal}
+              </Badge>
+            ) : null}
+          </div>
+
+          {alertTriggered && activeAlert ? (
+            <div
+              role="status"
+              className="rounded-xl border border-harvest bg-harvest/20 px-3.5 py-2.5 text-sm font-semibold text-heading"
+            >
+              {activeAlert.direction === "above"
+                ? alertCopy.triggeredAbove
+                : alertCopy.triggeredBelow}{" "}
+              {formatInr(activeAlert.target, locale)}/{dict.market.unitQuintal}
+            </div>
+          ) : null}
+
+          <form
+            className="flex flex-col gap-2 sm:flex-row sm:items-center"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const val = Number(targetInput);
+              if (!Number.isFinite(val) || val <= 0) return;
+              setAlert(active, { target: val, direction: targetDirection });
+              setTargetInput("");
+            }}
+          >
+            <select
+              aria-label={alertCopy.title}
+              value={targetDirection}
+              onChange={(e) =>
+                setTargetDirection(e.target.value as "above" | "below")
+              }
+              className="min-h-[42px] rounded-xl border border-border bg-surface px-3 text-sm text-foreground"
+            >
+              <option value="above">{alertCopy.above}</option>
+              <option value="below">{alertCopy.below}</option>
+            </select>
+            <input
+              type="number"
+              min="1"
+              step="1"
+              value={targetInput}
+              onChange={(e) => setTargetInput(e.target.value)}
+              placeholder={alertCopy.placeholder}
+              className="min-h-[42px] flex-1 rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground"
+            />
+            <div className="flex gap-2">
+              <Button type="submit" size="md" variant="primary">
+                {alertCopy.save}
+              </Button>
+              {activeAlert ? (
+                <Button
+                  type="button"
+                  size="md"
+                  variant="secondary"
+                  onClick={() => setAlert(active, null)}
+                >
+                  {alertCopy.remove}
+                </Button>
+              ) : null}
+            </div>
+          </form>
+        </Card>
       ) : null}
 
       {filtered.length > 1 && (
