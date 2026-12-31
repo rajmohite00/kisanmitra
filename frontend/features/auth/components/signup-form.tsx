@@ -11,6 +11,7 @@ import { LOCALE_META } from "@frontend/i18n/config";
 import { useI18n } from "@frontend/i18n/provider";
 import { signUpAction } from "@backend/features/auth/actions";
 import { SupabaseNotConfiguredNotice } from "@frontend/features/auth/components/auth-notice";
+import { GoogleSignInButton } from "@frontend/features/auth/components/google-signin-button";
 
 export function SignupForm({ configured, fromSell }: { configured: boolean; fromSell: boolean }) {
   const router = useRouter();
@@ -57,6 +58,11 @@ export function SignupForm({ configured, fromSell }: { configured: boolean; from
       </div>
 
       {!configured ? <SupabaseNotConfiguredNotice /> : null}
+
+      <GoogleSignInButton
+        configured={configured}
+        nextPath={fromSell ? "/sell" : "/account"}
+      />
 
       {errorMessage ? (
         <div

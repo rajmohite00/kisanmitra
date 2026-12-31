@@ -8,6 +8,7 @@ import { Card } from "@frontend/components/ui/card";
 import { Input } from "@frontend/components/ui/input";
 import { signInAction } from "@backend/features/auth/actions";
 import { SupabaseNotConfiguredNotice } from "@frontend/features/auth/components/auth-notice";
+import { GoogleSignInButton } from "@frontend/features/auth/components/google-signin-button";
 import { useI18n } from "@frontend/i18n/provider";
 
 export function LoginForm({ configured, fromSell, listing }: { configured: boolean; fromSell: boolean; listing?: string }) {
@@ -47,6 +48,11 @@ export function LoginForm({ configured, fromSell, listing }: { configured: boole
       </div>
 
       {!configured ? <SupabaseNotConfiguredNotice /> : null}
+
+      <GoogleSignInButton
+        configured={configured}
+        nextPath={listing ? `/market/${listing}` : fromSell ? "/sell" : "/account"}
+      />
 
       {errorMessage ? (
         <div
