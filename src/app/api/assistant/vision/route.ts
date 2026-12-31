@@ -4,6 +4,7 @@ import {
   checkRateLimit,
   getClientKeyFromHeaders,
 } from "@backend/security/rate-limit";
+import { getCropGuideBySlug } from "@backend/data/guides-catalog";
 import {
   buildPreliminaryObservation,
   SYMPTOM_KEYS,
@@ -83,7 +84,7 @@ export async function POST(request: NextRequest) {
       .slice(0, 500);
     const effectiveCrop =
       cropSlug === "other" && customCropName ? customCropName : cropSlug;
-    const guideHref = cropSlug === "other" ? "/guide" : `/guide/${cropSlug}`;
+    const guideHref = getCropGuideBySlug(cropSlug) ? `/guide/${cropSlug}` : "/guide";
     const localeRaw = String(formData.get("locale") ?? "en");
     const locale: "en" | "hi" | "mr" =
       localeRaw === "hi" || localeRaw === "mr" ? localeRaw : "en";
